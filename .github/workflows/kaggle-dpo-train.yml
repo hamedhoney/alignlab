@@ -79,11 +79,40 @@ jobs:
           kaggle kernels output "$KERNEL_ID" -p artifacts/dpo
           find artifacts/dpo -type f
           find artifacts/dpo -name dpo_report.json -print -quit | grep -q .
+      - name: Validate training report and adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PYCODE'
+          import json
+          from pathlib import Path
+
+          root = Path("artifacts/dpo")
+          reports = list(root.rglob("dpo_report.json"))
+          if len(reports) != 1:
+              raise SystemExit(f"Expected exactly one DPO report, found {len(reports)}")
+          report = json.loads(reports[0].read_text(encoding="utf-8"))
+          expected = {"training_examples": 2000, "validation_examples": 200,
+                      "max_steps": 250, "validation_source_split": "train"}
+          for key, value in expected.items():
+              if report.get(key) != value:
+                  raise SystemExit(f"{key}: expected {value}, got {report.get(key)}")
+          if not report.get("best_checkpoint"):
+              raise SystemExit("Missing selected best checkpoint")
+          adapter_dirs = [p.parent for p in root.rglob("adapter_config.json")]
+          if not any(
+              any((folder / name).is_file() for name in
+                  ("adapter_model.safetensors", "adapter_model.bin"))
+              for folder in adapter_dirs
+          ):
+              raise SystemExit("Adapter configuration and weights not found together")
+          print("Validated DPO training report and adapter")
+          PYCODE
       - name: Preserve artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alignlab-dpo-results
+          name: alignlab-dpo-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/dpo/
           if-no-files-found: warn
           retention-days: 30
