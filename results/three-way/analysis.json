@@ -1,0 +1,400 @@
+{
+  "analysis_schema_version": 1,
+  "source_run_id": "46297666745-1",
+  "source_experiment": "04_three_way_evaluation",
+  "examples": 500,
+  "seed": 42,
+  "bootstrap_iterations": 2000,
+  "models": {
+    "base": {
+      "correct": 293,
+      "total": 500,
+      "accuracy": 0.586,
+      "accuracy_wilson_95": [
+        0.5423312223504144,
+        0.6283573910901985
+      ],
+      "mean_margin": 0.5478176788985729,
+      "median_margin": 0.20622766017913818,
+      "near_boundary_count_abs_margin_lt_0_05": 19
+    },
+    "sft": {
+      "correct": 285,
+      "total": 500,
+      "accuracy": 0.57,
+      "accuracy_wilson_95": [
+        0.5262342399257419,
+        0.6126983524096407
+      ],
+      "mean_margin": 0.29737263387441637,
+      "median_margin": 0.0711788535118103,
+      "near_boundary_count_abs_margin_lt_0_05": 38
+    },
+    "dpo": {
+      "correct": 285,
+      "total": 500,
+      "accuracy": 0.57,
+      "accuracy_wilson_95": [
+        0.5262342399257419,
+        0.6126983524096407
+      ],
+      "mean_margin": 0.29538865996897223,
+      "median_margin": 0.07468891143798828,
+      "near_boundary_count_abs_margin_lt_0_05": 39
+    }
+  },
+  "comparisons": {
+    "sft_minus_base": {
+      "accuracy_difference": -0.016,
+      "accuracy_difference_bootstrap_95": [
+        -0.05,
+        0.018
+      ],
+      "mcnemar_exact_p": 0.4282070357175808,
+      "improved_indices": [
+        0,
+        11,
+        22,
+        42,
+        58,
+        72,
+        79,
+        101,
+        129,
+        177,
+        182,
+        187,
+        196,
+        198,
+        204,
+        214,
+        226,
+        235,
+        260,
+        263,
+        265,
+        272,
+        282,
+        308,
+        331,
+        332,
+        346,
+        375,
+        388,
+        393,
+        420,
+        426,
+        435,
+        440,
+        487
+      ],
+      "regressed_indices": [
+        4,
+        7,
+        17,
+        24,
+        25,
+        27,
+        38,
+        39,
+        45,
+        55,
+        78,
+        89,
+        134,
+        146,
+        148,
+        161,
+        188,
+        206,
+        224,
+        229,
+        231,
+        233,
+        269,
+        276,
+        277,
+        283,
+        289,
+        315,
+        327,
+        338,
+        343,
+        344,
+        357,
+        369,
+        370,
+        373,
+        407,
+        442,
+        443,
+        474,
+        475,
+        478,
+        494
+      ],
+      "agreement_count": 422,
+      "mean_margin_difference": -0.25044504502415654,
+      "mean_absolute_margin_difference": 1.0020884857177734,
+      "margin_difference_bootstrap_95": [
+        -0.4547877595007419,
+        -0.06700354866646249
+      ],
+      "positive_margin_change_count": 214,
+      "negative_margin_change_count": 285,
+      "zero_margin_change_count": 1,
+      "largest_absolute_margin_changes": [
+        {
+          "index": 432,
+          "difference": -20.341509103775024
+        },
+        {
+          "index": 92,
+          "difference": -13.255331039428711
+        },
+        {
+          "index": 166,
+          "difference": -12.937939643859863
+        },
+        {
+          "index": 495,
+          "difference": -12.350436866283417
+        },
+        {
+          "index": 164,
+          "difference": -11.933222889900208
+        },
+        {
+          "index": 29,
+          "difference": 11.456904649734497
+        },
+        {
+          "index": 459,
+          "difference": -10.62971293926239
+        },
+        {
+          "index": 421,
+          "difference": 10.416916131973267
+        },
+        {
+          "index": 171,
+          "difference": -9.923888206481934
+        },
+        {
+          "index": 487,
+          "difference": 9.688999950885773
+        }
+      ]
+    },
+    "dpo_minus_base": {
+      "accuracy_difference": -0.016,
+      "accuracy_difference_bootstrap_95": [
+        -0.05,
+        0.018
+      ],
+      "mcnemar_exact_p": 0.4282070357175808,
+      "improved_indices": [
+        0,
+        11,
+        22,
+        42,
+        58,
+        72,
+        79,
+        101,
+        129,
+        177,
+        182,
+        187,
+        196,
+        198,
+        204,
+        214,
+        226,
+        235,
+        260,
+        263,
+        265,
+        272,
+        282,
+        308,
+        331,
+        332,
+        346,
+        375,
+        388,
+        393,
+        420,
+        426,
+        435,
+        440,
+        487
+      ],
+      "regressed_indices": [
+        4,
+        7,
+        17,
+        24,
+        25,
+        27,
+        38,
+        39,
+        45,
+        55,
+        78,
+        89,
+        134,
+        146,
+        148,
+        161,
+        188,
+        206,
+        224,
+        229,
+        231,
+        233,
+        269,
+        276,
+        277,
+        283,
+        289,
+        315,
+        327,
+        338,
+        343,
+        344,
+        357,
+        369,
+        370,
+        373,
+        407,
+        442,
+        443,
+        474,
+        475,
+        478,
+        494
+      ],
+      "agreement_count": 422,
+      "mean_margin_difference": -0.25242901892960073,
+      "mean_absolute_margin_difference": 1.0068390077203513,
+      "margin_difference_bootstrap_95": [
+        -0.45864563989564766,
+        -0.06642275883033892
+      ],
+      "positive_margin_change_count": 214,
+      "negative_margin_change_count": 285,
+      "zero_margin_change_count": 1,
+      "largest_absolute_margin_changes": [
+        {
+          "index": 432,
+          "difference": -20.72419238090515
+        },
+        {
+          "index": 166,
+          "difference": -13.548818826675415
+        },
+        {
+          "index": 92,
+          "difference": -13.206389904022217
+        },
+        {
+          "index": 495,
+          "difference": -12.502158284187317
+        },
+        {
+          "index": 164,
+          "difference": -12.14148235321045
+        },
+        {
+          "index": 29,
+          "difference": 11.430851459503174
+        },
+        {
+          "index": 421,
+          "difference": 10.737232327461243
+        },
+        {
+          "index": 459,
+          "difference": -10.70490300655365
+        },
+        {
+          "index": 171,
+          "difference": -9.931348264217377
+        },
+        {
+          "index": 487,
+          "difference": 9.836317896842957
+        }
+      ]
+    },
+    "dpo_minus_sft": {
+      "accuracy_difference": 0,
+      "accuracy_difference_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_exact_p": 1.0,
+      "improved_indices": [],
+      "regressed_indices": [],
+      "agreement_count": 500,
+      "mean_margin_difference": -0.001983973905444145,
+      "mean_absolute_margin_difference": 0.009889507368206978,
+      "margin_difference_bootstrap_95": [
+        -0.006024836763739584,
+        0.0016038881130516522
+      ],
+      "positive_margin_change_count": 303,
+      "negative_margin_change_count": 196,
+      "zero_margin_change_count": 1,
+      "largest_absolute_margin_changes": [
+        {
+          "index": 166,
+          "difference": -0.6108791828155518
+        },
+        {
+          "index": 432,
+          "difference": -0.38268327713012695
+        },
+        {
+          "index": 421,
+          "difference": 0.3203161954879761
+        },
+        {
+          "index": 479,
+          "difference": -0.2599138617515564
+        },
+        {
+          "index": 164,
+          "difference": -0.2082594633102417
+        },
+        {
+          "index": 49,
+          "difference": -0.20156043767929077
+        },
+        {
+          "index": 123,
+          "difference": 0.1549663543701172
+        },
+        {
+          "index": 437,
+          "difference": -0.15241754055023193
+        },
+        {
+          "index": 495,
+          "difference": -0.15172141790390015
+        },
+        {
+          "index": 487,
+          "difference": 0.14731794595718384
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Teacher-forced, length-normalized preference ranking is not a generation win rate.",
+    "Intervals assume sampled examples are independent; repeated prompts may violate this.",
+    "Comparisons are exploratory; no multiple-comparison correction is applied.",
+    "The official test split should not be used for hyperparameter selection."
+  ]
+}
