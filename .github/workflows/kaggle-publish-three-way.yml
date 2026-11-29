@@ -1,9 +1,20 @@
 name: Publish Three-Way Evaluation Results
 
 on:
+  workflow_run:
+    workflows:
+      - Evaluate Base SFT DPO on Kaggle
+    types:
+      - completed
   workflow_dispatch:
+    inputs:
+      evaluation_run_id:
+        description: Successful evaluation workflow run ID containing a verified artifact
+        required: true
+        type: string
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -12,79 +23,184 @@ concurrency:
 
 jobs:
   publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-      KERNEL_ID: hamedhani/04-alignlab-three-way-evaluation
+    timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install Kaggle CLI
-        run: python -m pip install kaggle six
-      - name: Confirm Kaggle completion
+
+      - name: Identify and verify source evaluation run
+        id: source
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+          MANUAL_RUN_ID: ${{ inputs.evaluation_run_id }}
         run: |
           set -euo pipefail
-          STATUS=$(kaggle kernels status "$KERNEL_ID")
-          echo "$STATUS"
-          echo "$STATUS" | grep -Fq 'KernelWorkerStatus.COMPLETE'
-      - name: Download and validate report
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts/three-way
-          kaggle kernels output "$KERNEL_ID" -p artifacts/three-way
-          REPORT=$(find artifacts/three-way -type f -name three_way_comparison.json -print -quit)
-          test -n "$REPORT"
-          python -m json.tool "$REPORT" > /dev/null
-          python - "$REPORT" <<'PY'
+          if [ "$EVENT_NAME" = 'workflow_run' ]; then
+            SOURCE_RUN_ID="$TRIGGER_RUN_ID"
+          else
+            SOURCE_RUN_ID="$MANUAL_RUN_ID"
+          fi
+          if ! [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo 'Evaluation run ID must be numeric.' >&2
+            exit 1
+          fi
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > source-run.json
+          python - "$SOURCE_RUN_ID" <<'PY'
           import json
+          import os
           import sys
           from pathlib import Path
 
-          report = json.loads(Path(sys.argv[1]).read_text())
-          assert report["experiment"] == "04_three_way_evaluation"
-          for key in ("base", "sft", "dpo"):
-              assert 0 <= report[key]["preference_accuracy"] <= 1
-          print("Validated three-way comparison")
+          run = json.loads(Path('source-run.json').read_text())
+          expected_name = 'Evaluate Base SFT DPO on Kaggle'
+          if run.get('name') != expected_name:
+              raise SystemExit(f'Unexpected source workflow: {run.get("name")}')
+          if run.get('conclusion') != 'success' or run.get('head_branch') != 'main':
+              raise SystemExit('Source evaluation must have succeeded on main')
+          if run.get('head_repository', {}).get('full_name') != os.environ['REPOSITORY']:
+              raise SystemExit('Source run must belong to this repository')
+          attempt = run.get('run_attempt')
+          if not isinstance(attempt, int) or attempt < 1:
+              raise SystemExit('Missing source run attempt')
+          source_id = sys.argv[1]
+          with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
+              output.write(f'run_id={source_id}\n')
+              output.write(f'attempt={attempt}\n')
+              output.write(f'artifact=three-way-evaluation-{source_id}-{attempt}\n')
+              output.write(f'head_sha={run["head_sha"]}\n')
+          print(f'Validated evaluation run {source_id}, attempt {attempt}')
           PY
-          echo "REPORT=$REPORT" >> "$GITHUB_ENV"
-      - name: Commit results
+
+      - name: Download verified evaluation artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: verified-results
+
+      - name: Validate report and source provenance
         shell: bash
         env:
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+          SOURCE_ATTEMPT: ${{ steps.source.outputs.attempt }}
+          SOURCE_SHA: ${{ steps.source.outputs.head_sha }}
         run: |
           set -euo pipefail
-          DEST="results/three-way/publish-${RUN_ID}-attempt-${RUN_ATTEMPT}"
-          mkdir -p "$DEST"
-          cp "$REPORT" "$DEST/three_way_comparison.json"
+          python - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          path = Path('verified-results/three_way_comparison.json')
+          report = json.loads(path.read_text(encoding='utf-8'))
+          expected_run = f'{os.environ["SOURCE_RUN_ID"]}-{os.environ["SOURCE_ATTEMPT"]}'
+          if report.get('run_id') != expected_run:
+              raise SystemExit('Report run ID does not match source evaluation')
+          if report.get('experiment') != '04_three_way_evaluation':
+              raise SystemExit('Unexpected experiment')
+          if report.get('evaluation_schema_version') != 2 or report.get('examples') != 500:
+              raise SystemExit('Expected schema v2 with 500 evaluated examples')
+          for model in ('base', 'sft', 'dpo'):
+              result = report.get(model, {})
+              rows = result.get('per_example', [])
+              if len(rows) != 500 or [r.get('index') for r in rows] != list(range(500)):
+                  raise SystemExit(f'Invalid {model} example rows')
+              accuracy = result.get('preference_accuracy')
+              if not isinstance(accuracy, (int, float)) or not math.isfinite(accuracy):
+                  raise SystemExit(f'Invalid {model} accuracy')
+              if not 0 <= accuracy <= 1:
+                  raise SystemExit(f'Out-of-range {model} accuracy')
+              if any(not isinstance(r.get('correct'), bool) for r in rows):
+                  raise SystemExit(f'Invalid {model} correctness flags')
+              observed = sum(r['correct'] for r in rows) / 500
+              if abs(observed - accuracy) > 1e-8:
+                  raise SystemExit(f'Inconsistent {model} accuracy')
+          integrity = report.get('adapter_integrity', {})
+          sft_hash = integrity.get('sft', {}).get('sha256')
+          dpo_hash = integrity.get('dpo', {}).get('sha256')
+          if not sft_hash or not dpo_hash or sft_hash == dpo_hash:
+              raise SystemExit('Missing or identical adapter fingerprints')
+          delta = report.get('logit_probe', {}).get('sft_vs_dpo_max_abs_logit_delta')
+          if not isinstance(delta, (int, float)) or not math.isfinite(delta) or delta <= 0:
+              raise SystemExit('Invalid SFT vs DPO logit diagnostic')
+          # Source commit is added to publishing metadata, not claimed as a
+          # notebook-generated model revision.
+          print('Verified evaluation report from', expected_run)
+          PY
+
+      - name: Commit versioned results and update latest
+        shell: bash
+        env:
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+          SOURCE_ATTEMPT: ${{ steps.source.outputs.attempt }}
+          SOURCE_SHA: ${{ steps.source.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          run = os.environ['SOURCE_RUN_ID']
+          attempt = os.environ['SOURCE_ATTEMPT']
+          dest = Path(f'results/three-way/evaluation-{run}-attempt-{attempt}')
+          dest.mkdir(parents=True, exist_ok=True)
+          report = json.loads(Path('verified-results/three_way_comparison.json').read_text())
+          (dest / 'three_way_comparison.json').write_text(
+              json.dumps(report, indent=2) + '\n', encoding='utf-8'
+          )
+          metadata = {
+              'evaluation_run_id': int(run),
+              'evaluation_run_attempt': int(attempt),
+              'evaluation_commit_sha': os.environ['SOURCE_SHA'],
+              'published_utc': datetime.now(UTC).isoformat(),
+              'report_path': str(dest / 'three_way_comparison.json'),
+          }
+          (dest / 'provenance.json').write_text(
+              json.dumps(metadata, indent=2) + '\n', encoding='utf-8'
+          )
+          latest = Path('results/three-way/latest.json')
+          latest.parent.mkdir(parents=True, exist_ok=True)
+          latest.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+          with Path(os.environ['GITHUB_ENV']).open('a') as output:
+              output.write(f'DEST_REPORT={dest / "three_way_comparison.json"}\n')
+          PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f "$DEST/three_way_comparison.json"
-          git commit -m "results: publish three-way evaluation ${RUN_ID}"
-          git fetch origin "$GITHUB_REF_NAME"
-          git rebase "origin/$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
-          echo "DEST_REPORT=$DEST/three_way_comparison.json" >> "$GITHUB_ENV"
-      - name: Retain outputs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: alignlab-three-way-${{ github.run_id }}
-          path: artifacts/three-way/
-          retention-days: 30
-          if-no-files-found: warn
+          git add -f "$DEST_REPORT" "$(dirname "$DEST_REPORT")/provenance.json" results/three-way/latest.json
+          if git diff --cached --quiet; then
+            echo 'Nothing new to commit.'
+            exit 0
+          fi
+          git commit -m "results: publish verified evaluation ${SOURCE_RUN_ID}-${SOURCE_ATTEMPT}"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+
       - name: Summary
         if: success()
         run: |
-          echo '## Three-way results published' >> "$GITHUB_STEP_SUMMARY"
+          echo '## Verified three-way evaluation published' >> "$GITHUB_STEP_SUMMARY"
+          echo "Source evaluation: ${{ steps.source.outputs.run_id }} (attempt ${{ steps.source.outputs.attempt }})" >> "$GITHUB_STEP_SUMMARY"
           echo "Committed: \`$DEST_REPORT\`" >> "$GITHUB_STEP_SUMMARY"
-          echo 'No GPU evaluation was started by this workflow.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Updated: results/three-way/latest.json' >> "$GITHUB_STEP_SUMMARY"
