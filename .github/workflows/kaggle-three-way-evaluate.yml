@@ -27,14 +27,36 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: python -m pip install kaggle six 'huggingface_hub>=0.30,<1'
-      - name: Stage DPO adapter and prepare notebook
+      - name: Stage adapters and notebook
         shell: bash
         run: |
           set -euo pipefail
           test -n "$KAGGLE_API_TOKEN"
           test -n "$HF_TOKEN"
           python scripts/prepare_three_way_evaluation.py
-          cp notebooks/04_three_way_evaluation.ipynb kaggle/three-way-run/
+          python - <<'PYCODE'
+          import json
+          import os
+          from pathlib import Path
+
+          source = Path('notebooks/04_three_way_evaluation.ipynb')
+          target = Path('kaggle/three-way-run/04_three_way_evaluation.ipynb')
+          notebook = json.loads(source.read_text(encoding='utf-8'))
+          marker = 'RUN_ID = "manual"'
+          run_id = f"{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          replaced = 0
+          for cell in notebook['cells']:
+              if cell['cell_type'] != 'code':
+                  continue
+              code = ''.join(cell['source'])
+              if marker in code:
+                  cell['source'] = code.replace(marker, f'RUN_ID = "{run_id}"').splitlines(True)
+                  replaced += 1
+          if replaced != 1:
+              raise SystemExit('Notebook missing unique RUN_ID marker; refusing submission')
+          target.write_text(json.dumps(notebook, indent=1) + '\n', encoding='utf-8')
+          print('Staged notebook for run:', run_id)
+          PYCODE
       - name: Validate Kaggle input attachments
         shell: bash
         run: |
@@ -43,20 +65,14 @@ jobs:
           import json
           from pathlib import Path
 
-          path = Path("kaggle/three-way-run/kernel-metadata.json")
-          metadata = json.loads(path.read_text(encoding="utf-8"))
-          expected = {
-              "hamedhani/alignlab-qlora-adapter",
-              "hamedhani/alignlab-dpo-adapter",
-          }
-          actual = set(metadata.get("dataset_sources", []))
-          print("Kaggle dataset sources:", sorted(actual))
-          if actual != expected:
-              raise SystemExit(f"Incorrect dataset sources: {actual}")
-          if metadata.get("id") != "hamedhani/04-alignlab-three-way-evaluation":
-              raise SystemExit("Unexpected kernel ID")
-          if metadata.get("code_file") != "04_three_way_evaluation.ipynb":
-              raise SystemExit("Unexpected code file")
+          metadata = json.loads(Path('kaggle/three-way-run/kernel-metadata.json').read_text())
+          expected = {'hamedhani/alignlab-qlora-adapter', 'hamedhani/alignlab-dpo-adapter'}
+          if set(metadata.get('dataset_sources', [])) != expected:
+              raise SystemExit('Incorrect Kaggle adapter dataset attachments')
+          if metadata.get('id') != 'hamedhani/04-alignlab-three-way-evaluation':
+              raise SystemExit('Unexpected kernel ID')
+          if metadata.get('code_file') != '04_three_way_evaluation.ipynb':
+              raise SystemExit('Unexpected code file')
           PYCODE
       - name: Submit evaluation
         run: kaggle kernels push -p kaggle/three-way-run --accelerator NvidiaTeslaT4
@@ -79,19 +95,79 @@ jobs:
             fi
             if echo "$STATUS" | grep -Fq 'KernelWorkerStatus.COMPLETE'; then
               echo 'Kaggle evaluation completed.'
-              exit 0
+              break
             fi
             if echo "$STATUS" | grep -Eq 'KernelWorkerStatus\.(ERROR|FAILED|CANCELLED|CANCELED)'; then
               echo 'Kaggle evaluation failed.' >&2
               exit 1
             fi
+            if [ "$attempt" -eq 120 ]; then
+              echo 'Timed out waiting for evaluation.' >&2
+              exit 1
+            fi
             sleep 30
           done
-          echo 'Timed out waiting for evaluation.' >&2
-          exit 1
+      - name: Download and validate current results
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p kaggle-output verified-results
+          kaggle kernels output "$KERNEL_ID" -p kaggle-output
+          python - <<'PYCODE'
+          import json
+          import os
+          import zipfile
+          from pathlib import Path
+
+          root = Path('kaggle-output')
+          expected_run = f"{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          candidates = list(root.rglob('three_way_comparison.json'))
+          for archive in root.rglob('*.zip'):
+              with zipfile.ZipFile(archive) as zf:
+                  for member in zf.namelist():
+                      if member.endswith('/three_way_comparison.json') or member == 'three_way_comparison.json':
+                          candidates.append((archive, member))
+          reports = []
+          for candidate in candidates:
+              if isinstance(candidate, tuple):
+                  with zipfile.ZipFile(candidate[0]) as zf:
+                      data = json.loads(zf.read(candidate[1]))
+              else:
+                  data = json.loads(candidate.read_text())
+              if data.get('run_id') == expected_run:
+                  reports.append(data)
+          if len(reports) != 1 and not (len(reports) == 2 and reports[0] == reports[1]):
+              raise SystemExit(f'Expected current run report; found {len(reports)} matches')
+          report = reports[0]
+          if report.get('examples') != 500 or report.get('evaluation_schema_version') != 2:
+              raise SystemExit('Outdated or incomplete evaluation report')
+          for name in ('base', 'sft', 'dpo'):
+              rows = report.get(name, {}).get('per_example', [])
+              if len(rows) != 500 or [r.get('index') for r in rows] != list(range(500)):
+                  raise SystemExit(f'Invalid {name} evaluation rows')
+          integrity = report.get('adapter_integrity', {})
+          if not all(integrity.get(name, {}).get('sha256') for name in ('sft', 'dpo')):
+              raise SystemExit('Missing adapter fingerprints')
+          if integrity['sft']['sha256'] == integrity['dpo']['sha256']:
+              raise SystemExit('SFT and DPO adapter fingerprints match')
+          delta = report.get('logit_probe', {}).get('sft_vs_dpo_max_abs_logit_delta', 0)
+          if not isinstance(delta, (float, int)) or delta <= 0:
+              raise SystemExit('Missing adapter behavioral difference')
+          Path('verified-results/three_way_comparison.json').write_text(
+              json.dumps(report, indent=2) + '\n', encoding='utf-8'
+          )
+          print('Verified current run:', expected_run)
+          PYCODE
+      - name: Upload verified evaluation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: three-way-evaluation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: verified-results/three_way_comparison.json
+          if-no-files-found: error
       - name: Summary
         if: success()
         run: |
-          echo '## Three-way evaluation complete' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Kaggle: https://www.kaggle.com/code/hamedhani/04-alignlab-three-way-evaluation' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Run Publish Three-Way Evaluation Results to commit the JSON report.' >> "$GITHUB_STEP_SUMMARY"
+          echo '## Verified 500-example three-way evaluation' >> "$GITHUB_STEP_SUMMARY"
+          echo "GitHub run: $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download the verified JSON from this run\x27s Artifacts section.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Do not use the old publish workflow until it validates the same run ID.' >> "$GITHUB_STEP_SUMMARY"
