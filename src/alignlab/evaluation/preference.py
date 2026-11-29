@@ -32,8 +32,10 @@ def load_results(path: str | Path) -> dict:
             chosen = row.get("chosen_logprob")
             rejected = row.get("rejected_logprob")
             margin = row.get("margin")
-            if any(not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(x)
-                   for x in (chosen, rejected, margin)):
+            if any(
+                not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(x)
+                for x in (chosen, rejected, margin)
+            ):
                 raise ValueError(f"{name}: nonfinite or missing score")
             if not math.isclose(chosen - rejected, margin, abs_tol=1e-5):
                 raise ValueError(f"{name}: inconsistent margin at {idx}")
@@ -41,7 +43,9 @@ def load_results(path: str | Path) -> dict:
                 raise ValueError(f"{name}: inconsistent correctness at {idx}")
         if len(set(indices)) != n:
             raise ValueError(f"{name}: duplicate indices")
-        if not math.isclose(mean(row["correct"] for row in rows), record["preference_accuracy"], abs_tol=1e-6):
+        if not math.isclose(
+            mean(row["correct"] for row in rows), record["preference_accuracy"], abs_tol=1e-6
+        ):
             raise ValueError(f"{name}: aggregate accuracy does not match records")
     index_sets = [{row["index"] for row in data[name]["per_example"]} for name in models]
     if any(indices != index_sets[0] for indices in index_sets[1:]):
@@ -57,32 +61,31 @@ def wilson_interval(successes: int, n: int, z: float = 1.959963984540054) -> lis
     return [max(0.0, center - radius), min(1.0, center + radius)]
 
 
-def paired_bootstrap(a: list[bool], b: list[bool], *, iterations: int = 10000,
-                     seed: int = 42) -> list[float]:
+def paired_bootstrap(
+    a: list[bool], b: list[bool], *, iterations: int = 10000, seed: int = 42
+) -> list[float]:
     if len(a) != len(b) or not a or iterations < 100:
         raise ValueError("Paired samples must be nonempty, equal length, with >=100 iterations")
     rng = random.Random(seed)
     n = len(a)
-    differences = sorted(sum(int(b[j]) - int(a[j]) for j in
-                             (rng.randrange(n) for _ in range(n))) / n
-                         for _ in range(iterations))
-    return [differences[int(0.025 * (iterations - 1))],
-            differences[int(0.975 * (iterations - 1))]]
+    differences = sorted(
+        sum(int(b[j]) - int(a[j]) for j in (rng.randrange(n) for _ in range(n))) / n
+        for _ in range(iterations)
+    )
+    return [differences[int(0.025 * (iterations - 1))], differences[int(0.975 * (iterations - 1))]]
 
 
 def analyze(data: dict, *, iterations: int = 10000, seed: int = 42) -> dict:
     models = [name for name in ("base", "sft", "dpo") if name in data]
-    by_model = {
-        name: {row["index"]: row for row in data[name]["per_example"]}
-        for name in models
-    }
+    by_model = {name: {row["index"]: row for row in data[name]["per_example"]} for name in models}
     indices = sorted(by_model[models[0]])
     summaries = {}
     for name in models:
         rows = [by_model[name][idx] for idx in indices]
         successes = sum(row["correct"] for row in rows)
         summaries[name] = {
-            "correct": successes, "total": len(rows),
+            "correct": successes,
+            "total": len(rows),
             "accuracy": successes / len(rows),
             "accuracy_wilson_95": wilson_interval(successes, len(rows)),
             "mean_margin": mean(row["margin"] for row in rows),
@@ -97,16 +100,25 @@ def analyze(data: dict, *, iterations: int = 10000, seed: int = 42) -> dict:
         comparisons[f"{b}_minus_{a}"] = {
             "accuracy_difference": mean(bb) - mean(aa),
             "paired_bootstrap_95": paired_bootstrap(aa, bb, iterations=iterations, seed=seed),
-            "improved_indices": [i for i in indices if not by_model[a][i]["correct"] and by_model[b][i]["correct"]],
-            "regressed_indices": [i for i in indices if by_model[a][i]["correct"] and not by_model[b][i]["correct"]],
+            "improved_indices": [
+                i for i in indices if not by_model[a][i]["correct"] and by_model[b][i]["correct"]
+            ],
+            "regressed_indices": [
+                i for i in indices if by_model[a][i]["correct"] and not by_model[b][i]["correct"]
+            ],
         }
     return {
-        "source_experiment": data.get("experiment"), "examples": len(indices),
-        "confidence_level": 0.95, "bootstrap_iterations": iterations,
-        "seed": seed, "models": summaries, "paired_comparisons": comparisons,
+        "source_experiment": data.get("experiment"),
+        "examples": len(indices),
+        "confidence_level": 0.95,
+        "bootstrap_iterations": iterations,
+        "seed": seed,
+        "models": summaries,
+        "paired_comparisons": comparisons,
         "limitations": [
             "Exploratory analysis of a small, selected sample; do not infer general capability.",
-            "Paired bootstrap assumes independent sampled examples and does not correct for multiple comparisons.",
+            "Paired bootstrap assumes independent sampled examples "
+            "and does not correct for multiple comparisons.",
             "Preference ranking of teacher-forced responses is not a generation win rate.",
         ],
     }

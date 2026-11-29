@@ -5,7 +5,6 @@ import pytest
 
 from alignlab.evaluation.preference import analyze, load_results, paired_bootstrap, wilson_interval
 
-
 ROOT = Path(__file__).resolve().parents[1]
 RESULT = next((ROOT / "results/three-way").glob("*/three_way_comparison.json"))
 
