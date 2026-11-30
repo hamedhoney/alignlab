@@ -1,3 +1,5 @@
+"""Integrate dataset provenance into Kaggle notebooks."""
+
 import ast
 import json
 import re
@@ -13,7 +15,7 @@ MARKER = "# ALIGNLAB_DATASET_PROVENANCE_V1"
 CONFIGS = {
     "01_qlora_finetuning.ipynb": {
         "dataset": "yahma/alpaca-cleaned",
-        "load_marker": ('load_dataset("yahma/alpaca-cleaned", split="train")'),
+        "load_marker": 'load_dataset("yahma/alpaca-cleaned", split="train")',
         "split": "train",
         "selection_marker": "processed = raw.map(to_text",
         "manifest_code": """
@@ -140,9 +142,8 @@ REPORT_PROVENANCE = """
 """
 
 ADAPTER_PROVENANCE = """
-import shutil
-
 adapter_manifest_dir = adapter_dir / "manifests"
+
 shutil.copytree(
     manifest_dir,
     adapter_manifest_dir,
@@ -152,6 +153,7 @@ shutil.copytree(
 
 
 def make_cell(source: str) -> dict:
+    """Create a validated notebook code cell."""
     ast.parse(source)
 
     return {
@@ -163,11 +165,59 @@ def make_cell(source: str) -> dict:
     }
 
 
+def update_cell(cell: dict, source: str) -> None:
+    """Update a notebook cell and clear stale outputs."""
+    cell["source"] = source.splitlines(keepends=True)
+    cell["outputs"] = []
+    cell["execution_count"] = None
+
+
 def replace_once(source: str, old: str, new: str) -> str:
+    """Replace exactly one matching marker."""
     if source.count(old) != 1:
         raise RuntimeError(f"Expected exactly one marker: {old}")
 
     return source.replace(old, new, 1)
+
+
+def fix_shutil_import(source: str) -> str:
+    """Move shutil import to the beginning of a code cell."""
+    source = re.sub(
+        r"(?m)^import shutil[ \t]*\n?",
+        "",
+        source,
+    )
+
+    return "import shutil\n\n" + source.lstrip()
+
+
+def repair_notebook(notebook: dict) -> dict:
+    """Repair import ordering in previously migrated notebooks."""
+    for cell in notebook["cells"]:
+        if cell["cell_type"] != "code":
+            continue
+
+        source = "".join(cell["source"])
+        original = source
+
+        if MARKER in source:
+            lines = source.splitlines(keepends=True)
+
+            constants = [line for line in lines if line.startswith("DATASET_PROVENANCE_")]
+
+            remaining = [line for line in lines if not line.startswith("DATASET_PROVENANCE_")]
+
+            if constants:
+                source = "".join(remaining).rstrip() + "\n\n" + "".join(constants).rstrip() + "\n"
+
+        if "adapter_manifest_dir" in source:
+            source = fix_shutil_import(source)
+
+        if source != original:
+            ast.parse(source)
+            update_cell(cell, source)
+
+    return notebook
 
 
 def upgrade_notebook(
@@ -176,11 +226,15 @@ def upgrade_notebook(
     revision: str,
     integrity_source: str,
 ) -> dict:
+    """Upgrade a notebook or repair an existing migration."""
     path = NOTEBOOKS / filename
     notebook = json.loads(path.read_text(encoding="utf-8"))
 
-    if any(MARKER in "".join(cell["source"]) for cell in notebook["cells"]):
-        raise RuntimeError(f"Already upgraded: {filename}")
+    already_upgraded = any(MARKER in "".join(cell["source"]) for cell in notebook["cells"])
+
+    if already_upgraded:
+        print(f"Repairing existing migration: {filename}")
+        return repair_notebook(notebook)
 
     cells = []
     loads = 0
@@ -193,9 +247,6 @@ def upgrade_notebook(
             continue
 
         source = "".join(cell["source"])
-
-        cell["outputs"] = []
-        cell["execution_count"] = None
 
         if config["load_marker"] in source:
             pinned_load = (
@@ -211,13 +262,15 @@ def upgrade_notebook(
                 pinned_load,
             )
 
-            prefix = (
+            provenance_constants = (
                 f"{MARKER}\n"
                 f"DATASET_PROVENANCE_ID = {config['dataset']!r}\n"
-                f"DATASET_PROVENANCE_REVISION = {revision!r}\n\n"
+                f"DATASET_PROVENANCE_REVISION = {revision!r}\n"
             )
 
-            cells.append(make_cell(prefix + integrity_source))
+            provenance_source = integrity_source.rstrip() + "\n\n" + provenance_constants
+
+            cells.append(make_cell(provenance_source))
             loads += 1
 
         if "report = {" in source:
@@ -229,10 +282,12 @@ def upgrade_notebook(
 
             if config["training"]:
                 source += "\n" + ADAPTER_PROVENANCE
+                source = fix_shutil_import(source)
 
+            ast.parse(source)
             reports += 1
 
-        cell["source"] = source.splitlines(keepends=True)
+        update_cell(cell, source)
         cells.append(cell)
 
         if config["selection_marker"] in source:
@@ -257,6 +312,7 @@ def upgrade_notebook(
 
 
 def main() -> None:
+    """Upgrade or repair all configured notebooks."""
     revisions = json.loads(REVISIONS.read_text(encoding="utf-8"))["datasets"]
 
     integrity_source = INTEGRITY.read_text(encoding="utf-8")
@@ -281,11 +337,18 @@ def main() -> None:
         path = NOTEBOOKS / filename
 
         path.write_text(
-            json.dumps(notebook, indent=1, ensure_ascii=False) + "\n",
+            json.dumps(
+                notebook,
+                indent=1,
+                ensure_ascii=False,
+            )
+            + "\n",
             encoding="utf-8",
         )
 
-        print("Updated:", path)
+        print(f"Updated: {path}")
+
+    print("Dataset provenance integration complete.")
 
 
 if __name__ == "__main__":
