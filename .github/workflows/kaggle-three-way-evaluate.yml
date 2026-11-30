@@ -139,7 +139,7 @@ jobs:
           if len(reports) != 1 and not (len(reports) == 2 and reports[0] == reports[1]):
               raise SystemExit(f'Expected current run report; found {len(reports)} matches')
           report = reports[0]
-          if report.get('examples') != 500 or report.get('evaluation_schema_version') != 2:
+          if report.get('examples') != 500 or report.get('evaluation_schema_version') != 3:
               raise SystemExit('Outdated or incomplete evaluation report')
           for name in ('base', 'sft', 'dpo'):
               rows = report.get(name, {}).get('per_example', [])

@@ -117,8 +117,8 @@ jobs:
               raise SystemExit('Report run ID does not match source evaluation')
           if report.get('experiment') != '04_three_way_evaluation':
               raise SystemExit('Unexpected experiment')
-          if report.get('evaluation_schema_version') != 2 or report.get('examples') != 500:
-              raise SystemExit('Expected schema v2 with 500 evaluated examples')
+          if report.get('evaluation_schema_version') != 3 or report.get('examples') != 500:
+              raise SystemExit('Expected schema v3 with 500 evaluated examples')
           for model in ('base', 'sft', 'dpo'):
               result = report.get(model, {})
               rows = result.get('per_example', [])
