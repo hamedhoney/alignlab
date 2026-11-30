@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "yahma/alpaca-cleaned": "12567cabf869d7c92e573c7c783905fc160e9639",
+    "trl-lib/ultrafeedback_binarized": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+  }
+}

@@ -1,0 +1,66 @@
+
+name: Dataset Integrity Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Setup Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+
+      - name: Generate retrospective manifests
+        run: |
+          uv run --with datasets==3.6.0 \
+            python scripts/generate_audit_manifests.py
+
+      - name: Audit dataset overlap
+        run: |
+          uv run python scripts/audit_manifests.py \
+            --train \
+              artifacts/dataset-audit/sft_training_source.json \
+              artifacts/dataset-audit/dpo_training_source.json \
+            --evaluation \
+              artifacts/dataset-audit/evaluation.json \
+            --output \
+              artifacts/dataset-audit/audit_report.json
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset-integrity-audit
+          path: artifacts/dataset-audit/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          echo "## Dataset Integrity Audit" >> "$GITHUB_STEP_SUMMARY"
+          echo "Retrospective source-split audit." >> "$GITHUB_STEP_SUMMARY"
+          echo "Does not certify historical adapter provenance." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f artifacts/dataset-audit/audit_report.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat artifacts/dataset-audit/audit_report.json \
+              >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
