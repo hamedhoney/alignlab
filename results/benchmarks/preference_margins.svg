@@ -4,36 +4,36 @@
 <text x="24" y="34" font-size="20" font-weight="bold">Preference-margin distributions</text>
 <text x="24" y="55" font-size="12">Boxes: Q25–Q75 · Whiskers: Q05–Q95 · Line: median</text>
 <line x1="220.00" y1="75" x2="220.00" y2="255" stroke="#e2e8f0"/>
-<text x="220.00" y="275" font-size="11" text-anchor="middle">-2.67</text>
+<text x="220.00" y="275" font-size="11" text-anchor="middle">-2.68</text>
 <line x1="322.00" y1="75" x2="322.00" y2="255" stroke="#e2e8f0"/>
-<text x="322.00" y="275" font-size="11" text-anchor="middle">-1.28</text>
+<text x="322.00" y="275" font-size="11" text-anchor="middle">-1.26</text>
 <line x1="424.00" y1="75" x2="424.00" y2="255" stroke="#e2e8f0"/>
-<text x="424.00" y="275" font-size="11" text-anchor="middle">0.11</text>
+<text x="424.00" y="275" font-size="11" text-anchor="middle">0.17</text>
 <line x1="526.00" y1="75" x2="526.00" y2="255" stroke="#e2e8f0"/>
-<text x="526.00" y="275" font-size="11" text-anchor="middle">1.50</text>
+<text x="526.00" y="275" font-size="11" text-anchor="middle">1.60</text>
 <line x1="628.00" y1="75" x2="628.00" y2="255" stroke="#e2e8f0"/>
-<text x="628.00" y="275" font-size="11" text-anchor="middle">2.90</text>
+<text x="628.00" y="275" font-size="11" text-anchor="middle">3.03</text>
 <line x1="730.00" y1="75" x2="730.00" y2="255" stroke="#e2e8f0"/>
-<text x="730.00" y="275" font-size="11" text-anchor="middle">4.29</text>
-<line x1="415.76" y1="75" x2="415.76" y2="255" stroke="#dc2626" stroke-dasharray="4 4"/>
-<text x="24" y="114" font-size="13">Qwen3-1.7B Base</text>
-<line x1="255.17" y1="110" x2="694.83" y2="110" stroke="#64748b" stroke-width="2"/>
-<rect x="384.30" y="96" width="100.32" height="28" fill="#64748b" fill-opacity="0.2" stroke="#64748b" rx="3"/>
-<line x1="430.87" y1="96" x2="430.87" y2="124" stroke="#64748b" stroke-width="3"/>
-<line x1="255.17" y1="104" x2="255.17" y2="116" stroke="#64748b"/>
-<line x1="694.83" y1="104" x2="694.83" y2="116" stroke="#64748b"/>
-<text x="24" y="174" font-size="13">AlignLab SFT</text>
-<line x1="352.60" y1="170" x2="545.02" y2="170" stroke="#2563eb" stroke-width="2"/>
-<rect x="395.84" y="156" width="61.28" height="28" fill="#2563eb" fill-opacity="0.2" stroke="#2563eb" rx="3"/>
-<line x1="420.98" y1="156" x2="420.98" y2="184" stroke="#2563eb" stroke-width="3"/>
-<line x1="352.60" y1="164" x2="352.60" y2="176" stroke="#2563eb"/>
-<line x1="545.02" y1="164" x2="545.02" y2="176" stroke="#2563eb"/>
-<text x="24" y="234" font-size="13">AlignLab DPO</text>
-<line x1="352.19" y1="230" x2="543.21" y2="230" stroke="#0d9488" stroke-width="2"/>
-<rect x="395.88" y="216" width="60.66" height="28" fill="#0d9488" fill-opacity="0.2" stroke="#0d9488" rx="3"/>
-<line x1="421.23" y1="216" x2="421.23" y2="244" stroke="#0d9488" stroke-width="3"/>
-<line x1="352.19" y1="224" x2="352.19" y2="236" stroke="#0d9488"/>
-<line x1="543.21" y1="224" x2="543.21" y2="236" stroke="#0d9488"/>
+<text x="730.00" y="275" font-size="11" text-anchor="middle">4.45</text>
+<line x1="411.77" y1="75" x2="411.77" y2="255" stroke="#dc2626" stroke-dasharray="4 4"/>
+<text x="24" y="114" font-size="13">AlignLab SFT</text>
+<line x1="350.53" y1="110" x2="544.56" y2="110" stroke="#2563eb" stroke-width="2"/>
+<rect x="392.81" y="96" width="60.31" height="28" fill="#2563eb" fill-opacity="0.2" stroke="#2563eb" rx="3"/>
+<line x1="419.57" y1="96" x2="419.57" y2="124" stroke="#2563eb" stroke-width="3"/>
+<line x1="350.53" y1="104" x2="350.53" y2="116" stroke="#2563eb"/>
+<line x1="544.56" y1="104" x2="544.56" y2="116" stroke="#2563eb"/>
+<text x="24" y="174" font-size="13">AlignLab DPO</text>
+<line x1="350.00" y1="170" x2="544.16" y2="170" stroke="#0d9488" stroke-width="2"/>
+<rect x="392.83" y="156" width="60.40" height="28" fill="#0d9488" fill-opacity="0.2" stroke="#0d9488" rx="3"/>
+<line x1="419.78" y1="156" x2="419.78" y2="184" stroke="#0d9488" stroke-width="3"/>
+<line x1="350.00" y1="164" x2="350.00" y2="176" stroke="#0d9488"/>
+<line x1="544.16" y1="164" x2="544.16" y2="176" stroke="#0d9488"/>
+<text x="24" y="234" font-size="13">Qwen3-1.7B Base</text>
+<line x1="255.17" y1="230" x2="694.83" y2="230" stroke="#64748b" stroke-width="2"/>
+<rect x="378.14" y="216" width="99.16" height="28" fill="#64748b" fill-opacity="0.2" stroke="#64748b" rx="3"/>
+<line x1="423.72" y1="216" x2="423.72" y2="244" stroke="#64748b" stroke-width="3"/>
+<line x1="255.17" y1="224" x2="255.17" y2="236" stroke="#64748b"/>
+<line x1="694.83" y1="224" x2="694.83" y2="236" stroke="#64748b"/>
 <text x="475" y="302" text-anchor="middle" font-size="12">Chosen minus rejected log probability</text>
 </g>
 </svg>
