@@ -1,0 +1,176 @@
+name: Recover DPO Smoke Test Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      original_run_id:
+        description: Original smoke-test GitHub run ID
+        required: true
+        default: "46575512250"
+        type: string
+      original_attempt:
+        description: Original GitHub run attempt
+        required: true
+        default: "1"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: alignlab-dpo-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KERNEL_ID: hamedhani/alignlab-dpo-smoke-test
+      ORIGINAL_RUN: ${{ inputs.original_run_id }}
+      ORIGINAL_ATTEMPT: ${{ inputs.original_attempt }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate original run identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          [[ "$ORIGINAL_RUN" =~ ^[0-9]+$ ]]
+          [[ "$ORIGINAL_ATTEMPT" =~ ^[0-9]+$ ]]
+
+      - name: Download original experiment metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: dpo-smoke-failure-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
+          run-id: ${{ inputs.original_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: recovered-artifacts
+
+      - name: Locate experiment metadata
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          run = os.environ["ORIGINAL_RUN"]
+          attempt = os.environ["ORIGINAL_ATTEMPT"]
+          expected = f"dpo-smoke-{run}-{attempt}"
+
+          matches = []
+
+          for path in Path("recovered-artifacts").rglob(
+              "experiment.json"
+          ):
+              data = json.loads(path.read_text())
+
+              if data.get("run_id") == expected:
+                  matches.append(path)
+
+          if not matches:
+              raise RuntimeError(
+                  "Original experiment metadata not found"
+              )
+
+          reference = matches[0].read_bytes()
+
+          if any(
+              path.read_bytes() != reference
+              for path in matches[1:]
+          ):
+              raise RuntimeError(
+                  "Conflicting experiment metadata"
+              )
+
+          shutil.copy2(
+              matches[0],
+              "recovered-experiment.json",
+          )
+
+          print("Recovered experiment:", expected)
+          PY
+
+      - name: Download existing Kaggle output
+        run: |
+          mkdir -p artifacts/dpo-smoke
+
+          uv run --no-sync kaggle kernels output \
+            "$KERNEL_ID" \
+            -p artifacts/dpo-smoke
+
+      - name: Verify and recover diagnostics
+        run: |
+          uv run --no-sync python \
+            scripts/collect_dpo_smoke_test.py \
+            --source artifacts/dpo-smoke \
+            --experiment recovered-experiment.json
+
+      - name: Upload recovered results
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovered-dpo-smoke-${{ inputs.original_run_id }}
+          path: results/dpo-smoke-tests/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit recovered results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/dpo-smoke-tests/
+
+          if git diff --cached --quiet; then
+            echo "Results already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: recover verified DPO GPU smoke test"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        shell: bash
+        run: |
+          RUN_DIR="results/dpo-smoke-tests/dpo-smoke-${ORIGINAL_RUN}-${ORIGINAL_ATTEMPT}"
+
+          echo "## DPO Smoke Test Recovery Passed" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Existing GPU results recovered." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No additional GPU training performed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          cat "$RUN_DIR/diagnostics.md" \
+            >> "$GITHUB_STEP_SUMMARY"
