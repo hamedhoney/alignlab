@@ -22,9 +22,7 @@ def load_candidates(directory: Path) -> list[dict]:
     reports = []
 
     for path in directory.rglob(REPORT_NAME):
-        reports.append(
-            json.loads(path.read_text(encoding="utf-8"))
-        )
+        reports.append(json.loads(path.read_text(encoding="utf-8")))
 
     for path in directory.rglob("*.zip"):
         with zipfile.ZipFile(path) as archive:
@@ -32,9 +30,7 @@ def load_candidates(directory: Path) -> list[dict]:
                 if Path(name).name != REPORT_NAME:
                     continue
 
-                reports.append(
-                    json.loads(archive.read(name))
-                )
+                reports.append(json.loads(archive.read(name)))
 
     return reports
 
@@ -44,23 +40,15 @@ def find_current_report(
     run_id: str,
 ) -> dict:
     """Reject stale or conflicting Kaggle outputs."""
-    reports = [
-        report
-        for report in load_candidates(directory)
-        if report.get("run_id") == run_id
-    ]
+    reports = [report for report in load_candidates(directory) if report.get("run_id") == run_id]
 
     if not reports:
-        raise RuntimeError(
-            f"No evaluation report found for run {run_id}"
-        )
+        raise RuntimeError(f"No evaluation report found for run {run_id}")
 
     reference = reports[0]
 
     if any(report != reference for report in reports[1:]):
-        raise RuntimeError(
-            "Conflicting reports found for the same run"
-        )
+        raise RuntimeError("Conflicting reports found for the same run")
 
     return reference
 
@@ -88,14 +76,10 @@ def validate_report(
 
     if current_identity != baseline_identity:
         differences = [
-            key
-            for key in baseline_identity
-            if current_identity[key] != baseline_identity[key]
+            key for key in baseline_identity if current_identity[key] != baseline_identity[key]
         ]
 
-        raise ValueError(
-            f"Experimental conditions changed: {differences}"
-        )
+        raise ValueError(f"Experimental conditions changed: {differences}")
 
     for key in (
         "torch_version",
@@ -103,41 +87,29 @@ def validate_report(
         "peft_version",
     ):
         if report.get(key) != baseline.get(key):
-            raise ValueError(
-                f"Software environment changed: {key}"
-            )
+            raise ValueError(f"Software environment changed: {key}")
 
     for name in ("sft", "dpo"):
         current = report["adapter_integrity"][name]
         original = baseline["adapter_integrity"][name]
 
         if current["sha256"] != original["sha256"]:
-            raise ValueError(
-                f"Loaded {name} tensor fingerprint changed"
-            )
+            raise ValueError(f"Loaded {name} tensor fingerprint changed")
 
         if current["parameter_count"] != original["parameter_count"]:
-            raise ValueError(
-                f"Loaded {name} parameter count changed"
-            )
+            raise ValueError(f"Loaded {name} parameter count changed")
 
     for name in MODELS:
         model = report[name]
         rows = model["per_example"]
 
         if len(rows) != 500:
-            raise ValueError(
-                f"Incomplete evaluation for {name}"
-            )
+            raise ValueError(f"Incomplete evaluation for {name}")
 
-        indices = [
-            row["index"] for row in rows
-        ]
+        indices = [row["index"] for row in rows]
 
         if indices != list(range(500)):
-            raise ValueError(
-                f"Invalid evaluation indices for {name}"
-            )
+            raise ValueError(f"Invalid evaluation indices for {name}")
 
         for row in rows:
             for key in (
@@ -147,45 +119,31 @@ def validate_report(
                 "rejected_logprob",
             ):
                 if not math.isfinite(float(row[key])):
-                    raise ValueError(
-                        f"Nonfinite {key} for {name}"
-                    )
+                    raise ValueError(f"Nonfinite {key} for {name}")
 
             if type(row["correct"]) is not bool:
-                raise ValueError(
-                    f"Invalid correctness value for {name}"
-                )
+                raise ValueError(f"Invalid correctness value for {name}")
 
             if row["correct"] != (row["margin"] > 0):
-                raise ValueError(
-                    f"Inconsistent correctness for {name}"
-                )
+                raise ValueError(f"Inconsistent correctness for {name}")
 
-        accuracy = sum(
-            row["correct"] for row in rows
-        ) / len(rows)
+        accuracy = sum(row["correct"] for row in rows) / len(rows)
 
         if not math.isclose(
             accuracy,
             model["preference_accuracy"],
             abs_tol=1e-8,
         ):
-            raise ValueError(
-                f"Accuracy mismatch for {name}"
-            )
+            raise ValueError(f"Accuracy mismatch for {name}")
 
-        truncated = sum(
-            row["truncated"] for row in rows
-        )
+        truncated = sum(row["truncated"] for row in rows)
 
         if not math.isclose(
             truncated / len(rows),
             model["truncation"]["pair_rate"],
             abs_tol=1e-8,
         ):
-            raise ValueError(
-                f"Truncation mismatch for {name}"
-            )
+            raise ValueError(f"Truncation mismatch for {name}")
 
 
 def main() -> None:
@@ -212,13 +170,9 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    experiment = json.loads(
-        args.experiment.read_text(encoding="utf-8")
-    )
+    experiment = json.loads(args.experiment.read_text(encoding="utf-8"))
 
-    baseline = json.loads(
-        args.baseline.read_text(encoding="utf-8")
-    )
+    baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
 
     if context_length(baseline) != 512:
         raise RuntimeError("Expected a 512-token baseline")
@@ -237,11 +191,7 @@ def main() -> None:
         max_length,
     )
 
-    destination = (
-        OUTPUT
-        / f"context-{max_length}"
-        / run_id
-    )
+    destination = OUTPUT / f"context-{max_length}" / run_id
 
     destination.mkdir(
         parents=True,
@@ -281,10 +231,7 @@ def main() -> None:
         accuracy = model["preference_accuracy"]
         truncation = model["truncation"]["pair_rate"]
 
-        print(
-            f"{name}: accuracy={accuracy:.2%}, "
-            f"truncation={truncation:.2%}"
-        )
+        print(f"{name}: accuracy={accuracy:.2%}, truncation={truncation:.2%}")
 
 
 if __name__ == "__main__":

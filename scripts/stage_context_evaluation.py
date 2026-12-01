@@ -43,15 +43,11 @@ def assign_run_id(notebook: dict, run_id: str) -> None:
                 continue
 
             if not any(
-                isinstance(target, ast.Name)
-                and target.id == "RUN_ID"
-                for target in node.targets
+                isinstance(target, ast.Name) and target.id == "RUN_ID" for target in node.targets
             ):
                 continue
 
-            lines[node.lineno - 1 : node.end_lineno] = [
-                f"RUN_ID = {run_id!r}\n"
-            ]
+            lines[node.lineno - 1 : node.end_lineno] = [f"RUN_ID = {run_id!r}\n"]
 
             replacements += 1
 
@@ -63,9 +59,7 @@ def assign_run_id(notebook: dict, run_id: str) -> None:
         cell["execution_count"] = None
 
     if replacements != 1:
-        raise RuntimeError(
-            f"Expected one RUN_ID assignment, found {replacements}"
-        )
+        raise RuntimeError(f"Expected one RUN_ID assignment, found {replacements}")
 
 
 def main() -> None:
@@ -84,14 +78,9 @@ def main() -> None:
     github_run = os.environ["GITHUB_RUN_ID"]
     github_attempt = os.environ["GITHUB_RUN_ATTEMPT"]
 
-    run_id = (
-        f"context-{args.max_length}-"
-        f"{github_run}-{github_attempt}"
-    )
+    run_id = f"context-{args.max_length}-{github_run}-{github_attempt}"
 
-    notebook = json.loads(
-        SOURCE.read_text(encoding="utf-8")
-    )
+    notebook = json.loads(SOURCE.read_text(encoding="utf-8"))
 
     notebook = configure_notebook(
         notebook,
@@ -100,9 +89,7 @@ def main() -> None:
 
     assign_run_id(notebook, run_id)
 
-    metadata = json.loads(
-        METADATA.read_text(encoding="utf-8")
-    )
+    metadata = json.loads(METADATA.read_text(encoding="utf-8"))
 
     if metadata["id"] != KERNEL_ID:
         raise RuntimeError("Unexpected Kaggle kernel")
