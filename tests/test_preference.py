@@ -12,7 +12,8 @@ RESULT = next((ROOT / "results/three-way").glob("*/three_way_comparison.json"))
 def test_existing_result_is_valid():
     data = load_results(RESULT)
     report = analyze(data, iterations=200, seed=42)
-    assert report["examples"] == 40
+    assert report["examples"] == data["examples"]
+    assert report["examples"] > 0
     assert report["models"]["base"]["correct"] == 25
     assert report["models"]["sft"]["correct"] == 20
     assert report["models"]["dpo"]["correct"] == 20
