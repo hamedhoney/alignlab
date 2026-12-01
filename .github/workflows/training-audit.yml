@@ -1,0 +1,127 @@
+name: DPO Training Audit Checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/alignlab/training_audit.py"
+      - "src/alignlab/reference_audit.py"
+      - "tests/test_training_audit.py"
+      - "tests/test_reference_audit.py"
+      - "scripts/integrate_training_audit.py"
+      - "scripts/integrate_reference_audit.py"
+      - "notebooks/03_dpo_training.ipynb"
+      - ".github/workflows/training-audit.yml"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install CPU test dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install numpy pytest ruff
+
+      - name: Validate audit modules
+        run: |
+          uv run --no-sync ruff check \
+            src/alignlab/training_audit.py \
+            src/alignlab/reference_audit.py \
+            scripts/integrate_training_audit.py \
+            scripts/integrate_reference_audit.py \
+            tests/test_training_audit.py \
+            tests/test_reference_audit.py
+
+      - name: Test training diagnostics
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync pytest \
+            tests/test_training_audit.py \
+            tests/test_reference_audit.py \
+            -v
+
+      - name: Verify notebook integration
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("notebooks/03_dpo_training.ipynb")
+          notebook = json.loads(path.read_text())
+
+          source = "\n".join(
+              "".join(cell["source"])
+              for cell in notebook["cells"]
+              if cell["cell_type"] == "code"
+          )
+
+          markers = (
+              "# ALIGNLAB_TRAINING_AUDIT_V1",
+              "# ALIGNLAB_REFERENCE_AUDIT_V1",
+          )
+
+          for marker in markers:
+              if source.count(marker) != 1:
+                  raise RuntimeError(
+                      f"Invalid marker count: {marker}"
+                  )
+
+          checks = (
+              "initialization_audit = verify_initialization(",
+              "reference_configuration_audit =",
+              "reference_switching_audit =",
+              "reference_behavior_audit =",
+              "trainer.add_callback(training_audit_callback)",
+              "update_audit = verify_training_updates(",
+          )
+
+          training_position = source.index("trainer.train()")
+
+          for check in checks[:-1]:
+              if source.index(check) > training_position:
+                  raise RuntimeError(
+                      f"Check executes after training: {check}"
+                  )
+
+          if source.index(checks[-1]) < training_position:
+              raise RuntimeError(
+                  "Weight update audit executes before training"
+              )
+
+          print("Notebook audit integration passed.")
+          PY
+
+      - name: Publish summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## DPO Training Audit Checks
+
+          - Adapter initialization tests passed.
+          - Trainability and optimizer tests passed.
+          - Gradient diagnostics tests passed.
+          - Parameter update tests passed.
+          - Reference switching tests passed.
+          - Notebook integration validated.
+          - No GPU resources consumed.
+
+          Runtime GPU behavior remains to be verified.
+          EOF
