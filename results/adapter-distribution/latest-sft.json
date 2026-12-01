@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "report_path": "results/adapter-distribution/sft-46571472293-1/distribution_report.json",
+  "source_revision": "cc26b913ab25c02d8e65dbd42ac6df078ff266c3",
+  "destination_dataset": "hamedhani/alignlab-qlora-adapter",
+  "passed": true
+}
