@@ -1,0 +1,185 @@
+name: Publish Verified SFT Adapter to Kaggle
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Verify source without publishing to Kaggle
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-sft-distribution
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      DRY_RUN: ${{ inputs.dry_run }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six "huggingface_hub>=0.30,<1"
+
+      - name: Verify credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$HF_TOKEN"
+
+          if [ "$DRY_RUN" != "true" ]; then
+            test -n "$KAGGLE_API_TOKEN"
+          fi
+
+      - name: Validate distribution code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/distribute_verified_sft.py \
+            tests/test_distribute_verified_sft.py
+
+      - name: Test distribution logic
+        run: |
+          uv run --no-sync pytest \
+            tests/test_distribute_verified_sft.py \
+            tests/test_publish_verified_adapter.py \
+            -v
+
+      - name: Distribute verified SFT adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          args=()
+
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+
+          uv run --no-sync python \
+            scripts/distribute_verified_sft.py \
+            --config configs/sft-adapter.json \
+            --output artifacts/sft-distribution/distribution_report.json \
+            "${args[@]}"
+
+      - name: Upload distribution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sft-distribution-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/sft-distribution/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Preserve verified distribution report
+        if: ${{ success() && !inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          DEST="results/adapter-distribution/sft-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          mkdir -p "$DEST"
+
+          cp artifacts/sft-distribution/distribution_report.json \
+            "$DEST/distribution_report.json"
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("results/adapter-distribution")
+
+          run = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+
+          report_path = (
+              root
+              / f"sft-{run}-{attempt}"
+              / "distribution_report.json"
+          )
+
+          report = json.loads(
+              report_path.read_text(encoding="utf-8")
+          )
+
+          if not report["passed"] or not report["published"]:
+              raise RuntimeError("Distribution is not verified")
+
+          pointer = {
+              "schema_version": 1,
+              "report_path": report_path.as_posix(),
+              "source_revision": report["source_revision"],
+              "destination_dataset": report["destination_dataset"],
+              "passed": True,
+          }
+
+          (root / "latest-sft.json").write_text(
+              json.dumps(pointer, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Commit verified distribution results
+        if: ${{ success() && !inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/adapter-distribution/
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+
+          git commit -m "results: publish verified SFT distribution"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          echo "## Verified SFT Adapter Distribution" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Dry run: $DRY_RUN" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          REPORT="artifacts/sft-distribution/distribution_report.json"
+
+          if [ -f "$REPORT" ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
