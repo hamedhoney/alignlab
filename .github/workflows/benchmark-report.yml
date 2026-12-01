@@ -1,0 +1,89 @@
+name: Generate Benchmark Report
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "results/three-way/**"
+      - "src/alignlab/evaluation/reporting.py"
+      - "scripts/generate_benchmark_report.py"
+      - "tests/test_reporting.py"
+      - ".github/workflows/benchmark-report.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-benchmark-report
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install reporting dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install pytest ruff
+
+      - name: Validate reporting code
+        run: |
+          uv run --no-sync ruff check \
+            src/alignlab/evaluation/reporting.py \
+            scripts/generate_benchmark_report.py \
+            tests/test_reporting.py
+
+      - name: Test reporting engine
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync pytest tests/test_reporting.py -v
+
+      - name: Generate benchmark report
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync python \
+            scripts/generate_benchmark_report.py \
+            --iterations 5000
+
+      - name: Upload benchmark artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: results/benchmarks/
+          if-no-files-found: error
+
+      - name: Commit benchmark results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/benchmarks/
+
+          if git diff --cached --quiet; then
+            echo "Benchmark results are unchanged."
+          else
+            git commit -m "docs: update generated benchmark leaderboard"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish job summary
+        run: |
+          cat results/benchmarks/leaderboard.md \
+            >> "$GITHUB_STEP_SUMMARY"
