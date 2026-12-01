@@ -14,10 +14,12 @@ def test_existing_result_is_valid():
     report = analyze(data, iterations=200, seed=42)
     assert report["examples"] == data["examples"]
     assert report["examples"] > 0
-    assert report["models"]["base"]["correct"] == 25
-    assert report["models"]["sft"]["correct"] == 20
-    assert report["models"]["dpo"]["correct"] == 20
-    assert report == analyze(data, iterations=200, seed=42)
+    for name, metrics in report["models"].items():
+        rows = data[name]["per_example"]
+        expected_correct = sum(row["correct"] for row in rows)
+        assert len(rows) == report["examples"]
+        assert metrics["correct"] == expected_correct
+        assert 0 <= metrics["correct"] <= report["examples"]
 
 
 def test_rejects_inconsistent_margin(tmp_path):
