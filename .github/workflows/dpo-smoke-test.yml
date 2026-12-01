@@ -1,0 +1,210 @@
+name: DPO GPU Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-dpo-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KERNEL_ID: hamedhani/alignlab-dpo-smoke-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install CPU dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install numpy pytest ruff kaggle six
+
+      - name: Verify credentials
+        run: |
+          test -n "$KAGGLE_API_TOKEN"
+
+      - name: Validate audit code
+        run: |
+          uv run --no-sync ruff check .
+
+      - name: Run CPU audit tests
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync pytest \
+            tests/test_training_audit.py \
+            tests/test_reference_audit.py \
+            tests/test_training_diagnostics.py \
+            -v
+
+      - name: Validate notebook provenance
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync python \
+            scripts/check_model_provenance.py
+
+      - name: Stage smoke-test notebook
+        run: |
+          uv run --no-sync python \
+            scripts/stage_dpo_smoke_test.py
+
+      - name: Validate staged notebook
+        run: |
+          uv run --no-sync ruff check \
+            kaggle/dpo-smoke-run/03_dpo_smoke_test.ipynb
+
+      - name: Submit Kaggle smoke test
+        run: |
+          uv run --no-sync kaggle kernels push \
+            -p kaggle/dpo-smoke-run \
+            --accelerator NvidiaTeslaT4
+
+      - name: Wait for Kaggle completion
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sleep 60
+
+          for attempt in $(seq 1 180); do
+            if ! status="$(uv run --no-sync kaggle kernels status \
+              "$KERNEL_ID" 2>&1)"; then
+
+              echo "$status"
+
+              if echo "$status" | grep -Eqi \
+                '404|GetKernelSessionStatus'; then
+                sleep 30
+                continue
+              fi
+
+              exit 1
+            fi
+
+            echo "Attempt $attempt: $status"
+
+            if echo "$status" | grep -Fq \
+              'KernelWorkerStatus.COMPLETE'; then
+              exit 0
+            fi
+
+            if echo "$status" | grep -Eq \
+              'KernelWorkerStatus\.(ERROR|FAILED|CANCELLED|CANCELED)'; then
+              echo "Kaggle smoke test failed."
+              exit 1
+            fi
+
+            sleep 30
+          done
+
+          echo "Timed out waiting for Kaggle."
+          exit 1
+
+      - name: Download smoke-test outputs
+        run: |
+          mkdir -p artifacts/dpo-smoke
+
+          uv run --no-sync kaggle kernels output \
+            "$KERNEL_ID" \
+            -p artifacts/dpo-smoke
+
+      - name: Verify and generate diagnostics
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-sync python \
+            scripts/collect_dpo_smoke_test.py \
+            --source artifacts/dpo-smoke \
+            --experiment kaggle/dpo-smoke-run/experiment.json
+
+      - name: Upload verified diagnostic reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/dpo-smoke-tests/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-smoke-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/dpo-smoke/**/*.json
+            kaggle/dpo-smoke-run/experiment.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit verified results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/dpo-smoke-tests/
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+
+          git commit -m "results: publish verified DPO smoke test"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: success()
+        shell: bash
+        run: |
+          echo "## DPO GPU Smoke Test Passed" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Initial DPO loss verified." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Policy adapter updated." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Reference adapter unchanged." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No adapter published to Hugging Face." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          RUN_DIR="results/dpo-smoke-tests/dpo-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          cat "$RUN_DIR/diagnostics.md" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish failure summary
+        if: failure()
+        run: |
+          echo "## DPO GPU Smoke Test Failed" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Review the workflow logs and Kaggle notebook output." \
+            >> "$GITHUB_STEP_SUMMARY"
