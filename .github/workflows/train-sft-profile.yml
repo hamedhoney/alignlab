@@ -1,0 +1,142 @@
+name: Train SFT Profile on Kaggle
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: SFT training profile
+        required: true
+        default: pilot
+        type: choice
+        options:
+          - smoke
+          - pilot
+          - research
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-sft-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      SFT_PROFILE: ${{ inputs.profile }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Verify credentials
+        run: test -n "$KAGGLE_API_TOKEN"
+
+      - name: Run profile tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_sft_profiles.py -v
+
+      - name: Verify model provenance
+        run: |
+          uv run --no-sync python \
+            scripts/check_model_provenance.py
+
+      - name: Stage SFT notebook
+        run: |
+          uv run --no-sync python \
+            scripts/stage_sft_training.py \
+            --profile "$SFT_PROFILE"
+
+      - name: Format staged notebook
+        run: |
+          uv run --no-sync ruff format \
+            kaggle/sft-profile-run/01_sft_profile_training.ipynb
+
+      - name: Validate staged notebook
+        run: |
+          uv run --no-sync ruff check \
+            kaggle/sft-profile-run/01_sft_profile_training.ipynb
+
+      - name: Refresh staged notebook fingerprint
+        run: |
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("kaggle/sft-profile-run")
+          path = root / "experiment.json"
+          data = json.loads(path.read_text())
+
+          notebook = root / "01_sft_profile_training.ipynb"
+
+          data["staged_notebook_sha256"] = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          path.write_text(
+              json.dumps(data, indent=2) + "\n"
+          )
+          PY
+
+      - name: Upload experiment configuration
+        uses: actions/upload-artifact@v4
+        with:
+          name: sft-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: kaggle/sft-profile-run/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Submit Kaggle training
+        run: |
+          uv run --no-sync kaggle kernels push \
+            -p kaggle/sft-profile-run \
+            --accelerator NvidiaTeslaT4
+
+      - name: Publish summary
+        run: |
+          echo "## SFT Training Submitted" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Profile: $SFT_PROFILE" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- GPU: NVIDIA Tesla T4" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- FP16 initial loss scale: 128" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          URL="https://www.kaggle.com/code/hamedhani/alignlab-sft-${SFT_PROFILE}"
+
+          echo "- Kaggle notebook: [$URL]($URL)" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+          cat kaggle/sft-profile-run/experiment.json \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Training continues on Kaggle." \
+            >> "$GITHUB_STEP_SUMMARY"
