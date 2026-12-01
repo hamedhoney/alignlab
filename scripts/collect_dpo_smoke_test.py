@@ -53,11 +53,7 @@ def find_run_directory(
 
         parent = path.parent
 
-        missing = [
-            name
-            for name in REQUIRED_ARTIFACTS
-            if not (parent / name).is_file()
-        ]
+        missing = [name for name in REQUIRED_ARTIFACTS if not (parent / name).is_file()]
 
         if missing:
             print("Ignoring incomplete output:", parent)
@@ -67,22 +63,14 @@ def find_run_directory(
         candidates.append(parent)
 
     if not candidates:
-        raise RuntimeError(
-            f"No complete output directory found for {run_id}"
-        )
+        raise RuntimeError(f"No complete output directory found for {run_id}")
 
     reference = candidates[0]
 
     for candidate in candidates[1:]:
         for name in REQUIRED_ARTIFACTS:
-            if (
-                sha256_file(reference / name)
-                != sha256_file(candidate / name)
-            ):
-                raise RuntimeError(
-                    "Conflicting authoritative run artifacts: "
-                    f"{name}"
-                )
+            if sha256_file(reference / name) != sha256_file(candidate / name):
+                raise RuntimeError(f"Conflicting authoritative run artifacts: {name}")
 
     print("Authoritative run directory:", reference)
 
@@ -120,9 +108,7 @@ def validate_parent(
 
     for key in ("missing", "unexpected", "modified"):
         if inventory.get(key):
-            raise RuntimeError(
-                f"SFT inventory mismatch: {key}"
-            )
+            raise RuntimeError(f"SFT inventory mismatch: {key}")
 
     parent = resolution["parent"]
 
@@ -137,9 +123,7 @@ def validate_parent(
         "base_model",
     ):
         if parent.get(key) != config[key]:
-            raise RuntimeError(
-                f"SFT parent configuration mismatch: {key}"
-            )
+            raise RuntimeError(f"SFT parent configuration mismatch: {key}")
 
 
 def validate(
@@ -156,30 +140,22 @@ def validate(
 
     for artifact in (result, audit, preflight):
         if artifact.get("run_id") != run_id:
-            raise RuntimeError(
-                "Stale or mismatched smoke-test artifact"
-            )
+            raise RuntimeError("Stale or mismatched smoke-test artifact")
 
         if artifact.get("passed") is not True:
-            raise RuntimeError(
-                "Smoke-test artifact failed validation"
-            )
+            raise RuntimeError("Smoke-test artifact failed validation")
 
     if result.get("experiment_type") != "dpo_smoke_test":
         raise RuntimeError("Unexpected experiment type")
 
     if audit.get("smoke_test") is not True:
-        raise RuntimeError(
-            "Expected a smoke-test training audit"
-        )
+        raise RuntimeError("Expected a smoke-test training audit")
 
     if result["global_step"] != expected_steps:
         raise RuntimeError("Incomplete smoke-test training")
 
     if audit["global_step"] != expected_steps:
-        raise RuntimeError(
-            "Training audit step count mismatch"
-        )
+        raise RuntimeError("Training audit step count mismatch")
 
     if result["expected_steps"] != expected_steps:
         raise RuntimeError("Expected step count mismatch")
@@ -217,18 +193,14 @@ def validate(
         "updates",
     ):
         if audit[name].get("passed") is not True:
-            raise RuntimeError(
-                f"Training audit failed: {name}"
-            )
+            raise RuntimeError(f"Training audit failed: {name}")
 
     gradients = audit["gradients"]
 
     steps = [entry["step"] for entry in gradients]
 
     if steps != list(range(1, expected_steps + 1)):
-        raise RuntimeError(
-            "Incomplete gradient observations"
-        )
+        raise RuntimeError("Incomplete gradient observations")
 
     for entry in gradients:
         if entry.get("passed") is not True:
@@ -257,9 +229,7 @@ def validate(
         raise RuntimeError("Policy update check failed")
 
     if updates.get("reference_unchanged") is not True:
-        raise RuntimeError(
-            "Reference immutability check failed"
-        )
+        raise RuntimeError("Reference immutability check failed")
 
     if result.get("policy_updated") is not True:
         raise RuntimeError("Smoke result policy check failed")
@@ -285,14 +255,9 @@ def validate(
         if configured_scale <= 0:
             raise RuntimeError("Invalid configured loss scale")
 
-        expected_scale = experiment.get(
-            "amp_configuration", {}
-        ).get("initial_loss_scale")
+        expected_scale = experiment.get("amp_configuration", {}).get("initial_loss_scale")
 
-        if (
-            expected_scale is not None
-            and configured_scale != expected_scale
-        ):
+        if expected_scale is not None and configured_scale != expected_scale:
             raise RuntimeError("Configured loss scale mismatch")
 
         if amp_final.get("initial_scale") != configured_scale:
@@ -347,10 +312,7 @@ def main() -> None:
         run_id,
     )
 
-    artifacts = {
-        name: find_unique(run_directory, name)
-        for name in REQUIRED_ARTIFACTS
-    }
+    artifacts = {name: find_unique(run_directory, name) for name in REQUIRED_ARTIFACTS}
 
     result = load_json(artifacts["smoke_result.json"])
     audit = load_json(artifacts["training_audit.json"])
@@ -381,9 +343,7 @@ def main() -> None:
 
         if target.exists():
             if sha256_file(target) != sha256_file(path):
-                raise RuntimeError(
-                    f"Existing artifact differs: {name}"
-                )
+                raise RuntimeError(f"Existing artifact differs: {name}")
         else:
             shutil.copy2(path, target)
 
@@ -413,8 +373,7 @@ def main() -> None:
     inventory = {
         path.name: sha256_file(path)
         for path in sorted(destination.iterdir())
-        if path.is_file()
-        and path.name != "artifact_inventory.json"
+        if path.is_file() and path.name != "artifact_inventory.json"
     }
 
     save_json(
@@ -425,13 +384,9 @@ def main() -> None:
     pointer = {
         "schema_version": 1,
         "run_id": run_id,
-        "report_path": (
-            destination / "diagnostics.json"
-        ).relative_to(ROOT).as_posix(),
+        "report_path": (destination / "diagnostics.json").relative_to(ROOT).as_posix(),
         "parent_experiment_id": parent["parent"]["experiment_id"],
-        "parent_adapter_fingerprint": parent["parent"][
-            "adapter_fingerprint"
-        ],
+        "parent_adapter_fingerprint": parent["parent"]["adapter_fingerprint"],
         "global_step": result["global_step"],
         "passed": True,
     }
