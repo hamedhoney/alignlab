@@ -229,6 +229,19 @@ def verify_parent_manifest(
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
+    adapter = manifest.get("adapter")
+
+    if not isinstance(adapter, dict):
+        raise RuntimeError("Missing adapter section in experiment manifest")
+
+    actual = {
+        "experiment_id": manifest.get("experiment_id"),
+        "method": manifest.get("method"),
+        "adapter_fingerprint": adapter.get("fingerprint"),
+        "manifest_fingerprint": manifest.get("manifest_fingerprint"),
+        "base_model": manifest.get("base_model"),
+    }
+
     for key in (
         "experiment_id",
         "method",
@@ -236,17 +249,18 @@ def verify_parent_manifest(
         "manifest_fingerprint",
         "base_model",
     ):
-        if manifest.get(key) != expected[key]:
-            raise RuntimeError(f"SFT parent identity mismatch: {key}")
+        if actual[key] != expected[key]:
+            raise RuntimeError(
+                f"SFT parent identity mismatch: {key}; "
+                f"expected={expected[key]!r}; "
+                f"actual={actual[key]!r}"
+            )
 
-    if manifest["method"] != "sft":
+    if actual["method"] != "sft":
         raise RuntimeError("Expected a supervised fine-tuned parent")
 
     return {
-        "experiment_id": manifest["experiment_id"],
-        "adapter_fingerprint": manifest["adapter_fingerprint"],
-        "manifest_fingerprint": manifest["manifest_fingerprint"],
-        "base_model": manifest["base_model"],
+        **actual,
         "passed": True,
     }
 
