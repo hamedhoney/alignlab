@@ -266,6 +266,21 @@ def stage_notebook(
             continue
 
         source = "".join(cell["source"])
+        original = source
+
+        # Preserve notebook magic and shell-command cells.
+        try:
+            ast.parse(source)
+        except SyntaxError:
+            first_line = source.lstrip().splitlines()[0]
+
+            if first_line.startswith(("%", "!")):
+                cell["outputs"] = []
+                cell["execution_count"] = None
+                cells.append(cell)
+                continue
+
+            raise
 
         if any(name in source for name in values):
             source, matches = replace_assignments(
@@ -286,7 +301,12 @@ def stage_notebook(
             cells.append(make_cell(PREFLIGHT))
             preflight_count += 1
 
-        update_cell(cell, source)
+        if source != original:
+            update_cell(cell, source)
+        else:
+            cell["outputs"] = []
+            cell["execution_count"] = None
+
         cells.append(cell)
 
         if "training_audit = {" in source:
