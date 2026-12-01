@@ -25,7 +25,8 @@
   },
   "context_lengths": [
     512,
-    1024
+    1024,
+    2048
   ],
   "baseline_length": 512,
   "results": [
@@ -142,6 +143,63 @@
       "accuracy_change_pp": -0.20000000000000018,
       "truncation_change_pp": -33.800000000000004,
       "runtime_ratio": 1.2486071383076347
+    },
+    {
+      "model": "base",
+      "max_length": 2048,
+      "examples": 500,
+      "accuracy": 0.572,
+      "total_logprob_accuracy": 0.43,
+      "mean_margin": 0.5426301309280949,
+      "truncation_rate": 0.0,
+      "prompt_truncation_rate": 0.0,
+      "chosen_truncation_rate": 0.0,
+      "rejected_truncation_rate": 0.0,
+      "untruncated_examples": 500,
+      "untruncated_accuracy": 0.572,
+      "evaluation_seconds": 168.905954657,
+      "pairs_per_second": 2.9602271927911477,
+      "accuracy_change_pp": -1.200000000000001,
+      "truncation_change_pp": -40.2,
+      "runtime_ratio": 1.3702554978903099
+    },
+    {
+      "model": "sft",
+      "max_length": 2048,
+      "examples": 500,
+      "accuracy": 0.588,
+      "total_logprob_accuracy": 0.432,
+      "mean_margin": 0.31901177484583393,
+      "truncation_rate": 0.0,
+      "prompt_truncation_rate": 0.0,
+      "chosen_truncation_rate": 0.0,
+      "rejected_truncation_rate": 0.0,
+      "untruncated_examples": 500,
+      "untruncated_accuracy": 0.588,
+      "evaluation_seconds": 228.17657011200004,
+      "pairs_per_second": 2.1912854582509325,
+      "accuracy_change_pp": -0.20000000000000018,
+      "truncation_change_pp": -40.2,
+      "runtime_ratio": 1.3625154094811378
+    },
+    {
+      "model": "dpo",
+      "max_length": 2048,
+      "examples": 500,
+      "accuracy": 0.586,
+      "total_logprob_accuracy": 0.434,
+      "mean_margin": 0.3168985642428901,
+      "truncation_rate": 0.0,
+      "prompt_truncation_rate": 0.0,
+      "chosen_truncation_rate": 0.0,
+      "rejected_truncation_rate": 0.0,
+      "untruncated_examples": 500,
+      "untruncated_accuracy": 0.586,
+      "evaluation_seconds": 226.350583165,
+      "pairs_per_second": 2.2089627206108022,
+      "accuracy_change_pp": -0.40000000000000036,
+      "truncation_change_pp": -40.2,
+      "runtime_ratio": 1.349909807490592
     }
   ]
 }
