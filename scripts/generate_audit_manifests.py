@@ -6,8 +6,14 @@ from datasets import load_dataset
 from alignlab.data.integrity import (
     DatasetRecord,
     build_manifest,
+    compare_manifests,
+    fingerprint,
     from_alpaca,
     from_preference,
+)
+from alignlab.data.selection import (
+    select_clean_indices,
+    verify_selection,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,13 +27,24 @@ SFT_DATASET = "yahma/alpaca-cleaned"
 DPO_DATASET = "trl-lib/ultrafeedback_binarized"
 
 
+def save_json(path: Path, payload: dict) -> None:
+    """Save a reproducible JSON artifact."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    path.write_text(
+        json.dumps(payload, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+
+
 def save_manifest(
     records: list[DatasetRecord],
     dataset_id: str,
     source_split: str,
     revision: str,
     name: str,
-) -> None:
+) -> dict:
+    """Build and save a dataset manifest."""
     manifest = build_manifest(
         records=records,
         dataset_id=dataset_id,
@@ -37,18 +54,16 @@ def save_manifest(
         split_name=name,
     )
 
-    path = OUTPUT / f"{name}.json"
-
-    path.write_text(
-        json.dumps(manifest, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    save_json(OUTPUT / f"{name}.json", manifest)
 
     print(f"{name}: {len(records)} examples")
     print("Fingerprint:", manifest["manifest_fingerprint"])
 
+    return manifest
+
 
 def parse_evaluation_pair(row: dict) -> DatasetRecord:
+    """Use the same preference parsing as the GPU evaluator."""
     chosen = row["chosen"]
     rejected = row["rejected"]
 
@@ -90,11 +105,12 @@ def parse_evaluation_pair(row: dict) -> DatasetRecord:
 
 
 def main() -> None:
+    """Generate source manifests and a clean evaluation selection."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
-    revisions = json.loads((ROOT / "configs/dataset-revisions.json").read_text(encoding="utf-8"))[
-        "datasets"
-    ]
+    config = ROOT / "configs/dataset-revisions.json"
+
+    revisions = json.loads(config.read_text(encoding="utf-8"))["datasets"]
 
     alpaca = load_dataset(
         SFT_DATASET,
@@ -102,8 +118,10 @@ def main() -> None:
         revision=revisions[SFT_DATASET],
     )
 
-    save_manifest(
-        [from_alpaca(row) for row in alpaca],
+    sft_records = [from_alpaca(row) for row in alpaca]
+
+    sft_manifest = save_manifest(
+        sft_records,
         SFT_DATASET,
         "train",
         revisions[SFT_DATASET],
@@ -116,12 +134,12 @@ def main() -> None:
         revision=revisions[DPO_DATASET],
     )
 
-    records = []
+    dpo_records = []
     skipped = 0
 
     for row in preferences:
         try:
-            records.append(
+            dpo_records.append(
                 from_preference(
                     {
                         "chosen": row["chosen"],
@@ -132,11 +150,11 @@ def main() -> None:
         except (ValueError, KeyError, TypeError):
             skipped += 1
 
-    if not records:
+    if not dpo_records:
         raise RuntimeError("No valid preference records")
 
-    save_manifest(
-        records,
+    dpo_manifest = save_manifest(
+        dpo_records,
         DPO_DATASET,
         "train",
         revisions[DPO_DATASET],
@@ -149,17 +167,98 @@ def main() -> None:
         revision=revisions[DPO_DATASET],
     ).shuffle(seed=SEED)
 
-    if len(evaluation) < EVAL_START + EVAL_COUNT:
-        raise RuntimeError("Insufficient evaluation examples")
+    candidates = [parse_evaluation_pair(row) for row in evaluation]
 
-    evaluation = evaluation.select(range(EVAL_START, EVAL_START + EVAL_COUNT))
+    original_records = candidates[EVAL_START : EVAL_START + EVAL_COUNT]
 
-    save_manifest(
-        [parse_evaluation_pair(row) for row in evaluation],
+    original_manifest = save_manifest(
+        original_records,
+        DPO_DATASET,
+        "test",
+        revisions[DPO_DATASET],
+        "evaluation_original",
+    )
+
+    blocked_prompts = set(sft_manifest["prompt_hashes"]) | set(dpo_manifest["prompt_hashes"])
+
+    selection = select_clean_indices(
+        records=candidates,
+        blocked_prompts=blocked_prompts,
+        start=EVAL_START,
+        count=EVAL_COUNT,
+    )
+
+    if not verify_selection(selection, candidates):
+        raise RuntimeError("Selection verification failed")
+
+    selected_records = [candidates[index] for index in selection["selected_indices"]]
+
+    evaluation_manifest = save_manifest(
+        selected_records,
         DPO_DATASET,
         "test",
         revisions[DPO_DATASET],
         "evaluation",
+    )
+
+    original_audits = [
+        compare_manifests(
+            manifest,
+            original_manifest,
+        )
+        for manifest in (
+            sft_manifest,
+            dpo_manifest,
+        )
+    ]
+
+    filtered_audits = [
+        compare_manifests(
+            manifest,
+            evaluation_manifest,
+        )
+        for manifest in (
+            sft_manifest,
+            dpo_manifest,
+        )
+    ]
+
+    passed = all(audit["status"] == "clean_exact_match" for audit in filtered_audits)
+
+    selection["dataset_id"] = DPO_DATASET
+    selection["dataset_revision"] = revisions[DPO_DATASET]
+    selection["seed"] = SEED
+    selection["source_split"] = "test"
+
+    selection["source_manifest_fingerprints"] = {
+        "sft": sft_manifest["manifest_fingerprint"],
+        "dpo": dpo_manifest["manifest_fingerprint"],
+    }
+
+    selection["evaluation_manifest_fingerprint"] = evaluation_manifest["manifest_fingerprint"]
+
+    selection.pop("selection_fingerprint")
+
+    selection["selection_fingerprint"] = fingerprint(selection)
+
+    save_json(
+        OUTPUT / "evaluation_selection.json",
+        selection,
+    )
+
+    save_json(
+        OUTPUT / "original_audit.json",
+        {
+            "comparisons": original_audits,
+        },
+    )
+
+    save_json(
+        OUTPUT / "filtered_audit.json",
+        {
+            "comparisons": filtered_audits,
+            "passed": passed,
+        },
     )
 
     metadata = {
@@ -170,14 +269,30 @@ def main() -> None:
         "evaluation_start": EVAL_START,
         "evaluation_count": EVAL_COUNT,
         "dataset_revisions": revisions,
+        "benchmark_id": selection["benchmark_id"],
+        "selection_fingerprint": (selection["selection_fingerprint"]),
+        "retained_count": selection["retained_count"],
+        "excluded_count": selection["excluded_count"],
+        "replacement_count": selection["replacement_count"],
+        "passed": passed,
     }
 
-    (OUTPUT / "metadata.json").write_text(
-        json.dumps(metadata, indent=2) + "\n",
-        encoding="utf-8",
+    save_json(
+        OUTPUT / "metadata.json",
+        metadata,
     )
 
-    print("Skipped malformed preference records:", skipped)
+    print()
+    print("Benchmark:", selection["benchmark_id"])
+    print("Retained:", selection["retained_count"])
+    print("Excluded:", selection["excluded_count"])
+    print("Replacements:", selection["replacement_count"])
+    print("Final examples:", len(selected_records))
+    print("Skipped malformed training records:", skipped)
+    print("Audit passed:", passed)
+
+    if not passed:
+        raise RuntimeError("Filtered evaluation failed contamination audit")
 
 
 if __name__ == "__main__":
