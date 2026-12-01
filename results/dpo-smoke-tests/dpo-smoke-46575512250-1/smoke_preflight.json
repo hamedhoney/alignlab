@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "run_id": "dpo-smoke-46575512250-1",
+  "initial_loss": 0.6931471824645996,
+  "expected_loss": 0.6931471805599453,
+  "absolute_difference": 1.904654323148236e-09,
+  "initial_metrics": {
+    "eval_loss": 0.6931471824645996,
+    "eval_model_preparation_time": 0.0103,
+    "eval_runtime": 23.417,
+    "eval_samples_per_second": 1.367,
+    "eval_steps_per_second": 1.367,
+    "eval_rewards/chosen": 0.0,
+    "eval_rewards/rejected": 0.0,
+    "eval_rewards/accuracies": 0.0,
+    "eval_rewards/margins": 0.0,
+    "eval_logps/chosen": -277.5081787109375,
+    "eval_logps/rejected": -314.99261474609375,
+    "eval_logits/chosen": 1.7281098365783691,
+    "eval_logits/rejected": 1.9289803504943848
+  },
+  "training_examples": 128,
+  "validation_examples": 32,
+  "expected_steps": 20,
+  "amp": {
+    "fp16": true,
+    "bf16": false,
+    "scaler_available": true,
+    "original_scale": 65536.0,
+    "configured_scale": 128.0
+  },
+  "passed": true
+}

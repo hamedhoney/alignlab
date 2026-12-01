@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "run_id": "dpo-smoke-46575512250-1",
+  "report_path": "results/dpo-smoke-tests/dpo-smoke-46575512250-1/diagnostics.json",
+  "parent_experiment_id": "sft-41246e3e60fc",
+  "parent_adapter_fingerprint": "41246e3e60fc2db66c82f1ebb3f35fde6f1edd293837bdc396c8bd40d3a26713",
+  "global_step": 20,
+  "passed": true
+}

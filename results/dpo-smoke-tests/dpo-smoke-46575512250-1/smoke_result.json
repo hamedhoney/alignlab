@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "dpo-smoke-46575512250-1",
+  "experiment_type": "dpo_smoke_test",
+  "global_step": 20,
+  "expected_steps": 20,
+  "initial_loss": 0.6931471824645996,
+  "policy_updated": true,
+  "reference_unchanged": true,
+  "amp": {
+    "initial_scale": 128.0,
+    "final_scale": 128.0
+  },
+  "passed": true
+}

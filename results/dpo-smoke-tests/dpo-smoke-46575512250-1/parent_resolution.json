@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source": "/kaggle/input/datasets/hamedhani/alignlab-qlora-adapter",
+  "resolved_path": "/kaggle/working/alignlab-dpo/verified_sft_parent",
+  "archive_extracted": false,
+  "reused_existing": false,
+  "inventory": {
+    "file_count": 15,
+    "missing": [],
+    "unexpected": [],
+    "modified": [],
+    "passed": true
+  },
+  "parent": {
+    "experiment_id": "sft-41246e3e60fc",
+    "method": "sft",
+    "adapter_fingerprint": "41246e3e60fc2db66c82f1ebb3f35fde6f1edd293837bdc396c8bd40d3a26713",
+    "manifest_fingerprint": "a2cbac6ef8cdea3b298618813877c60d2cdd3eaa6dcf9da682d32a3e89741715",
+    "base_model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "passed": true
+  },
+  "passed": true
+}

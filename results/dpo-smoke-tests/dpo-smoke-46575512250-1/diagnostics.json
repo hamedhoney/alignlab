@@ -1,0 +1,1138 @@
+{
+  "schema_version": 1,
+  "analysis_type": "dpo_training_diagnostics",
+  "global_step": 20,
+  "runtime_checks": {
+    "initialization": true,
+    "trainability": true,
+    "optimizer": true,
+    "reference": true,
+    "gradients": true,
+    "policy_updated": true,
+    "reference_unchanged": true
+  },
+  "metric_series": {
+    "loss": [
+      {
+        "step": 1,
+        "value": 0.6931
+      },
+      {
+        "step": 2,
+        "value": 0.6934
+      },
+      {
+        "step": 3,
+        "value": 0.696
+      },
+      {
+        "step": 4,
+        "value": 0.699
+      },
+      {
+        "step": 5,
+        "value": 0.6796
+      },
+      {
+        "step": 6,
+        "value": 0.6858
+      },
+      {
+        "step": 7,
+        "value": 0.6884
+      },
+      {
+        "step": 8,
+        "value": 0.688
+      },
+      {
+        "step": 9,
+        "value": 0.7033
+      },
+      {
+        "step": 10,
+        "value": 0.6896
+      },
+      {
+        "step": 11,
+        "value": 0.6877
+      },
+      {
+        "step": 12,
+        "value": 0.6957
+      },
+      {
+        "step": 13,
+        "value": 0.6872
+      },
+      {
+        "step": 14,
+        "value": 0.6942
+      },
+      {
+        "step": 15,
+        "value": 0.6893
+      },
+      {
+        "step": 16,
+        "value": 0.7069
+      },
+      {
+        "step": 17,
+        "value": 0.6968
+      },
+      {
+        "step": 18,
+        "value": 0.6889
+      },
+      {
+        "step": 19,
+        "value": 0.6819
+      },
+      {
+        "step": 20,
+        "value": 0.6807
+      }
+    ],
+    "eval_loss": [
+      {
+        "step": 5,
+        "value": 0.6919124126434326
+      },
+      {
+        "step": 10,
+        "value": 0.6904720067977905
+      },
+      {
+        "step": 15,
+        "value": 0.6882779598236084
+      },
+      {
+        "step": 20,
+        "value": 0.6862640976905823
+      }
+    ],
+    "learning_rate": [
+      {
+        "step": 1,
+        "value": 5e-06
+      },
+      {
+        "step": 2,
+        "value": 4.75e-06
+      },
+      {
+        "step": 3,
+        "value": 4.5e-06
+      },
+      {
+        "step": 4,
+        "value": 4.25e-06
+      },
+      {
+        "step": 5,
+        "value": 4.000000000000001e-06
+      },
+      {
+        "step": 6,
+        "value": 3.7500000000000005e-06
+      },
+      {
+        "step": 7,
+        "value": 3.5e-06
+      },
+      {
+        "step": 8,
+        "value": 3.2500000000000002e-06
+      },
+      {
+        "step": 9,
+        "value": 3e-06
+      },
+      {
+        "step": 10,
+        "value": 2.7500000000000004e-06
+      },
+      {
+        "step": 11,
+        "value": 2.5e-06
+      },
+      {
+        "step": 12,
+        "value": 2.25e-06
+      },
+      {
+        "step": 13,
+        "value": 2.0000000000000003e-06
+      },
+      {
+        "step": 14,
+        "value": 1.75e-06
+      },
+      {
+        "step": 15,
+        "value": 1.5e-06
+      },
+      {
+        "step": 16,
+        "value": 1.25e-06
+      },
+      {
+        "step": 17,
+        "value": 1.0000000000000002e-06
+      },
+      {
+        "step": 18,
+        "value": 7.5e-07
+      },
+      {
+        "step": 19,
+        "value": 5.000000000000001e-07
+      },
+      {
+        "step": 20,
+        "value": 2.5000000000000004e-07
+      }
+    ],
+    "grad_norm": [
+      {
+        "step": 1,
+        "value": 19.881637573242188
+      },
+      {
+        "step": 2,
+        "value": 15.056779861450195
+      },
+      {
+        "step": 3,
+        "value": 11.253159523010254
+      },
+      {
+        "step": 4,
+        "value": 13.214760780334473
+      },
+      {
+        "step": 5,
+        "value": 17.69717025756836
+      },
+      {
+        "step": 6,
+        "value": 14.187418937683105
+      },
+      {
+        "step": 7,
+        "value": 12.61661434173584
+      },
+      {
+        "step": 8,
+        "value": 14.135832786560059
+      },
+      {
+        "step": 9,
+        "value": 19.78394889831543
+      },
+      {
+        "step": 10,
+        "value": 13.585616111755371
+      },
+      {
+        "step": 11,
+        "value": 9.97226333618164
+      },
+      {
+        "step": 12,
+        "value": 14.92463493347168
+      },
+      {
+        "step": 13,
+        "value": 10.018824577331543
+      },
+      {
+        "step": 14,
+        "value": 8.688322067260742
+      },
+      {
+        "step": 15,
+        "value": 15.763492584228516
+      },
+      {
+        "step": 16,
+        "value": 16.945924758911133
+      },
+      {
+        "step": 17,
+        "value": 16.499614715576172
+      },
+      {
+        "step": 18,
+        "value": 12.582234382629395
+      },
+      {
+        "step": 19,
+        "value": 7.003364086151123
+      },
+      {
+        "step": 20,
+        "value": 12.377093315124512
+      }
+    ],
+    "rewards/chosen": [
+      {
+        "step": 1,
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "value": -0.00528717041015625
+      },
+      {
+        "step": 3,
+        "value": -5.7697296142578125e-05
+      },
+      {
+        "step": 4,
+        "value": 0.0009926792699843645
+      },
+      {
+        "step": 5,
+        "value": 0.009797669015824795
+      },
+      {
+        "step": 6,
+        "value": 0.010000420734286308
+      },
+      {
+        "step": 7,
+        "value": 0.018070459365844727
+      },
+      {
+        "step": 8,
+        "value": 0.019150162115693092
+      },
+      {
+        "step": 9,
+        "value": 0.0064525604248046875
+      },
+      {
+        "step": 10,
+        "value": 0.0003110409015789628
+      },
+      {
+        "step": 11,
+        "value": 0.003783940803259611
+      },
+      {
+        "step": 12,
+        "value": -0.0004409791436046362
+      },
+      {
+        "step": 13,
+        "value": -0.01121215708553791
+      },
+      {
+        "step": 14,
+        "value": -0.0008276465814560652
+      },
+      {
+        "step": 15,
+        "value": 0.00743865966796875
+      },
+      {
+        "step": 16,
+        "value": 0.00884404219686985
+      },
+      {
+        "step": 17,
+        "value": 0.015467071905732155
+      },
+      {
+        "step": 18,
+        "value": 0.010639572516083717
+      },
+      {
+        "step": 19,
+        "value": 0.018428422510623932
+      },
+      {
+        "step": 20,
+        "value": -0.009084702469408512
+      }
+    ],
+    "rewards/rejected": [
+      {
+        "step": 1,
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "value": -0.004811477847397327
+      },
+      {
+        "step": 3,
+        "value": 0.005573749542236328
+      },
+      {
+        "step": 4,
+        "value": 0.012679481878876686
+      },
+      {
+        "step": 5,
+        "value": -0.017742538824677467
+      },
+      {
+        "step": 6,
+        "value": -0.004913520999252796
+      },
+      {
+        "step": 7,
+        "value": 0.008555222302675247
+      },
+      {
+        "step": 8,
+        "value": 0.008372306823730469
+      },
+      {
+        "step": 9,
+        "value": 0.025898363441228867
+      },
+      {
+        "step": 10,
+        "value": -0.007095337379723787
+      },
+      {
+        "step": 11,
+        "value": -0.007215404883027077
+      },
+      {
+        "step": 12,
+        "value": 0.004536437336355448
+      },
+      {
+        "step": 13,
+        "value": -0.023352431133389473
+      },
+      {
+        "step": 14,
+        "value": 0.0011069774627685547
+      },
+      {
+        "step": 15,
+        "value": -0.00028686528094112873
+      },
+      {
+        "step": 16,
+        "value": 0.03533897548913956
+      },
+      {
+        "step": 17,
+        "value": 0.021933745592832565
+      },
+      {
+        "step": 18,
+        "value": 0.0019734385423362255
+      },
+      {
+        "step": 19,
+        "value": -0.004265308380126953
+      },
+      {
+        "step": 20,
+        "value": -0.034220121800899506
+      }
+    ],
+    "rewards/margins": [
+      {
+        "step": 1,
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "value": -0.0004756934940814972
+      },
+      {
+        "step": 3,
+        "value": -0.005631446838378906
+      },
+      {
+        "step": 4,
+        "value": -0.01168680191040039
+      },
+      {
+        "step": 5,
+        "value": 0.027540206909179688
+      },
+      {
+        "step": 6,
+        "value": 0.014913941733539104
+      },
+      {
+        "step": 7,
+        "value": 0.00951523706316948
+      },
+      {
+        "step": 8,
+        "value": 0.010777856223285198
+      },
+      {
+        "step": 9,
+        "value": -0.01944580301642418
+      },
+      {
+        "step": 10,
+        "value": 0.007406378164887428
+      },
+      {
+        "step": 11,
+        "value": 0.0109993452206254
+      },
+      {
+        "step": 12,
+        "value": -0.00497741624712944
+      },
+      {
+        "step": 13,
+        "value": 0.012140274979174137
+      },
+      {
+        "step": 14,
+        "value": -0.0019346242770552635
+      },
+      {
+        "step": 15,
+        "value": 0.007725525181740522
+      },
+      {
+        "step": 16,
+        "value": -0.026494931429624557
+      },
+      {
+        "step": 17,
+        "value": -0.0064666736871004105
+      },
+      {
+        "step": 18,
+        "value": 0.00866613443940878
+      },
+      {
+        "step": 19,
+        "value": 0.022693730890750885
+      },
+      {
+        "step": 20,
+        "value": 0.025135422125458717
+      }
+    ],
+    "rewards/accuracies": [
+      {
+        "step": 1,
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "value": 0.5
+      },
+      {
+        "step": 3,
+        "value": 0.25
+      },
+      {
+        "step": 4,
+        "value": 0.25
+      },
+      {
+        "step": 5,
+        "value": 1.0
+      },
+      {
+        "step": 6,
+        "value": 0.75
+      },
+      {
+        "step": 7,
+        "value": 0.75
+      },
+      {
+        "step": 8,
+        "value": 0.5
+      },
+      {
+        "step": 9,
+        "value": 0.5
+      },
+      {
+        "step": 10,
+        "value": 0.25
+      },
+      {
+        "step": 11,
+        "value": 0.75
+      },
+      {
+        "step": 12,
+        "value": 0.5
+      },
+      {
+        "step": 13,
+        "value": 0.75
+      },
+      {
+        "step": 14,
+        "value": 0.5
+      },
+      {
+        "step": 15,
+        "value": 0.5
+      },
+      {
+        "step": 16,
+        "value": 0.25
+      },
+      {
+        "step": 17,
+        "value": 0.25
+      },
+      {
+        "step": 18,
+        "value": 0.5
+      },
+      {
+        "step": 19,
+        "value": 0.75
+      },
+      {
+        "step": 20,
+        "value": 0.75
+      }
+    ],
+    "logps/chosen": [
+      {
+        "step": 1,
+        "value": -585.066650390625
+      },
+      {
+        "step": 2,
+        "value": -450.1216125488281
+      },
+      {
+        "step": 3,
+        "value": -180.45188903808594
+      },
+      {
+        "step": 4,
+        "value": -233.54046630859375
+      },
+      {
+        "step": 5,
+        "value": -492.51043701171875
+      },
+      {
+        "step": 6,
+        "value": -217.350830078125
+      },
+      {
+        "step": 7,
+        "value": -388.25433349609375
+      },
+      {
+        "step": 8,
+        "value": -553.3775634765625
+      },
+      {
+        "step": 9,
+        "value": -658.709228515625
+      },
+      {
+        "step": 10,
+        "value": -237.537109375
+      },
+      {
+        "step": 11,
+        "value": -157.57650756835938
+      },
+      {
+        "step": 12,
+        "value": -515.0304565429688
+      },
+      {
+        "step": 13,
+        "value": -102.42593383789062
+      },
+      {
+        "step": 14,
+        "value": -126.05485534667969
+      },
+      {
+        "step": 15,
+        "value": -434.3159484863281
+      },
+      {
+        "step": 16,
+        "value": -322.852294921875
+      },
+      {
+        "step": 17,
+        "value": -471.340576171875
+      },
+      {
+        "step": 18,
+        "value": -215.8258056640625
+      },
+      {
+        "step": 19,
+        "value": -82.07986450195312
+      },
+      {
+        "step": 20,
+        "value": -268.9915466308594
+      }
+    ],
+    "logps/rejected": [
+      {
+        "step": 1,
+        "value": -607.7474975585938
+      },
+      {
+        "step": 2,
+        "value": -303.8554382324219
+      },
+      {
+        "step": 3,
+        "value": -230.27194213867188
+      },
+      {
+        "step": 4,
+        "value": -354.90283203125
+      },
+      {
+        "step": 5,
+        "value": -467.81982421875
+      },
+      {
+        "step": 6,
+        "value": -265.93524169921875
+      },
+      {
+        "step": 7,
+        "value": -261.02313232421875
+      },
+      {
+        "step": 8,
+        "value": -341.9770202636719
+      },
+      {
+        "step": 9,
+        "value": -497.8824768066406
+      },
+      {
+        "step": 10,
+        "value": -336.4894104003906
+      },
+      {
+        "step": 11,
+        "value": -130.78964233398438
+      },
+      {
+        "step": 12,
+        "value": -428.9869079589844
+      },
+      {
+        "step": 13,
+        "value": -236.8492431640625
+      },
+      {
+        "step": 14,
+        "value": -93.81098175048828
+      },
+      {
+        "step": 15,
+        "value": -356.59375
+      },
+      {
+        "step": 16,
+        "value": -465.68658447265625
+      },
+      {
+        "step": 17,
+        "value": -490.008544921875
+      },
+      {
+        "step": 18,
+        "value": -193.5236358642578
+      },
+      {
+        "step": 19,
+        "value": -47.743953704833984
+      },
+      {
+        "step": 20,
+        "value": -251.51113891601562
+      }
+    ],
+    "eval_rewards/chosen": [
+      {
+        "step": 5,
+        "value": 0.010005909949541092
+      },
+      {
+        "step": 10,
+        "value": 0.008228486403822899
+      },
+      {
+        "step": 15,
+        "value": 0.00719529390335083
+      },
+      {
+        "step": 20,
+        "value": 0.006050389260053635
+      }
+    ],
+    "eval_rewards/rejected": [
+      {
+        "step": 5,
+        "value": 0.007311415392905474
+      },
+      {
+        "step": 10,
+        "value": 0.002518427325412631
+      },
+      {
+        "step": 15,
+        "value": -0.002956765703856945
+      },
+      {
+        "step": 20,
+        "value": -0.008158350363373756
+      }
+    ],
+    "eval_rewards/margins": [
+      {
+        "step": 5,
+        "value": 0.0026944936253130436
+      },
+      {
+        "step": 10,
+        "value": 0.005710059776902199
+      },
+      {
+        "step": 15,
+        "value": 0.01015206053853035
+      },
+      {
+        "step": 20,
+        "value": 0.014208739623427391
+      }
+    ],
+    "eval_rewards/accuracies": [
+      {
+        "step": 5,
+        "value": 0.59375
+      },
+      {
+        "step": 10,
+        "value": 0.5625
+      },
+      {
+        "step": 15,
+        "value": 0.53125
+      },
+      {
+        "step": 20,
+        "value": 0.5625
+      }
+    ],
+    "eval_logps/chosen": [
+      {
+        "step": 5,
+        "value": -277.4081115722656
+      },
+      {
+        "step": 10,
+        "value": -277.4259033203125
+      },
+      {
+        "step": 15,
+        "value": -277.4362487792969
+      },
+      {
+        "step": 20,
+        "value": -277.4476623535156
+      }
+    ],
+    "eval_logps/rejected": [
+      {
+        "step": 5,
+        "value": -314.91949462890625
+      },
+      {
+        "step": 10,
+        "value": -314.9674072265625
+      },
+      {
+        "step": 15,
+        "value": -315.02215576171875
+      },
+      {
+        "step": 20,
+        "value": -315.0741882324219
+      }
+    ]
+  },
+  "metric_summaries": {
+    "loss": {
+      "observations": 20,
+      "initial": 0.6931,
+      "final": 0.6807,
+      "minimum": 0.6796,
+      "maximum": 0.7069,
+      "mean": 0.691275,
+      "median": 0.68945,
+      "change": -0.012400000000000078,
+      "relative_change": -0.017890636271822358,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "eval_loss": {
+      "observations": 4,
+      "initial": 0.6919124126434326,
+      "final": 0.6862640976905823,
+      "minimum": 0.6862640976905823,
+      "maximum": 0.6919124126434326,
+      "mean": 0.6892316192388535,
+      "median": 0.6893749833106995,
+      "change": -0.005648314952850342,
+      "relative_change": -0.008163338089673962,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "learning_rate": {
+      "observations": 20,
+      "initial": 5e-06,
+      "final": 2.5000000000000004e-07,
+      "minimum": 2.5000000000000004e-07,
+      "maximum": 5e-06,
+      "mean": 2.6250000000000003e-06,
+      "median": 2.6250000000000003e-06,
+      "change": -4.75e-06,
+      "relative_change": -0.95,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "grad_norm": {
+      "observations": 20,
+      "initial": 19.881637573242188,
+      "final": 12.377093315124512,
+      "minimum": 7.003364086151123,
+      "maximum": 19.881637573242188,
+      "mean": 13.809435391426087,
+      "median": 13.860724449157715,
+      "change": -7.504544258117676,
+      "relative_change": -0.37746107333822987,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "rewards/chosen": {
+      "observations": 20,
+      "initial": 0.0,
+      "final": -0.009084702469408512,
+      "minimum": -0.01121215708553791,
+      "maximum": 0.019150162115693092,
+      "mean": 0.00512331742211245,
+      "median": 0.005118250614032149,
+      "change": -0.009084702469408512,
+      "relative_change": null,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "rewards/rejected": {
+      "observations": 20,
+      "initial": 0.0,
+      "final": -0.034220121800899506,
+      "minimum": -0.034220121800899506,
+      "maximum": 0.03533897548913956,
+      "mean": 0.0011032845941372216,
+      "median": 0.0005534887313842773,
+      "change": -0.034220121800899506,
+      "relative_change": null,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "rewards/margins": {
+      "observations": 20,
+      "initial": 0.0,
+      "final": 0.025135422125458717,
+      "minimum": -0.026494931429624557,
+      "maximum": 0.027540206909179688,
+      "mean": 0.0040200331015512345,
+      "median": 0.007565951673313975,
+      "change": 0.025135422125458717,
+      "relative_change": null,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "rewards/accuracies": {
+      "observations": 20,
+      "initial": 0.0,
+      "final": 0.75,
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "mean": 0.5125,
+      "median": 0.5,
+      "change": 0.75,
+      "relative_change": null,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "logps/chosen": {
+      "observations": 20,
+      "initial": -585.066650390625,
+      "final": -268.9915466308594,
+      "minimum": -658.709228515625,
+      "maximum": -82.07986450195312,
+      "mean": -334.67069549560546,
+      "median": -295.9219207763672,
+      "change": 316.0751037597656,
+      "relative_change": 0.5402377721388414,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "logps/rejected": {
+      "observations": 20,
+      "initial": -607.7474975585938,
+      "final": -251.51113891601562,
+      "minimum": -607.7474975585938,
+      "maximum": -47.743953704833984,
+      "mean": -318.1704599380493,
+      "median": -320.17242431640625,
+      "change": 356.2363586425781,
+      "relative_change": 0.5861584952198555,
+      "initial_step": 1,
+      "final_step": 20
+    },
+    "eval_rewards/chosen": {
+      "observations": 4,
+      "initial": 0.010005909949541092,
+      "final": 0.006050389260053635,
+      "minimum": 0.006050389260053635,
+      "maximum": 0.010005909949541092,
+      "mean": 0.007870019879192114,
+      "median": 0.0077118901535868645,
+      "change": -0.003955520689487457,
+      "relative_change": -0.39531843774677106,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "eval_rewards/rejected": {
+      "observations": 4,
+      "initial": 0.007311415392905474,
+      "final": -0.008158350363373756,
+      "minimum": -0.008158350363373756,
+      "maximum": 0.007311415392905474,
+      "mean": -0.0003213183372281492,
+      "median": -0.000219169189222157,
+      "change": -0.01546976575627923,
+      "relative_change": -2.1158373481679202,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "eval_rewards/margins": {
+      "observations": 4,
+      "initial": 0.0026944936253130436,
+      "final": 0.014208739623427391,
+      "minimum": 0.0026944936253130436,
+      "maximum": 0.014208739623427391,
+      "mean": 0.008191338391043246,
+      "median": 0.007931060157716274,
+      "change": 0.011514245998114347,
+      "relative_change": 4.273250413341258,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "eval_rewards/accuracies": {
+      "observations": 4,
+      "initial": 0.59375,
+      "final": 0.5625,
+      "minimum": 0.53125,
+      "maximum": 0.59375,
+      "mean": 0.5625,
+      "median": 0.5625,
+      "change": -0.03125,
+      "relative_change": -0.05263157894736842,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "eval_logps/chosen": {
+      "observations": 4,
+      "initial": -277.4081115722656,
+      "final": -277.4476623535156,
+      "minimum": -277.4476623535156,
+      "maximum": -277.4081115722656,
+      "mean": -277.42948150634766,
+      "median": -277.4310760498047,
+      "change": -0.03955078125,
+      "relative_change": -0.00014257254780993274,
+      "initial_step": 5,
+      "final_step": 20
+    },
+    "eval_logps/rejected": {
+      "observations": 4,
+      "initial": -314.91949462890625,
+      "final": -315.0741882324219,
+      "minimum": -315.0741882324219,
+      "maximum": -314.91949462890625,
+      "mean": -314.99581146240234,
+      "median": -314.9947814941406,
+      "change": -0.154693603515625,
+      "relative_change": -0.0004912163462535475,
+      "initial_step": 5,
+      "final_step": 20
+    }
+  },
+  "gradient_summary": {
+    "recorded_steps": 20,
+    "minimum_norm": 0.9999998064669017,
+    "maximum_norm": 1.000000018379418,
+    "mean_norm": 0.999999905158726,
+    "median_norm": 0.9999999108362636,
+    "zero_gradient_steps": [],
+    "nonfinite_gradient_steps": [],
+    "failed_steps": [],
+    "passed": true
+  },
+  "weight_updates": {
+    "policy": {
+      "adapter_name": "dpo",
+      "parameter_tensors": 392,
+      "changed_tensors": 392,
+      "changed_elements": 17432425,
+      "total_elements": 17432576,
+      "changed_fraction": 0.999991338055833,
+      "update_l2_norm": 0.07570386737300581,
+      "initial_l2_norm": 32.697197832977935,
+      "relative_update_norm": 0.0023153013833085096,
+      "maximum_absolute_update": 0.0034984108060598373,
+      "initial_fingerprint": "21979f6c027562c40cb141c1bad822463380fb5b3d2eb282f2f6fc383eb70201",
+      "final_fingerprint": "0530c56b1b2675b8946e0b1badf55349e0a65e93a83170996977cbe4488a4edc"
+    },
+    "reference": {
+      "adapter_name": "reference",
+      "parameter_tensors": 392,
+      "changed_tensors": 0,
+      "changed_elements": 0,
+      "total_elements": 17432576,
+      "changed_fraction": 0.0,
+      "update_l2_norm": 0.0,
+      "initial_l2_norm": 32.697197832977935,
+      "relative_update_norm": 0.0,
+      "maximum_absolute_update": 0.0,
+      "initial_fingerprint": "21979f6c027562c40cb141c1bad822463380fb5b3d2eb282f2f6fc383eb70201",
+      "final_fingerprint": "21979f6c027562c40cb141c1bad822463380fb5b3d2eb282f2f6fc383eb70201"
+    },
+    "policy_updated": true,
+    "reference_unchanged": true,
+    "passed": true
+  },
+  "warnings": [],
+  "passed": true,
+  "source_file": "training_audit.json",
+  "source_sha256": "a214c8282e5aa4ca233994f13a3647f3910d51d9c654adeef062d863e1ade390"
+}

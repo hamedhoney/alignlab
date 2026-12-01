@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "run_id": "dpo-smoke-46575512250-1",
+  "kernel_id": "hamedhani/alignlab-dpo-smoke-test",
+  "configuration": {
+    "MAX_TRAIN": 128,
+    "MAX_EVAL": 32,
+    "MAX_STEPS": 20,
+    "MAX_LENGTH": 1024,
+    "MAX_PROMPT_LENGTH": 512
+  },
+  "trainer_configuration": {
+    "learning_rate": 5e-06,
+    "beta": 0.1,
+    "gradient_accumulation_steps": 4,
+    "logging_steps": 1,
+    "eval_steps": 5,
+    "save_steps": 20,
+    "save_total_limit": 1,
+    "load_best_model_at_end": false,
+    "logging_nan_inf_filter": false,
+    "dataloader_drop_last": false,
+    "loss_type": "sigmoid",
+    "label_smoothing": 0.0,
+    "fp16": true,
+    "bf16": false
+  },
+  "amp_configuration": {
+    "fp16": true,
+    "bf16": false,
+    "initial_loss_scale": 128.0,
+    "growth_interval": 2000
+  },
+  "git_commit": "caccbbf11ab813f049cd558eeee8f9ad23816312"
+}
