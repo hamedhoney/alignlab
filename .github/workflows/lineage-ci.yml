@@ -1,0 +1,112 @@
+name: Model Lineage CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pages/01_Model_Lineage.py"
+      - "src/alignlab/lineage.py"
+      - "tests/test_lineage.py"
+      - ".github/workflows/lineage-ci.yml"
+  pull_request:
+    paths:
+      - "pages/01_Model_Lineage.py"
+      - "src/alignlab/lineage.py"
+      - "tests/test_lineage.py"
+      - ".github/workflows/lineage-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate code
+        run: |
+          uv run ruff check \
+            pages/01_Model_Lineage.py \
+            src/alignlab/lineage.py \
+            tests/test_lineage.py
+
+      - name: Run lineage tests
+        run: |
+          uv run pytest \
+            tests/test_lineage.py \
+            tests/test_dashboard.py \
+            -v
+
+      - name: Validate actual model registry
+        run: |
+          uv run python scripts/manage_registry.py validate
+
+      - name: Validate actual model lineage
+        run: |
+          uv run python - <<'PY'
+          import json
+
+          from alignlab.dashboard import load_registry
+          from alignlab.lineage import (
+              build_graph,
+              summarize_registry,
+          )
+
+          models = load_registry()
+
+          graph = build_graph(models)
+          summary = summarize_registry(models)
+
+          assert graph["passed"]
+          assert summary["passed"]
+
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - name: Test Streamlit lineage page
+        run: |
+          uv run python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+
+          app = AppTest.from_file(
+              "pages/01_Model_Lineage.py",
+              default_timeout=60,
+          ).run()
+
+          if len(app.exception):
+              raise RuntimeError(str(app.exception))
+
+          if len(app.error):
+              raise RuntimeError(str(app.error))
+
+          print("Lineage page initialized successfully.")
+          PY
+
+      - name: Publish summary
+        if: success()
+        run: |
+          {
+            echo "## AlignLab Model Lineage CI"
+            echo ""
+            echo "- Lineage unit tests passed."
+            echo "- Cycle detection tests passed."
+            echo "- Graph construction tests passed."
+            echo "- Model filtering tests passed."
+            echo "- Actual registry lineage validated."
+            echo "- Streamlit lineage page initialized."
+            echo "- No Kaggle jobs submitted."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
