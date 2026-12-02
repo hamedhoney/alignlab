@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "model_id": "sft-research",
+  "report_path": "results/registered-distributions/sft-research/distribution-46796357000-1/distribution_report.json",
+  "source_revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+  "adapter_fingerprint": "74e954183e67adbab8afde92bb3629c7b4435d497e4df1e99e38ec21c6cec484",
+  "destination_dataset": "hamedhani/alignlab-sft-research-adapter",
+  "passed": true
+}
