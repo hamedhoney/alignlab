@@ -219,13 +219,31 @@ def prepare(parent_id, benchmark_path, training_count, validation_count, seed):
         revision=DATASET_REVISION,
     )
 
-    benchmark_rows = test_source.select(benchmark["selected_indices"])
+    # ALIGNLAB_BENCHMARK_IDENTITY_V1
+    benchmark_rows = test_source.shuffle(seed=benchmark["seed"]).select(
+        benchmark["selected_indices"]
+    )
 
     benchmark_manifest = build_source_manifest(
         benchmark_rows,
         "test",
         seed,
     )
+
+    if len(benchmark_rows) != benchmark["selected_count"]:
+        raise RuntimeError("Benchmark example count mismatch")
+
+    for field in ("prompt_hashes", "record_hashes"):
+        expected = benchmark[field]
+        actual = benchmark_manifest[field]
+
+        if actual != expected:
+            raise RuntimeError(f"Benchmark identity mismatch: {field}")
+
+    print("Benchmark identity verified.")
+    print("Ordered prompt fingerprints: matched")
+    print("Ordered record fingerprints: matched")
+    print("Benchmark examples:", len(benchmark_rows))
 
     source_manifest = build_source_manifest(
         train_source,
