@@ -1,0 +1,100 @@
+name: Plan DPO Hyperparameter Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      parent:
+        description: SFT parent model
+        required: true
+        default: sft-research
+        type: choice
+        options:
+          - sft-smoke
+          - sft-pilot
+          - sft-research
+      require_ready:
+        description: Require verified and distributed parent
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      PARENT_ID: ${{ inputs.parent }}
+      REQUIRE_READY: ${{ inputs.require_ready }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate sweep code
+        run: |
+          uv run ruff check \
+            src/alignlab/evaluation/dpo_sweep.py \
+            scripts/manage_dpo_sweep.py \
+            tests/test_dpo_sweep.py
+
+      - name: Run sweep tests
+        run: |
+          uv run pytest \
+            tests/test_dpo_sweep.py \
+            tests/test_registry.py \
+            -v
+
+      - name: Validate model registry
+        run: |
+          uv run python scripts/manage_registry.py validate
+
+      - name: Validate sweep configuration
+        run: |
+          uv run python scripts/manage_dpo_sweep.py validate
+
+      - name: Generate sweep plan
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          args=(
+            plan
+            --parent "$PARENT_ID"
+            --output artifacts/dpo-sweep
+          )
+
+          if [ "$REQUIRE_READY" = "true" ]; then
+            args+=(--require-ready)
+          fi
+
+          uv run python scripts/manage_dpo_sweep.py \
+            "${args[@]}"
+
+      - name: Upload sweep plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-sweep-plan-${{ inputs.parent }}-${{ github.run_id }}
+          path: artifacts/dpo-sweep/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish summary
+        run: |
+          cat artifacts/dpo-sweep/sweep_plan.md \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- CPU-only planning completed." \
+            >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "default_parent": "sft-research",
+  "defaults": {
+    "training_examples": 2000,
+    "validation_examples": 200,
+    "max_steps": 200,
+    "max_length": 1024,
+    "max_prompt_length": 512,
+    "gradient_accumulation_steps": 4,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "initial_loss_scale": 128.0,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.05,
+    "logging_steps": 5,
+    "eval_steps": 25,
+    "save_steps": 50,
+    "seed": 42
+  },
+  "trials": {
+    "baseline": {
+      "learning_rate": 0.000005,
+      "beta": 0.1
+    },
+    "lr-medium": {
+      "learning_rate": 0.00001,
+      "beta": 0.1
+    },
+    "lr-high": {
+      "learning_rate": 0.00002,
+      "beta": 0.1
+    },
+    "beta-low": {
+      "learning_rate": 0.00001,
+      "beta": 0.05
+    },
+    "beta-medium": {
+      "learning_rate": 0.00001,
+      "beta": 0.2
+    },
+    "beta-high": {
+      "learning_rate": 0.00001,
+      "beta": 0.5
+    }
+  }
+}
