@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#172033">
+<text x="30" y="32" font-size="22" font-weight="bold">AlignLab SFT Diagnostics</text>
+<text x="30" y="52" font-size="12">sft-pilot-46578592281-1</text>
+<text x="30" y="75" font-size="15" font-weight="bold">Training and validation loss</text>
+<line x1="90" y1="90.00" x2="850" y2="90.00" stroke="#e2e8f0"/>
+<text x="82" y="94.00" font-size="10" text-anchor="end">2.677</text>
+<line x1="90" y1="128.75" x2="850" y2="128.75" stroke="#e2e8f0"/>
+<text x="82" y="132.75" font-size="10" text-anchor="end">2.272</text>
+<line x1="90" y1="167.50" x2="850" y2="167.50" stroke="#e2e8f0"/>
+<text x="82" y="171.50" font-size="10" text-anchor="end">1.867</text>
+<line x1="90" y1="206.25" x2="850" y2="206.25" stroke="#e2e8f0"/>
+<text x="82" y="210.25" font-size="10" text-anchor="end">1.462</text>
+<line x1="90" y1="245.00" x2="850" y2="245.00" stroke="#e2e8f0"/>
+<text x="82" y="249.00" font-size="10" text-anchor="end">1.056</text>
+<circle cx="120.40" cy="97.05" r="2.5" fill="#2563eb"/>
+<circle cx="150.80" cy="178.09" r="2.5" fill="#2563eb"/>
+<circle cx="181.20" cy="213.16" r="2.5" fill="#2563eb"/>
+<circle cx="211.60" cy="215.47" r="2.5" fill="#2563eb"/>
+<circle cx="242.00" cy="228.15" r="2.5" fill="#2563eb"/>
+<circle cx="272.40" cy="219.97" r="2.5" fill="#2563eb"/>
+<circle cx="302.80" cy="225.94" r="2.5" fill="#2563eb"/>
+<circle cx="333.20" cy="223.47" r="2.5" fill="#2563eb"/>
+<circle cx="363.60" cy="224.90" r="2.5" fill="#2563eb"/>
+<circle cx="394.00" cy="230.01" r="2.5" fill="#2563eb"/>
+<circle cx="424.40" cy="229.65" r="2.5" fill="#2563eb"/>
+<circle cx="454.80" cy="228.57" r="2.5" fill="#2563eb"/>
+<circle cx="485.20" cy="225.79" r="2.5" fill="#2563eb"/>
+<circle cx="515.60" cy="226.95" r="2.5" fill="#2563eb"/>
+<circle cx="546.00" cy="224.07" r="2.5" fill="#2563eb"/>
+<circle cx="576.40" cy="216.06" r="2.5" fill="#2563eb"/>
+<circle cx="606.80" cy="237.95" r="2.5" fill="#2563eb"/>
+<circle cx="637.20" cy="235.94" r="2.5" fill="#2563eb"/>
+<circle cx="667.60" cy="221.61" r="2.5" fill="#2563eb"/>
+<circle cx="698.00" cy="231.23" r="2.5" fill="#2563eb"/>
+<circle cx="728.40" cy="233.76" r="2.5" fill="#2563eb"/>
+<circle cx="758.80" cy="223.78" r="2.5" fill="#2563eb"/>
+<circle cx="789.20" cy="237.81" r="2.5" fill="#2563eb"/>
+<circle cx="819.60" cy="226.30" r="2.5" fill="#2563eb"/>
+<circle cx="850.00" cy="231.66" r="2.5" fill="#2563eb"/>
+<polyline points="120.40,97.05 150.80,178.09 181.20,213.16 211.60,215.47 242.00,228.15 272.40,219.97 302.80,225.94 333.20,223.47 363.60,224.90 394.00,230.01 424.40,229.65 454.80,228.57 485.20,225.79 515.60,226.95 546.00,224.07 576.40,216.06 606.80,237.95 637.20,235.94 667.60,221.61 698.00,231.23 728.40,233.76 758.80,223.78 789.20,237.81 819.60,226.30 850.00,231.66" fill="none" stroke="#2563eb" stroke-width="2"/>
+<text x="100" y="273" font-size="12" fill="#2563eb">Training</text>
+<circle cx="242.00" cy="221.74" r="2.5" fill="#dc2626"/>
+<circle cx="394.00" cy="226.29" r="2.5" fill="#dc2626"/>
+<circle cx="546.00" cy="227.51" r="2.5" fill="#dc2626"/>
+<circle cx="698.00" cy="227.99" r="2.5" fill="#dc2626"/>
+<circle cx="850.00" cy="228.29" r="2.5" fill="#dc2626"/>
+<polyline points="242.00,221.74 394.00,226.29 546.00,227.51 698.00,227.99 850.00,228.29" fill="none" stroke="#dc2626" stroke-width="2"/>
+<text x="250" y="273" font-size="12" fill="#dc2626">Validation</text>
+<text x="470.0" y="259" font-size="11" text-anchor="middle">Optimizer step</text>
+<text x="30" y="300" font-size="15" font-weight="bold">Gradient norm</text>
+<line x1="90" y1="315.00" x2="850" y2="315.00" stroke="#e2e8f0"/>
+<text x="82" y="319.00" font-size="10" text-anchor="end">4.187</text>
+<line x1="90" y1="353.75" x2="850" y2="353.75" stroke="#e2e8f0"/>
+<text x="82" y="357.75" font-size="10" text-anchor="end">3.221</text>
+<line x1="90" y1="392.50" x2="850" y2="392.50" stroke="#e2e8f0"/>
+<text x="82" y="396.50" font-size="10" text-anchor="end">2.256</text>
+<line x1="90" y1="431.25" x2="850" y2="431.25" stroke="#e2e8f0"/>
+<text x="82" y="435.25" font-size="10" text-anchor="end">1.29</text>
+<line x1="90" y1="470.00" x2="850" y2="470.00" stroke="#e2e8f0"/>
+<text x="82" y="474.00" font-size="10" text-anchor="end">0.3248</text>
+<circle cx="120.40" cy="322.05" r="2.5" fill="#059669"/>
+<circle cx="150.80" cy="444.65" r="2.5" fill="#059669"/>
+<circle cx="181.20" cy="439.51" r="2.5" fill="#059669"/>
+<circle cx="211.60" cy="442.74" r="2.5" fill="#059669"/>
+<circle cx="242.00" cy="457.66" r="2.5" fill="#059669"/>
+<circle cx="272.40" cy="462.95" r="2.5" fill="#059669"/>
+<circle cx="302.80" cy="449.01" r="2.5" fill="#059669"/>
+<circle cx="333.20" cy="454.87" r="2.5" fill="#059669"/>
+<circle cx="363.60" cy="448.97" r="2.5" fill="#059669"/>
+<circle cx="394.00" cy="453.72" r="2.5" fill="#059669"/>
+<circle cx="424.40" cy="459.34" r="2.5" fill="#059669"/>
+<circle cx="454.80" cy="454.59" r="2.5" fill="#059669"/>
+<circle cx="485.20" cy="454.54" r="2.5" fill="#059669"/>
+<circle cx="515.60" cy="458.64" r="2.5" fill="#059669"/>
+<circle cx="546.00" cy="460.51" r="2.5" fill="#059669"/>
+<circle cx="576.40" cy="457.15" r="2.5" fill="#059669"/>
+<circle cx="606.80" cy="455.37" r="2.5" fill="#059669"/>
+<circle cx="637.20" cy="459.83" r="2.5" fill="#059669"/>
+<circle cx="667.60" cy="460.09" r="2.5" fill="#059669"/>
+<circle cx="698.00" cy="458.33" r="2.5" fill="#059669"/>
+<circle cx="728.40" cy="452.55" r="2.5" fill="#059669"/>
+<circle cx="758.80" cy="460.01" r="2.5" fill="#059669"/>
+<circle cx="789.20" cy="458.74" r="2.5" fill="#059669"/>
+<circle cx="819.60" cy="447.22" r="2.5" fill="#059669"/>
+<circle cx="850.00" cy="459.25" r="2.5" fill="#059669"/>
+<polyline points="120.40,322.05 150.80,444.65 181.20,439.51 211.60,442.74 242.00,457.66 272.40,462.95 302.80,449.01 333.20,454.87 363.60,448.97 394.00,453.72 424.40,459.34 454.80,454.59 485.20,454.54 515.60,458.64 546.00,460.51 576.40,457.15 606.80,455.37 637.20,459.83 667.60,460.09 698.00,458.33 728.40,452.55 758.80,460.01 789.20,458.74 819.60,447.22 850.00,459.25" fill="none" stroke="#059669" stroke-width="2"/>
+<text x="100" y="498" font-size="12" fill="#059669">Gradient norm</text>
+<text x="470.0" y="484" font-size="11" text-anchor="middle">Optimizer step</text>
+<text x="30" y="525" font-size="15" font-weight="bold">Learning rate</text>
+<line x1="90" y1="540.00" x2="850" y2="540.00" stroke="#e2e8f0"/>
+<text x="82" y="544.00" font-size="10" text-anchor="end">0.0001023</text>
+<line x1="90" y1="578.75" x2="850" y2="578.75" stroke="#e2e8f0"/>
+<text x="82" y="582.75" font-size="10" text-anchor="end">7.563e-05</text>
+<line x1="90" y1="617.50" x2="850" y2="617.50" stroke="#e2e8f0"/>
+<text x="82" y="621.50" font-size="10" text-anchor="end">4.895e-05</text>
+<line x1="90" y1="656.25" x2="850" y2="656.25" stroke="#e2e8f0"/>
+<text x="82" y="660.25" font-size="10" text-anchor="end">2.226e-05</text>
+<line x1="90" y1="695.00" x2="850" y2="695.00" stroke="#e2e8f0"/>
+<text x="82" y="699.00" font-size="10" text-anchor="end">-4.43e-06</text>
+<circle cx="120.40" cy="588.05" r="2.5" fill="#7c3aed"/>
+<circle cx="150.80" cy="547.05" r="2.5" fill="#7c3aed"/>
+<circle cx="181.20" cy="553.17" r="2.5" fill="#7c3aed"/>
+<circle cx="211.60" cy="559.30" r="2.5" fill="#7c3aed"/>
+<circle cx="242.00" cy="565.42" r="2.5" fill="#7c3aed"/>
+<circle cx="272.40" cy="571.55" r="2.5" fill="#7c3aed"/>
+<circle cx="302.80" cy="577.68" r="2.5" fill="#7c3aed"/>
+<circle cx="333.20" cy="583.80" r="2.5" fill="#7c3aed"/>
+<circle cx="363.60" cy="589.93" r="2.5" fill="#7c3aed"/>
+<circle cx="394.00" cy="596.06" r="2.5" fill="#7c3aed"/>
+<circle cx="424.40" cy="602.18" r="2.5" fill="#7c3aed"/>
+<circle cx="454.80" cy="608.31" r="2.5" fill="#7c3aed"/>
+<circle cx="485.20" cy="614.44" r="2.5" fill="#7c3aed"/>
+<circle cx="515.60" cy="620.56" r="2.5" fill="#7c3aed"/>
+<circle cx="546.00" cy="626.69" r="2.5" fill="#7c3aed"/>
+<circle cx="576.40" cy="632.82" r="2.5" fill="#7c3aed"/>
+<circle cx="606.80" cy="638.94" r="2.5" fill="#7c3aed"/>
+<circle cx="637.20" cy="645.07" r="2.5" fill="#7c3aed"/>
+<circle cx="667.60" cy="651.20" r="2.5" fill="#7c3aed"/>
+<circle cx="698.00" cy="657.32" r="2.5" fill="#7c3aed"/>
+<circle cx="728.40" cy="663.45" r="2.5" fill="#7c3aed"/>
+<circle cx="758.80" cy="669.58" r="2.5" fill="#7c3aed"/>
+<circle cx="789.20" cy="675.70" r="2.5" fill="#7c3aed"/>
+<circle cx="819.60" cy="681.83" r="2.5" fill="#7c3aed"/>
+<circle cx="850.00" cy="687.95" r="2.5" fill="#7c3aed"/>
+<polyline points="120.40,588.05 150.80,547.05 181.20,553.17 211.60,559.30 242.00,565.42 272.40,571.55 302.80,577.68 333.20,583.80 363.60,589.93 394.00,596.06 424.40,602.18 454.80,608.31 485.20,614.44 515.60,620.56 546.00,626.69 576.40,632.82 606.80,638.94 637.20,645.07 667.60,651.20 698.00,657.32 728.40,663.45 758.80,669.58 789.20,675.70 819.60,681.83 850.00,687.95" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<text x="100" y="723" font-size="12" fill="#7c3aed">Learning rate</text>
+<text x="470.0" y="709" font-size="11" text-anchor="middle">Optimizer step</text>
+</g>
+</svg>

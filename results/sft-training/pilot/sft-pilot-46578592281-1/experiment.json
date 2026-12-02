@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "experiment_type": "profiled_sft_training",
+  "run_id": "sft-pilot-46578592281-1",
+  "profile": "pilot",
+  "kernel_id": "hamedhani/alignlab-sft-pilot",
+  "configuration": {
+    "learning_rate": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "gradient_accumulation_steps": 8,
+    "num_train_epochs": 1,
+    "initial_loss_scale": 128.0,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.05,
+    "seed": 42,
+    "training_examples": 2000,
+    "validation_examples": 200,
+    "max_length": 1024,
+    "logging_steps": 10,
+    "eval_steps": 50,
+    "save_steps": 50,
+    "estimated_steps": 250
+  },
+  "git_commit": "6533a0f052cdea286ec1bc573ae243b69dd10c18",
+  "source_notebook_sha256": "2f48101d43c26c613fff12a3be3e03664b046dcffbd488516ff5f8eabba9136c",
+  "staged_notebook_sha256": "65d600f039b2d0ad5aec793267ca0ee5d41b96c1edc072762092e82ff2b5c197"
+}

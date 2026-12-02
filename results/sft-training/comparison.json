@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "experiment_type": "sft_profile_comparison",
+  "experiment_count": 1,
+  "profiles": [
+    "pilot"
+  ],
+  "experiments": [
+    {
+      "run_id": "sft-pilot-46578592281-1",
+      "profile": "pilot",
+      "training_examples": 2000,
+      "validation_examples": 200,
+      "optimizer_steps": 250,
+      "training_loss": 1.3231159439086915,
+      "validation_loss": 1.2311514616012573,
+      "validation_token_accuracy": 0.6829078251123428,
+      "perplexity": 3.4251712196428,
+      "runtime_seconds": 1467.8814,
+      "runtime_minutes": 24.46469,
+      "samples_per_second": 1.363,
+      "initial_loss_scale": 128.0,
+      "final_loss_scale": 128.0,
+      "warnings": [],
+      "report_path": "pilot/sft-pilot-46578592281-1/diagnostics.json"
+    }
+  ],
+  "total_training_runtime_seconds": 1467.8814,
+  "model_quality_ranking": null,
+  "limitations": [
+    "Validation datasets differ across profiles.",
+    "Loss and token accuracy are descriptive, not a model ranking.",
+    "Independent evaluation on a common held-out benchmark is required."
+  ]
+}

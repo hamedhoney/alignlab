@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "run_id": "sft-pilot-46578592281-1",
+  "profile": "pilot",
+  "training_examples": 2000,
+  "validation_examples": 200,
+  "trainable_parameters": 17432576,
+  "original_loss_scale": 65536.0,
+  "configured_loss_scale": 128.0,
+  "passed": true
+}
