@@ -552,14 +552,25 @@ def update_experiment_identity(notebook, fingerprint):
 def integrate_preflight(notebook):
     """Require successful frozen dataset verification before training."""
     notebook = deepcopy(notebook)
-
     count = 0
 
-    guard = """
-if FROZEN_DPO_RUNTIME_VERIFICATION.get("passed") is not True:
-    raise RuntimeError("Frozen dataset verification failed")
+    guard = "\n".join(
+        [
+            'if FROZEN_DPO_RUNTIME_VERIFICATION.get("passed") is not True:',
+            '    raise RuntimeError("Frozen dataset verification failed")',
+            "",
+            "",
+        ]
+    )
 
-"""
+    marker = "dpo_preflight = {"
+
+    insertion = "\n".join(
+        [
+            marker,
+            '    "frozen_dataset_verification": FROZEN_DPO_RUNTIME_VERIFICATION,',
+        ]
+    )
 
     for cell in notebook["cells"]:
         if cell["cell_type"] != "code":
@@ -567,25 +578,24 @@ if FROZEN_DPO_RUNTIME_VERIFICATION.get("passed") is not True:
 
         source = "".join(cell["source"])
 
-        if "dpo_preflight = {" not in source:
+        if marker not in source:
             continue
 
-        updated = guard.lstrip() + source
+        if source.count(marker) != 1:
+            raise RuntimeError("Duplicate DPO preflight assignment")
 
-        updated = updated.replace(
-            "dpo_preflight = {",
-            (
-                "dpo_preflight = {\\n"
-                '    "frozen_dataset_verification": '
-                "FROZEN_DPO_RUNTIME_VERIFICATION,"
-            ),
+        if '"frozen_dataset_verification":' in source:
+            raise RuntimeError("Frozen preflight already integrated")
+
+        updated = guard + source.replace(
+            marker,
+            insertion,
             1,
         )
 
         ast.parse(updated)
 
         cell["source"] = updated.splitlines(keepends=True)
-
         count += 1
 
     if count != 1:
