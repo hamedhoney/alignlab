@@ -1,0 +1,110 @@
+name: Dashboard CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "streamlit_app.py"
+      - "requirements.txt"
+      - ".streamlit/**"
+      - "src/alignlab/dashboard.py"
+      - "tests/test_dashboard.py"
+      - ".github/workflows/dashboard-ci.yml"
+  pull_request:
+    paths:
+      - "streamlit_app.py"
+      - "requirements.txt"
+      - ".streamlit/**"
+      - "src/alignlab/dashboard.py"
+      - "tests/test_dashboard.py"
+      - ".github/workflows/dashboard-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install project dependencies
+        run: uv sync --all-groups
+
+      - name: Install dashboard dependencies
+        run: uv pip install -r requirements.txt
+
+      - name: Validate dashboard code
+        run: |
+          uv run --no-sync ruff check \
+            streamlit_app.py \
+            src/alignlab/dashboard.py \
+            tests/test_dashboard.py
+
+      - name: Run dashboard unit tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_dashboard.py \
+            -v
+
+      - name: Test Streamlit pages
+        run: |
+          uv run --no-sync python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+
+          pages = [
+              "Overview",
+              "Model Registry",
+              "Statistical Evaluation",
+              "Error Analysis",
+              "Training Diagnostics",
+              "Dataset Integrity",
+              "DPO Sweep",
+              "Context Sensitivity",
+          ]
+
+          for page in pages:
+              app = AppTest.from_file(
+                  "streamlit_app.py",
+                  default_timeout=60,
+              ).run()
+
+              app.sidebar.radio[0].set_value(page).run()
+
+              if len(app.exception):
+                  raise RuntimeError(
+                      f"Page failed: {page}: {app.exception}"
+                  )
+
+              if len(app.error):
+                  raise RuntimeError(
+                      f"Page reported errors: {page}: {app.error}"
+                  )
+
+              print(f"PASS: {page}")
+
+          print("All dashboard pages passed.")
+          PY
+
+      - name: Publish summary
+        if: success()
+        run: |
+          {
+            echo "## AlignLab Dashboard CI"
+            echo ""
+            echo "- Dashboard unit tests passed."
+            echo "- Streamlit application initialized."
+            echo "- All eight dashboard pages passed."
+            echo "- No model weights downloaded."
+            echo "- No Kaggle jobs submitted."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
