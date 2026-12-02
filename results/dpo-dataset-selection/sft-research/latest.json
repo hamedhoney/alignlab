@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "parent_id": "sft-research",
-  "selection_fingerprint": "886f1ce80752001c0a45a1e220c32d8137728c586bdf940c0badb30c3e0303d1",
-  "selection_path": "results/dpo-dataset-selection/sft-research/886f1ce80752001c0a45a1e220c32d8137728c586bdf940c0badb30c3e0303d1/selection.json",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "selection_path": "results/dpo-dataset-selection/sft-research/929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6/selection.json",
   "training_examples": 2000,
   "validation_examples": 200,
   "passed": true
