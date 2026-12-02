@@ -1,0 +1,8 @@
+{
+  "benchmark_manifest.json": "1c01cb963e9b2f2dba6c93af71c8b52210ba2a4675b5a2d42a9bd4c28f938e5e",
+  "parent_training_manifest.json": "eeb2ce6a41fe61c4211ab6d79f0982b2c228932dcf17faaad7e2651c2903adea",
+  "parent_validation_manifest.json": "d7efa9be0b725d3ef030f694debec25fa6e95f417318e394d2ed16b3e55da0bf",
+  "selection.json": "20102b9dfb7571101687ad066ae8635f72ea3704fa817eb354aaadabc1424139",
+  "training_manifest.json": "7e6ec6fbea3486e5091a68f279dc7e1e2a6691dedde411f4746fbc6a098e1566",
+  "validation_manifest.json": "29aeb70a8eba9a334ec439d0ed4e243b0e404ecbe7a62c6e84160ee7e76d8e74"
+}
