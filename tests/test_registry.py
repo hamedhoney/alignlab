@@ -11,7 +11,32 @@ REGISTRY = ROOT / "configs/model-registry.json"
 
 @pytest.fixture
 def registry():
+    """Load the actual registry for read-only validation tests."""
     return ModelRegistry.load(REGISTRY)
+
+
+@pytest.fixture
+def pending_registry(registry):
+    """Create an isolated registry with an unpublished research model."""
+    payload = deepcopy(registry.payload)
+
+    model = payload["models"]["sft-research"]
+
+    payload["models"]["sft-research"] = {
+        "method": "sft",
+        "status": "training",
+        "parent": "qwen3-base",
+        "profile": "research",
+        "training_examples": 10000,
+        "validation_examples": 500,
+        "kernel_id": model.get(
+            "kernel_id",
+            "hamedhani/alignlab-sft-research",
+        ),
+        "distribution_verified": False,
+    }
+
+    return ModelRegistry(payload)
 
 
 def test_registry_valid(registry):
@@ -110,17 +135,9 @@ def test_export_pilot(registry):
     assert config["validation_examples"] == 200
 
 
-def test_export_unverified_rejected(registry):
-    payload = deepcopy(registry.payload)
-
-    model = payload["models"]["sft-research"]
-    model["status"] = "training"
-    model["distribution_verified"] = False
-
-    pending = ModelRegistry(payload)
-
+def test_export_unverified_rejected(pending_registry):
     with pytest.raises(ValueError, match="not verified"):
-        pending.export_sft_config("sft-research")
+        pending_registry.export_sft_config("sft-research")
 
 
 def test_export_dpo_rejected(registry):
@@ -154,6 +171,7 @@ def test_get_returns_copy(registry):
 
 
 def make_publication(registry):
+    """Create a synthetic research SFT publication."""
     verification = {
         "experiment_id": "sft-aaaaaaaaaaaa",
         "method": "sft",
@@ -177,49 +195,49 @@ def make_publication(registry):
     }
 
 
-def test_register_publication(registry):
-    report = make_publication(registry)
+def test_register_publication(pending_registry):
+    report = make_publication(pending_registry)
 
-    registry.register_publication(
+    pending_registry.register_publication(
         "sft-research",
         report,
         "example/research-adapter",
     )
 
-    model = registry.get("sft-research")
+    model = pending_registry.get("sft-research")
 
     assert model["status"] == "verified"
     assert model["adapter_fingerprint"] == "a" * 64
     assert model["distribution_verified"] is False
 
 
-def test_failed_publication_rejected(registry):
-    report = make_publication(registry)
+def test_failed_publication_rejected(pending_registry):
+    report = make_publication(pending_registry)
     report["passed"] = False
 
     with pytest.raises(ValueError, match="verification failed"):
-        registry.register_publication(
+        pending_registry.register_publication(
             "sft-research",
             report,
             "example/research-adapter",
         )
 
 
-def test_publication_mismatch_rejected(registry):
-    report = make_publication(registry)
+def test_publication_mismatch_rejected(pending_registry):
+    report = make_publication(pending_registry)
 
     report["remote_verification"]["adapter_fingerprint"] = "d" * 64
 
     with pytest.raises(ValueError, match="verification differ"):
-        registry.register_publication(
+        pending_registry.register_publication(
             "sft-research",
             report,
             "example/research-adapter",
         )
 
 
-def test_publication_dataset_mismatch(registry):
-    report = make_publication(registry)
+def test_publication_dataset_mismatch(pending_registry):
+    report = make_publication(pending_registry)
 
     for key in (
         "local_verification",
@@ -228,43 +246,109 @@ def test_publication_dataset_mismatch(registry):
         report[key]["datasets"]["training"]["num_examples"] = 100
 
     with pytest.raises(ValueError, match="Dataset size mismatch"):
-        registry.register_publication(
+        pending_registry.register_publication(
             "sft-research",
             report,
             "example/research-adapter",
         )
 
 
-def test_verified_identity_cannot_be_replaced(registry):
-    report = make_publication(registry)
+def test_verified_identity_cannot_be_replaced(pending_registry):
+    report = make_publication(pending_registry)
 
-    registry.register_publication(
+    pending_registry.register_publication(
         "sft-research",
         report,
         "example/research-adapter",
     )
 
+    before = deepcopy(pending_registry.payload)
+
     report["revision"] = "d" * 40
 
     with pytest.raises(ValueError, match="Cannot replace"):
-        registry.register_publication(
+        pending_registry.register_publication(
             "sft-research",
             report,
             "example/research-adapter",
         )
 
+    assert pending_registry.payload == before
 
-def test_failed_registration_preserves_registry(registry):
-    before = deepcopy(registry.payload)
-    report = make_publication(registry)
+
+def test_failed_registration_preserves_registry(pending_registry):
+    before = deepcopy(pending_registry.payload)
+    report = make_publication(pending_registry)
 
     report["revision"] = "main"
 
     with pytest.raises(ValueError):
-        registry.register_publication(
+        pending_registry.register_publication(
             "sft-research",
             report,
             "example/research-adapter",
         )
 
+    assert pending_registry.payload == before
+
+
+def test_pending_registry_isolation(registry, pending_registry):
+    """Ensure synthetic registration cannot modify the real registry."""
+    before = deepcopy(registry.payload)
+
+    report = make_publication(pending_registry)
+
+    pending_registry.register_publication(
+        "sft-research",
+        report,
+        "example/research-adapter",
+    )
+
     assert registry.payload == before
+
+
+def test_pending_registry_initial_state(pending_registry):
+    """Ensure publication tests start without a verified identity."""
+    model = pending_registry.get("sft-research")
+
+    assert model["status"] == "training"
+    assert model["distribution_verified"] is False
+    assert "adapter_fingerprint" not in model
+    assert "manifest_fingerprint" not in model
+    assert "revision" not in model
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("repository", "example/replacement"),
+        ("revision", "d" * 40),
+    ],
+)
+def test_verified_publication_identity_protection(
+    pending_registry,
+    field,
+    value,
+):
+    """Reject changes to an already verified publication identity."""
+    report = make_publication(pending_registry)
+
+    pending_registry.register_publication(
+        "sft-research",
+        report,
+        "example/research-adapter",
+    )
+
+    before = deepcopy(pending_registry.payload)
+
+    replacement = deepcopy(report)
+    replacement[field] = value
+
+    with pytest.raises(ValueError, match="Cannot replace verified identity"):
+        pending_registry.register_publication(
+            "sft-research",
+            replacement,
+            "example/research-adapter",
+        )
+
+    assert pending_registry.payload == before
