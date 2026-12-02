@@ -1,0 +1,114 @@
+name: Experiment Tracker CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pages/02_Experiment_Tracker.py"
+      - "src/alignlab/experiment_tracker.py"
+      - "tests/test_experiment_tracker.py"
+      - ".github/workflows/experiment-tracker-ci.yml"
+  pull_request:
+    paths:
+      - "pages/02_Experiment_Tracker.py"
+      - "src/alignlab/experiment_tracker.py"
+      - "tests/test_experiment_tracker.py"
+      - ".github/workflows/experiment-tracker-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate code
+        run: |
+          uv run ruff check \
+            pages/02_Experiment_Tracker.py \
+            src/alignlab/experiment_tracker.py \
+            tests/test_experiment_tracker.py
+
+      - name: Run experiment tracker tests
+        run: |
+          uv run pytest \
+            tests/test_experiment_tracker.py \
+            tests/test_dashboard.py \
+            tests/test_lineage.py \
+            -v
+
+      - name: Index actual repository artifacts
+        run: |
+          uv run python - <<'PY'
+          import json
+
+          from alignlab.experiment_tracker import (
+              discover_experiments,
+              summarize_experiments,
+          )
+
+          index = discover_experiments()
+          records = index["records"]
+
+          if not records:
+              raise RuntimeError(
+                  "No experiment artifacts discovered"
+              )
+
+          summary = summarize_experiments(records)
+
+          print(json.dumps(summary, indent=2))
+
+          if index["errors"]:
+              print("Indexing warnings:")
+              print(json.dumps(index["errors"], indent=2))
+          PY
+
+      - name: Test Streamlit experiment tracker
+        run: |
+          uv run python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+
+          app = AppTest.from_file(
+              "pages/02_Experiment_Tracker.py",
+              default_timeout=120,
+          ).run()
+
+          if len(app.exception):
+              raise RuntimeError(str(app.exception))
+
+          if len(app.error):
+              raise RuntimeError(str(app.error))
+
+          print("Experiment tracker initialized.")
+          PY
+
+      - name: Publish summary
+        if: success()
+        run: |
+          {
+            echo "## AlignLab Experiment Tracker CI"
+            echo ""
+            echo "- Experiment discovery tests passed."
+            echo "- Search and filtering tests passed."
+            echo "- Artifact integrity tests passed."
+            echo "- Synthetic exclusion tests passed."
+            echo "- Actual repository artifacts indexed."
+            echo "- Streamlit tracker initialized."
+            echo "- No Kaggle jobs submitted."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
