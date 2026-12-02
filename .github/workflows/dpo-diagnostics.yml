@@ -1,0 +1,99 @@
+name: DPO Diagnostics Validation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/alignlab/evaluation/dpo_diagnostics.py"
+      - "scripts/analyze_dpo_experiment.py"
+      - "tests/test_dpo_diagnostics.py"
+      - ".github/workflows/dpo-diagnostics.yml"
+  pull_request:
+    paths:
+      - "src/alignlab/evaluation/dpo_diagnostics.py"
+      - "scripts/analyze_dpo_experiment.py"
+      - "tests/test_dpo_diagnostics.py"
+      - ".github/workflows/dpo-diagnostics.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate diagnostics code
+        run: |
+          uv run ruff check \
+            src/alignlab/evaluation/dpo_diagnostics.py \
+            scripts/analyze_dpo_experiment.py \
+            tests/test_dpo_diagnostics.py
+
+      - name: Run diagnostics tests
+        run: |
+          uv run pytest \
+            tests/test_dpo_diagnostics.py \
+            -v \
+            --junitxml=artifacts/dpo-diagnostics-tests.xml
+
+      - name: Validate existing infrastructure
+        run: |
+          uv run pytest \
+            tests/test_frozen_submission.py \
+            tests/test_frozen_dpo_dataset.py \
+            tests/test_dpo_selection.py \
+            tests/test_dpo_sweep.py \
+            -v
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-diagnostics-tests-${{ github.run_id }}
+          path: artifacts/dpo-diagnostics-tests.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        run: |
+          echo "## AlignLab DPO Diagnostics" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Experiment identity validation passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Frozen dataset verification tests passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Numerical stability tests passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Runtime audit validation tests passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Diagnostics serialization tests passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Synthetic test data only." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No Kaggle jobs submitted." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No GPU resources consumed." \
+            >> "$GITHUB_STEP_SUMMARY"
