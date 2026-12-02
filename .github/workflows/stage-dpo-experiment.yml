@@ -1,0 +1,147 @@
+name: Stage DPO Experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      parent:
+        description: Verified SFT parent
+        required: true
+        default: sft-pilot
+        type: choice
+        options:
+          - sft-smoke
+          - sft-pilot
+          - sft-research
+      trial:
+        description: DPO hyperparameter trial
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - lr-medium
+          - lr-high
+          - beta-low
+          - beta-medium
+          - beta-high
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      PARENT_ID: ${{ inputs.parent }}
+      TRIAL_ID: ${{ inputs.trial }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate code
+        run: |
+          uv run ruff check \
+            scripts/stage_dpo_experiment.py \
+            tests/test_dpo_experiment.py
+
+      - name: Validate model registry
+        run: |
+          uv run python scripts/manage_registry.py validate
+
+      - name: Validate model provenance
+        run: |
+          uv run python scripts/check_model_provenance.py
+
+      - name: Run staging regression tests
+        run: |
+          uv run pytest \
+            tests/test_dpo_experiment.py \
+            tests/test_dpo_sweep.py \
+            tests/test_adapter_resolver.py \
+            -v
+
+      - name: Stage selected experiment
+        run: |
+          uv run python scripts/stage_dpo_experiment.py \
+            --parent "$PARENT_ID" \
+            --trial "$TRIAL_ID"
+
+      - name: Format staged notebook
+        run: |
+          uv run ruff format \
+            kaggle/dpo-experiment-run/03_dpo_experiment.ipynb
+
+      - name: Validate staged notebook
+        run: |
+          uv run ruff check \
+            kaggle/dpo-experiment-run/03_dpo_experiment.ipynb
+
+      - name: Refresh notebook fingerprint
+        run: |
+          uv run python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("kaggle/dpo-experiment-run")
+          path = root / "experiment.json"
+          data = json.loads(path.read_text())
+
+          notebook = root / "03_dpo_experiment.ipynb"
+
+          data["staged_notebook_sha256"] = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          path.write_text(
+              json.dumps(data, indent=2) + "\n"
+          )
+          PY
+
+      - name: Upload staged experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-staged-${{ inputs.parent }}-${{ inputs.trial }}-${{ github.run_id }}
+          path: kaggle/dpo-experiment-run/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish summary
+        shell: bash
+        run: |
+          echo "## DPO Experiment Staging" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Parent: $PARENT_ID" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Trial: $TRIAL_ID" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Registry verification passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Notebook staging passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No GPU training submitted." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+          cat kaggle/dpo-experiment-run/experiment.json \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
