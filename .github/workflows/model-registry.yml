@@ -1,0 +1,88 @@
+name: Model Registry Validation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "configs/model-registry.json"
+      - "src/alignlab/registry.py"
+      - "scripts/manage_registry.py"
+      - "tests/test_registry.py"
+      - ".github/workflows/model-registry.yml"
+  pull_request:
+    paths:
+      - "configs/model-registry.json"
+      - "src/alignlab/registry.py"
+      - "scripts/manage_registry.py"
+      - "tests/test_registry.py"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate registry code
+        run: |
+          uv run ruff check \
+            src/alignlab/registry.py \
+            scripts/manage_registry.py \
+            tests/test_registry.py
+
+      - name: Run registry tests
+        run: |
+          uv run pytest tests/test_registry.py -v
+
+      - name: Validate model registry
+        run: |
+          uv run python scripts/manage_registry.py validate
+
+      - name: Generate registry summary
+        run: |
+          mkdir -p artifacts/model-registry
+
+          uv run python scripts/manage_registry.py summary \
+            > artifacts/model-registry/summary.json
+
+          uv run python scripts/manage_registry.py list \
+            > artifacts/model-registry/models.txt
+
+      - name: Upload registry summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-registry-${{ github.run_id }}
+          path: artifacts/model-registry/
+          retention-days: 30
+
+      - name: Publish summary
+        run: |
+          echo "## AlignLab Model Registry" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+
+          cat artifacts/model-registry/models.txt \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Registry validation passed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No GPU resources consumed." \
+            >> "$GITHUB_STEP_SUMMARY"
