@@ -1,0 +1,181 @@
+name: Distribute Registered SFT Adapter
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Registered SFT model
+        required: true
+        default: sft-pilot
+        type: choice
+        options:
+          - sft-smoke
+          - sft-pilot
+          - sft-research
+      mode:
+        description: Kaggle publication mode
+        required: true
+        default: create
+        type: choice
+        options:
+          - create
+          - version
+      dry_run:
+        description: Verify without publishing
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-registered-distribution
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      MODEL_ID: ${{ inputs.model }}
+      PUBLICATION_MODE: ${{ inputs.mode }}
+      DRY_RUN: ${{ inputs.dry_run }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six "huggingface_hub>=0.30,<1"
+
+      - name: Validate registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Validate distribution code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/distribute_registered_adapter.py \
+            tests/test_registered_distribution.py
+
+      - name: Run distribution tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_registry.py \
+            tests/test_registered_distribution.py \
+            tests/test_distribute_verified_sft.py \
+            -v
+
+      - name: Verify credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$HF_TOKEN"
+
+          if [ "$DRY_RUN" != "true" ]; then
+            test -n "$KAGGLE_API_TOKEN"
+          fi
+
+      - name: Distribute registered adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          args=(
+            --model "$MODEL_ID"
+            --mode "$PUBLICATION_MODE"
+          )
+
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+
+          uv run --no-sync python \
+            scripts/distribute_registered_adapter.py \
+            "${args[@]}"
+
+      - name: Upload distribution artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: distribution-${{ inputs.model }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/registered-distributions/${{ inputs.model }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Validate updated registry
+        if: ${{ success() && !inputs.dry_run }}
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Commit verified distribution
+        if: ${{ success() && !inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add configs/model-registry.json
+          git add "results/registered-distributions/$MODEL_ID/"
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: verified distribution of $MODEL_ID"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          echo "## Registered Adapter Distribution" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Model: $MODEL_ID" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Publication mode: $PUBLICATION_MODE" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Dry run: $DRY_RUN" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          DIR="results/registered-distributions/$MODEL_ID"
+          DIR="$DIR/distribution-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          for NAME in distribution_report.json failure.json; do
+            if [ -f "$DIR/$NAME" ]; then
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              cat "$DIR/$NAME" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+          echo "- No GPU resources consumed." \
+            >> "$GITHUB_STEP_SUMMARY"
