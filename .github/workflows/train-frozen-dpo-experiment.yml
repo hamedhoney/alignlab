@@ -6,12 +6,13 @@ on:
       parent:
         description: Verified SFT parent
         required: true
-        default: sft-pilot
+        default: sft-research
         type: choice
         options:
           - sft-smoke
           - sft-pilot
           - sft-research
+
       trial:
         description: DPO hyperparameter trial
         required: true
@@ -24,8 +25,15 @@ on:
           - beta-low
           - beta-medium
           - beta-high
+
       authorize_gpu:
         description: Authorize Kaggle GPU training
+        required: true
+        default: false
+        type: boolean
+
+      allow_new_kernel:
+        description: Allow first-time creation of a nonexistent Kaggle notebook
         required: true
         default: false
         type: boolean
@@ -46,7 +54,9 @@ jobs:
       PARENT_ID: ${{ inputs.parent }}
       TRIAL_ID: ${{ inputs.trial }}
       AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      RUN_DIR: kaggle/dpo-frozen-run
 
     steps:
       - name: Checkout repository
@@ -97,8 +107,11 @@ jobs:
             --trial "$TRIAL_ID"
 
       - name: Format and lint notebook
+        shell: bash
         run: |
-          NOTEBOOK="kaggle/dpo-frozen-run/03_dpo_frozen_experiment.ipynb"
+          set -euo pipefail
+
+          NOTEBOOK="$RUN_DIR/03_dpo_frozen_experiment.ipynb"
 
           uv run --no-sync ruff format "$NOTEBOOK"
           uv run --no-sync ruff check "$NOTEBOOK"
@@ -114,15 +127,22 @@ jobs:
           path = root / "experiment.json"
           notebook = root / "03_dpo_frozen_experiment.ipynb"
 
-          experiment = json.loads(path.read_text())
+          experiment = json.loads(
+              path.read_text(encoding="utf-8")
+          )
 
           experiment["staged_notebook_sha256"] = (
-              hashlib.sha256(notebook.read_bytes()).hexdigest()
+              hashlib.sha256(
+                  notebook.read_bytes()
+              ).hexdigest()
           )
 
           path.write_text(
-              json.dumps(experiment, indent=2) + "\n"
+              json.dumps(experiment, indent=2) + "\n",
+              encoding="utf-8",
           )
+
+          print("Updated staged notebook fingerprint.")
           PY
 
       - name: Validate frozen submission
@@ -153,7 +173,16 @@ jobs:
 
       - name: Verify Kaggle credentials
         if: ${{ inputs.authorize_gpu }}
-        run: test -n "$KAGGLE_API_TOKEN"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::error::KAGGLE_API_TOKEN is missing."
+            exit 1
+          fi
+
+          echo "Kaggle API token is configured."
 
       - name: Check existing Kaggle kernel
         if: ${{ inputs.authorize_gpu }}
@@ -162,26 +191,60 @@ jobs:
           set -euo pipefail
 
           KERNEL="hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID}"
+          KNOWN_KERNEL="hamedhani/alignlab-sft-research"
+
+          echo "Checking Kaggle API access..."
+          echo "Reference kernel: $KNOWN_KERNEL"
+
+          uv run --no-sync kaggle kernels status \
+            "$KNOWN_KERNEL"
+
+          echo ""
+          echo "Checking target kernel: $KERNEL"
 
           set +e
-          STATUS=$(uv run --no-sync kaggle kernels status "$KERNEL" 2>&1)
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL" 2>&1)
           CODE=$?
           set -e
 
           printf '%s\n' "$STATUS"
 
           if [ "$CODE" -ne 0 ]; then
-            if printf '%s' "$STATUS" | grep -Eiq '404|not found'; then
-              echo "New kernel."
+
+            if printf '%s' "$STATUS" | \
+              grep -Eiq '404|not found|kernels\.get.*denied'; then
+
+              if [ "$ALLOW_NEW_KERNEL" != "true" ]; then
+                echo "::error::Target kernel is missing or inaccessible."
+                echo "::error::Confirm that the notebook does not exist."
+                echo "::error::Enable allow_new_kernel for initial creation."
+                exit 1
+              fi
+
+              echo "::warning::Target kernel is missing or inaccessible."
+              echo "Initial notebook creation explicitly authorized."
+              echo "Proceeding to Kaggle submission."
+
             else
-              echo "Unable to verify kernel status."
+              echo "::error::Unable to verify target kernel status."
               exit 1
             fi
-          elif printf '%s' "$STATUS" | grep -Eiq 'running|queued'; then
-            echo "Kernel already running or queued."
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'running|queued|pending|initializing'; then
+
+            echo "::error::Kernel already running or queued."
             exit 1
-          elif ! printf '%s' "$STATUS" | grep -Eiq 'complete|error|cancel'; then
-            echo "Unrecognized kernel status."
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'complete|error|cancel'; then
+
+            echo "Existing kernel is not running."
+            echo "A new notebook version may be submitted."
+
+          else
+            echo "::error::Unrecognized kernel status."
             exit 1
           fi
 
@@ -191,46 +254,93 @@ jobs:
         run: |
           set -euo pipefail
 
-          ROOT="kaggle/dpo-frozen-run"
-
           uv run --no-sync python - <<'PY'
+          import hashlib
           import json
           from pathlib import Path
 
           root = Path("kaggle/dpo-frozen-run")
 
           report = json.loads(
-              (root / "submission_validation.json").read_text()
+              (root / "submission_validation.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          experiment = json.loads(
+              (root / "experiment.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          metadata = json.loads(
+              (root / "kernel-metadata.json").read_text(
+                  encoding="utf-8"
+              )
           )
 
           if report.get("passed") is not True:
-              raise RuntimeError("Submission validation failed")
+              raise RuntimeError(
+                  "Submission validation failed"
+              )
 
           if report.get("gpu_authorized") is not True:
-              raise RuntimeError("GPU submission not authorized")
+              raise RuntimeError(
+                  "GPU submission not authorized"
+              )
+
+          if report["run_id"] != experiment["run_id"]:
+              raise RuntimeError(
+                  "Submission run identity mismatch"
+              )
+
+          if report["kernel_id"] != metadata["id"]:
+              raise RuntimeError(
+                  "Kernel identity mismatch"
+              )
+
+          notebook = root / "03_dpo_frozen_experiment.ipynb"
+
+          actual = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          if actual != report["notebook_sha256"]:
+              raise RuntimeError(
+                  "Notebook changed after validation"
+              )
+
+          print("Final submission integrity checks passed.")
           PY
 
+          echo "Submitting verified experiment to Kaggle..."
+
           uv run --no-sync kaggle kernels push \
-            -p "$ROOT" \
+            -p "$RUN_DIR" \
             --accelerator NvidiaTeslaT4 \
-            | tee "$ROOT/kaggle_submission.log"
+            2>&1 | tee "$RUN_DIR/kaggle_submission.log"
 
       - name: Record submission receipt
         if: ${{ success() && inputs.authorize_gpu }}
         run: |
           uv run --no-sync python - <<'PY'
           import json
+          import os
           from datetime import UTC, datetime
           from pathlib import Path
 
           root = Path("kaggle/dpo-frozen-run")
 
           experiment = json.loads(
-              (root / "experiment.json").read_text()
+              (root / "experiment.json").read_text(
+                  encoding="utf-8"
+              )
           )
 
           validation = json.loads(
-              (root / "submission_validation.json").read_text()
+              (root / "submission_validation.json").read_text(
+                  encoding="utf-8"
+              )
           )
 
           receipt = {
@@ -246,16 +356,30 @@ jobs:
               "selection_fingerprint": validation[
                   "selection_fingerprint"
               ],
-              "notebook_sha256": validation["notebook_sha256"],
+              "notebook_sha256": validation[
+                  "notebook_sha256"
+              ],
               "accelerator": "NvidiaTeslaT4",
               "submitted_at": datetime.now(UTC).isoformat(),
+              "allow_new_kernel": (
+                  os.environ["ALLOW_NEW_KERNEL"] == "true"
+              ),
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
               "gpu_submitted": True,
               "training_completed": False,
               "runtime_verified": False,
+              "kernel_url": (
+                  "https://www.kaggle.com/code/"
+                  + experiment["kernel_id"]
+              ),
           }
 
           (root / "submission_receipt.json").write_text(
-              json.dumps(receipt, indent=2) + "\n"
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
           )
 
           print(json.dumps(receipt, indent=2))
@@ -272,28 +396,59 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Preserve failed submission logs
+        if: ${{ failure() && inputs.authorize_gpu }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-submission-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            kaggle/dpo-frozen-run/experiment.json
+            kaggle/dpo-frozen-run/submission_validation.json
+            kaggle/dpo-frozen-run/kaggle_submission.log
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Publish summary
         if: always()
         shell: bash
         run: |
-          ROOT="kaggle/dpo-frozen-run"
+          {
+            echo "## Frozen DPO Experiment"
+            echo ""
+            echo "- Parent: $PARENT_ID"
+            echo "- Trial: $TRIAL_ID"
+            echo "- GPU authorized: $AUTHORIZE_GPU"
+            echo "- New kernel creation authorized: $ALLOW_NEW_KERNEL"
+            echo "- GitHub run: $GITHUB_RUN_ID"
+            echo "- GitHub attempt: $GITHUB_RUN_ATTEMPT"
+            echo ""
 
-          echo "## Frozen DPO Experiment" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Parent: $PARENT_ID" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Trial: $TRIAL_ID" >> "$GITHUB_STEP_SUMMARY"
-          echo "- GPU authorized: $AUTHORIZE_GPU" >> "$GITHUB_STEP_SUMMARY"
+            for FILE in submission_validation.json submission_receipt.json; do
+              if [ -f "$RUN_DIR/$FILE" ]; then
+                echo "### $FILE"
+                echo '```json'
+                cat "$RUN_DIR/$FILE"
+                echo '```'
+              fi
+            done
 
-          for FILE in submission_validation.json submission_receipt.json; do
-            if [ -f "$ROOT/$FILE" ]; then
-              echo '```json' >> "$GITHUB_STEP_SUMMARY"
-              cat "$ROOT/$FILE" >> "$GITHUB_STEP_SUMMARY"
-              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            if [ -f "$RUN_DIR/submission_receipt.json" ]; then
+              echo ""
+              echo "### Submission successful"
+              echo ""
+              echo "Kaggle GPU experiment submitted."
+              echo "Training completion remains pending."
+              echo ""
+              echo "[Monitor Kaggle training](https://www.kaggle.com/code/hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID})"
+
+            elif [ "$AUTHORIZE_GPU" = "false" ]; then
+              echo ""
+              echo "Validation-only execution."
+              echo "No GPU training authorized."
+
+            else
+              echo ""
+              echo "No successful GPU submission receipt."
+              echo "Review the workflow logs."
             fi
-          done
-
-          if [ -f "$ROOT/submission_receipt.json" ]; then
-            echo "Kaggle submission completed." >> "$GITHUB_STEP_SUMMARY"
-            echo "GPU training completion remains pending." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No successful GPU submission receipt." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          } >> "$GITHUB_STEP_SUMMARY"
