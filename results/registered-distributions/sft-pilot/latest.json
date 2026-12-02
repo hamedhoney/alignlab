@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "model_id": "sft-pilot",
+  "report_path": "results/registered-distributions/sft-pilot/distribution-46778453463-1/distribution_report.json",
+  "source_revision": "dda6fa103e8d9edcc968312e4c23587b20624e73",
+  "adapter_fingerprint": "ea842af59411207606c1e60d270aaf8c480e223b066929416cc0d145fcad297e",
+  "destination_dataset": "hamedhani/alignlab-sft-pilot-adapter",
+  "passed": true
+}

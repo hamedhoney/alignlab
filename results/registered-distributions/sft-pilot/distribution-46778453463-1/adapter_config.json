@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "method": "sft",
+  "repository": "hamedready/alignlab-qwen3-1.7b-sft-pilot",
+  "revision": "dda6fa103e8d9edcc968312e4c23587b20624e73",
+  "experiment_id": "sft-ea842af59411",
+  "adapter_fingerprint": "ea842af59411207606c1e60d270aaf8c480e223b066929416cc0d145fcad297e",
+  "manifest_fingerprint": "e58a0037e678aa86d00be28299a959ddf75ae8fc924750b87f50348ce6a5f93c",
+  "base_model": {
+    "id": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "kaggle_dataset": "hamedhani/alignlab-sft-pilot-adapter",
+  "training_examples": 2000,
+  "validation_examples": 200
+}

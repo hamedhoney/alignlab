@@ -37,7 +37,9 @@
       "training_examples": 2000,
       "validation_examples": 200,
       "kaggle_dataset": "hamedhani/alignlab-sft-pilot-adapter",
-      "distribution_verified": false
+      "distribution_verified": true,
+      "distribution_report": "results/registered-distributions/sft-pilot/distribution-46778453463-1/distribution_report.json",
+      "distributed_file_count": 15
     },
     "sft-research": {
       "method": "sft",
