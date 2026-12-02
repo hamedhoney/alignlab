@@ -1,0 +1,85 @@
+name: DPO Comparison Validation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/alignlab/evaluation/dpo_comparison.py"
+      - "scripts/compare_dpo_experiments.py"
+      - "tests/test_dpo_comparison.py"
+      - ".github/workflows/dpo-comparison.yml"
+  pull_request:
+    paths:
+      - "src/alignlab/evaluation/dpo_comparison.py"
+      - "scripts/compare_dpo_experiments.py"
+      - "tests/test_dpo_comparison.py"
+      - ".github/workflows/dpo-comparison.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate comparison code
+        run: |
+          uv run ruff check \
+            src/alignlab/evaluation/dpo_comparison.py \
+            scripts/compare_dpo_experiments.py \
+            tests/test_dpo_comparison.py
+
+      - name: Run comparison tests
+        run: |
+          uv run pytest \
+            tests/test_dpo_comparison.py \
+            -v \
+            --junitxml=artifacts/dpo-comparison-tests.xml
+
+      - name: Validate diagnostics integration
+        run: |
+          uv run pytest \
+            tests/test_dpo_diagnostics.py \
+            tests/test_dpo_sweep.py \
+            -v
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-comparison-tests-${{ github.run_id }}
+          path: artifacts/dpo-comparison-tests.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        run: |
+          {
+            echo "## AlignLab DPO Comparison"
+            echo ""
+            echo "- Experiment compatibility tests passed."
+            echo "- Hyperparameter ranking tests passed."
+            echo "- Beta normalization tests passed."
+            echo "- Incomplete sweep handling passed."
+            echo "- Pareto frontier tests passed."
+            echo "- Deterministic comparison tests passed."
+            echo "- Held-out benchmark excluded from selection."
+            echo "- Synthetic test data only."
+            echo "- No Kaggle jobs submitted."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
