@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
   "experiment_type": "sft_profile_comparison",
-  "experiment_count": 1,
+  "experiment_count": 2,
   "profiles": [
-    "pilot"
+    "pilot",
+    "research"
   ],
   "experiments": [
     {
@@ -23,9 +24,27 @@
       "final_loss_scale": 128.0,
       "warnings": [],
       "report_path": "pilot/sft-pilot-46578592281-1/diagnostics.json"
+    },
+    {
+      "run_id": "sft-research-46776348936-1",
+      "profile": "research",
+      "training_examples": 10000,
+      "validation_examples": 500,
+      "optimizer_steps": 1250,
+      "training_loss": 1.226755612182617,
+      "validation_loss": 1.1715998649597168,
+      "validation_token_accuracy": 0.6938166498541832,
+      "perplexity": 3.2271515173056655,
+      "runtime_seconds": 7050.1716,
+      "runtime_minutes": 117.50286,
+      "samples_per_second": 1.418,
+      "initial_loss_scale": 128.0,
+      "final_loss_scale": 128.0,
+      "warnings": [],
+      "report_path": "research/sft-research-46776348936-1/diagnostics.json"
     }
   ],
-  "total_training_runtime_seconds": 1467.8814,
+  "total_training_runtime_seconds": 8518.053,
   "model_quality_ranking": null,
   "limitations": [
     "Validation datasets differ across profiles.",

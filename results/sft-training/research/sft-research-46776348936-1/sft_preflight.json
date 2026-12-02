@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "run_id": "sft-research-46776348936-1",
+  "profile": "research",
+  "training_examples": 10000,
+  "validation_examples": 500,
+  "trainable_parameters": 17432576,
+  "original_loss_scale": 65536.0,
+  "configured_loss_scale": 128.0,
+  "passed": true
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "experiment_type": "profiled_sft_training",
+  "run_id": "sft-research-46776348936-1",
+  "profile": "research",
+  "kernel_id": "hamedhani/alignlab-sft-research",
+  "configuration": {
+    "learning_rate": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "gradient_accumulation_steps": 8,
+    "num_train_epochs": 1,
+    "initial_loss_scale": 128.0,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.05,
+    "seed": 42,
+    "training_examples": 10000,
+    "validation_examples": 500,
+    "max_length": 1024,
+    "logging_steps": 25,
+    "eval_steps": 250,
+    "save_steps": 250,
+    "estimated_steps": 1250
+  },
+  "git_commit": "6533a0f052cdea286ec1bc573ae243b69dd10c18",
+  "source_notebook_sha256": "2f48101d43c26c613fff12a3be3e03664b046dcffbd488516ff5f8eabba9136c",
+  "staged_notebook_sha256": "47f5e8dee825f6020e198cac36d5766ac104525f4bf1fb16f7d58f2f87bc4b25"
+}
