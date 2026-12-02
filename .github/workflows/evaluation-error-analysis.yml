@@ -1,0 +1,96 @@
+name: Evaluation Error Analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-error-analysis
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate analysis code
+        run: |
+          uv run ruff check \
+            src/alignlab/evaluation/error_analysis.py \
+            scripts/analyze_evaluation_errors.py \
+            tests/test_error_analysis.py
+
+      - name: Run error analysis tests
+        run: |
+          uv run pytest \
+            tests/test_error_analysis.py \
+            tests/test_statistical.py \
+            -v
+
+      - name: Analyze existing evaluation
+        run: |
+          uv run python \
+            scripts/analyze_evaluation_errors.py
+
+      - name: Upload analysis artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-error-analysis-${{ github.run_id }}
+          path: results/error-analysis/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit analysis results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/error-analysis/
+
+          if git diff --cached --quiet; then
+            echo "Analysis already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: publish preference scoring error analysis"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        shell: bash
+        run: |
+          REPORT="results/error-analysis/ultrafeedback-clean-v1/error_analysis.md"
+
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+          {
+            echo ""
+            echo "- Existing evaluation results analyzed."
+            echo "- No model downloads."
+            echo "- No Kaggle jobs submitted."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
