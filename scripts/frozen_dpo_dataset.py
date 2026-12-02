@@ -1,5 +1,6 @@
 import ast
 import hashlib
+import inspect
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -11,6 +12,7 @@ from alignlab.data.dpo_selection import (
     verify_selection,
 )
 from alignlab.data.integrity import verify_manifest
+from alignlab.data.preference_conversion import convert
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results/dpo-dataset-selection"
@@ -344,9 +346,18 @@ def convert_frozen_rows(rows, split_name):
     )
 
     if "valid" in converted.column_names:
-        if not all(converted["valid"]):
+        invalid = [
+            item["index"]
+            for item, valid in zip(
+                FROZEN_DPO_SELECTION[split_name]["selected"],
+                converted["valid"],
+                strict=True,
+            )
+            if not valid
+        ]
+        if invalid:
             raise RuntimeError(
-                f"Invalid preference record in {split_name}"
+                f"Invalid preference records in {split_name}: source indices {invalid[:20]}"
             )
 
         converted = converted.remove_columns("valid")
@@ -484,7 +495,21 @@ def integrate_dataset(notebook, selection):
 
         lines = source.splitlines(keepends=True)
 
-        prefix = "".join(lines[:start])
+        converters = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "convert"
+        ]
+        if len(converters) != 1:
+            raise RuntimeError("Expected exactly one preference converter")
+        converter = converters[0]
+        if converter.end_lineno is None or converter.end_lineno > start:
+            raise RuntimeError("Unexpected preference converter location")
+        prefix = (
+            "".join(lines[: converter.lineno - 1])
+            + inspect.getsource(convert)
+            + "".join(lines[converter.end_lineno : start])
+        )
 
         updated = prefix.rstrip() + "\n\n" + render_runtime(selection)
 

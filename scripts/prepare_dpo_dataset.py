@@ -18,6 +18,7 @@ from alignlab.data.integrity import (
     from_preference,
     verify_manifest,
 )
+from alignlab.data.preference_conversion import convert
 from alignlab.registry import ModelRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,6 +156,38 @@ def verify_candidate_alignment(dataset, candidates, seed):
             raise RuntimeError("Record fingerprint alignment failed")
 
 
+def eligible_candidates(dataset, candidates, seed):
+    """Keep original indices and require conversion to preserve provenance."""
+    eligible = []
+    converted = []
+    for candidate in candidates:
+        row = convert(dataset[candidate["index"]])
+        if row["valid"]:
+            eligible.append(candidate)
+            converted.append(from_preference(row))
+
+    if not eligible:
+        raise RuntimeError("No convertible preference records")
+
+    manifest = build_manifest(
+        converted, DATASET_ID, "train", DATASET_REVISION, seed, "conversion_preflight"
+    )
+    if not verify_manifest(manifest):
+        raise RuntimeError("Conversion preflight manifest verification failed")
+
+    result = [
+        candidate
+        for candidate, prompt, record in zip(
+            eligible, manifest["prompt_hashes"], manifest["record_hashes"], strict=True
+        )
+        if candidate["prompt_hash"] == prompt and candidate["record_hash"] == record
+    ]
+    print("Invalid conversation records:", len(candidates) - len(eligible))
+    print("Conversion identity mismatches:", len(eligible) - len(result))
+    print("Eligible preference records:", len(result))
+    return result
+
+
 def verify_selected_rows(dataset, selection, seed):
     """Rebuild the selected manifest and verify every selected row."""
     indices = [candidate["index"] for candidate in selection["selected"]]
@@ -261,6 +294,8 @@ def prepare(parent_id, benchmark_path, training_count, validation_count, seed):
         candidates,
         seed,
     )
+
+    candidates = eligible_candidates(train_source, candidates, seed)
 
     parent_identity = {
         "model_id": parent_id,
