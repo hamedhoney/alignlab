@@ -43,13 +43,33 @@
     },
     "sft-research": {
       "method": "sft",
-      "status": "training",
+      "status": "verified",
       "parent": "qwen3-base",
       "profile": "research",
       "training_examples": 10000,
       "validation_examples": 500,
       "kernel_id": "hamedhani/alignlab-sft-research",
-      "distribution_verified": false
+      "distribution_verified": false,
+      "repository": "hamedready/alignlab-qwen3-1.7b-sft-research",
+      "revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+      "experiment_id": "sft-74e954183e67",
+      "adapter_fingerprint": "74e954183e67adbab8afde92bb3629c7b4435d497e4df1e99e38ec21c6cec484",
+      "manifest_fingerprint": "b48715d8465b1303449d864ba0736ff9cc8bc77aabe4fd7d7501ed4180d058a2",
+      "datasets": {
+        "training": {
+          "fingerprint": "5a9026c82e17f03da90a06d72915045f984419fcb87c5facc11700dd73feef39",
+          "num_examples": 10000,
+          "dataset_id": "yahma/alpaca-cleaned",
+          "revision": "12567cabf869d7c92e573c7c783905fc160e9639"
+        },
+        "validation": {
+          "fingerprint": "c936edc549c3f210b5e3af0ff029116305c9a6918b0f54cd7234148cbf6bc0cf",
+          "num_examples": 500,
+          "dataset_id": "yahma/alpaca-cleaned",
+          "revision": "12567cabf869d7c92e573c7c783905fc160e9639"
+        }
+      },
+      "kaggle_dataset": "hamedhani/alignlab-sft-research-adapter"
     },
     "dpo-smoke": {
       "method": "dpo",
