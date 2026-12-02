@@ -1,0 +1,200 @@
+name: Collect SFT Training Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Completed SFT profile
+        required: true
+        default: pilot
+        type: choice
+        options:
+          - smoke
+          - pilot
+          - research
+          - full
+      original_run_id:
+        description: Original SFT training GitHub run ID
+        required: true
+        default: "46578592281"
+        type: string
+      original_attempt:
+        description: Original training run attempt
+        required: true
+        default: "1"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: alignlab-sft-result-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      PROFILE: ${{ inputs.profile }}
+      ORIGINAL_RUN: ${{ inputs.original_run_id }}
+      ORIGINAL_ATTEMPT: ${{ inputs.original_attempt }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate collection inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          [[ "$ORIGINAL_RUN" =~ ^[0-9]+$ ]]
+          [[ "$ORIGINAL_ATTEMPT" =~ ^[0-9]+$ ]]
+          test -n "$KAGGLE_API_TOKEN"
+
+      - name: Run diagnostics tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_sft_diagnostics.py -v
+
+      - name: Validate diagnostics code
+        run: |
+          uv run --no-sync ruff check \
+            src/alignlab/evaluation/sft_diagnostics.py \
+            scripts/collect_sft_results.py \
+            scripts/compare_sft_profiles.py \
+            tests/test_sft_diagnostics.py
+
+      - name: Download original experiment configuration
+        uses: actions/download-artifact@v4
+        with:
+          name: sft-${{ inputs.profile }}-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
+          run-id: ${{ inputs.original_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/sft-original
+
+      - name: Locate original experiment
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          profile = os.environ["PROFILE"]
+          run = os.environ["ORIGINAL_RUN"]
+          attempt = os.environ["ORIGINAL_ATTEMPT"]
+
+          expected = f"sft-{profile}-{run}-{attempt}"
+
+          matches = []
+
+          for path in Path("artifacts/sft-original").rglob(
+              "experiment.json"
+          ):
+              data = json.loads(path.read_text())
+
+              if data.get("run_id") == expected:
+                  matches.append(path)
+
+          if len(matches) != 1:
+              raise RuntimeError(
+                  f"Expected one original experiment: {expected}"
+              )
+
+          shutil.copy2(
+              matches[0],
+              "artifacts/sft-experiment.json",
+          )
+
+          print("Original experiment:", expected)
+          PY
+
+      - name: Download completed Kaggle output
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p artifacts/sft-output
+
+          uv run --no-sync kaggle kernels output \
+            "hamedhani/alignlab-sft-${PROFILE}" \
+            -p artifacts/sft-output
+
+      - name: Collect verified SFT results
+        run: |
+          uv run --no-sync python \
+            scripts/collect_sft_results.py \
+            --source artifacts/sft-output \
+            --experiment artifacts/sft-experiment.json
+
+      - name: Compare collected SFT profiles
+        run: |
+          uv run --no-sync python \
+            scripts/compare_sft_profiles.py
+
+      - name: Upload SFT diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: sft-diagnostics-${{ inputs.profile }}-${{ github.run_id }}
+          path: results/sft-training/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit verified SFT results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/sft-training/
+
+          if git diff --cached --quiet; then
+            echo "Results already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: collect verified SFT ${PROFILE} diagnostics"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish experiment summary
+        shell: bash
+        run: |
+          RUN_ID="sft-${PROFILE}-${ORIGINAL_RUN}-${ORIGINAL_ATTEMPT}"
+          DIR="results/sft-training/${PROFILE}/${RUN_ID}"
+
+          cat "$DIR/diagnostics.md" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          cat results/sft-training/comparison.md \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No additional GPU training performed." \
+            >> "$GITHUB_STEP_SUMMARY"
