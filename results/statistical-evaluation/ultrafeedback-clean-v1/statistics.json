@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "experiment_type": "paired_statistical_evaluation",
+  "examples": 500,
+  "benchmark_id": "ultrafeedback-clean-v1",
+  "selection_fingerprint": "2a97df3bf9565a3c8f73ca0e20f6492c863496fcdd17f6f03783615d8d79638c",
+  "configuration": {
+    "bootstrap_iterations": 10000,
+    "seed": 42,
+    "confidence": 0.95,
+    "alpha": 0.05,
+    "multiple_comparison_method": "holm",
+    "comparison_count": 3
+  },
+  "models": {
+    "base": {
+      "correct": 292,
+      "incorrect": 208,
+      "accuracy": 0.584,
+      "confidence_interval": {
+        "lower": 0.5403165775956056,
+        "upper": 0.6264025332068537,
+        "confidence": 0.95,
+        "method": "wilson"
+      }
+    },
+    "sft": {
+      "correct": 295,
+      "incorrect": 205,
+      "accuracy": 0.59,
+      "confidence_interval": {
+        "lower": 0.5463626881245969,
+        "upper": 0.6322649305923236,
+        "confidence": 0.95,
+        "method": "wilson"
+      }
+    },
+    "dpo": {
+      "correct": 295,
+      "incorrect": 205,
+      "accuracy": 0.59,
+      "confidence_interval": {
+        "lower": 0.5463626881245969,
+        "upper": 0.6322649305923236,
+        "confidence": 0.95,
+        "method": "wilson"
+      }
+    }
+  },
+  "comparisons": {
+    "base_vs_sft": {
+      "first_model": "base",
+      "second_model": "sft",
+      "accuracy_difference": 0.006,
+      "accuracy_difference_pp": 0.6,
+      "paired_confidence_interval": {
+        "estimate": 0.006,
+        "lower": -0.026,
+        "upper": 0.038,
+        "confidence": 0.95,
+        "iterations": 10000,
+        "seed": 42,
+        "method": "paired_percentile_bootstrap"
+      },
+      "discordant_pairs": {
+        "both_correct": 261,
+        "first_only": 31,
+        "second_only": 34,
+        "both_incorrect": 174,
+        "discordant_count": 65,
+        "p_value": 0.8043170001933986,
+        "method": "exact_two_sided_mcnemar"
+      },
+      "raw_p_value": 0.8043170001933986,
+      "adjusted_p_value": 1.0,
+      "significant": false,
+      "conclusion": "no_significant_difference"
+    },
+    "base_vs_dpo": {
+      "first_model": "base",
+      "second_model": "dpo",
+      "accuracy_difference": 0.006,
+      "accuracy_difference_pp": 0.6,
+      "paired_confidence_interval": {
+        "estimate": 0.006,
+        "lower": -0.026,
+        "upper": 0.038,
+        "confidence": 0.95,
+        "iterations": 10000,
+        "seed": 42,
+        "method": "paired_percentile_bootstrap"
+      },
+      "discordant_pairs": {
+        "both_correct": 261,
+        "first_only": 31,
+        "second_only": 34,
+        "both_incorrect": 174,
+        "discordant_count": 65,
+        "p_value": 0.8043170001933986,
+        "method": "exact_two_sided_mcnemar"
+      },
+      "raw_p_value": 0.8043170001933986,
+      "adjusted_p_value": 1.0,
+      "significant": false,
+      "conclusion": "no_significant_difference"
+    },
+    "sft_vs_dpo": {
+      "first_model": "sft",
+      "second_model": "dpo",
+      "accuracy_difference": 0,
+      "accuracy_difference_pp": 0,
+      "paired_confidence_interval": {
+        "estimate": 0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "confidence": 0.95,
+        "iterations": 10000,
+        "seed": 42,
+        "method": "paired_percentile_bootstrap"
+      },
+      "discordant_pairs": {
+        "both_correct": 295,
+        "first_only": 0,
+        "second_only": 0,
+        "both_incorrect": 205,
+        "discordant_count": 0,
+        "p_value": 1.0,
+        "method": "exact_two_sided_mcnemar"
+      },
+      "raw_p_value": 1.0,
+      "adjusted_p_value": 1.0,
+      "significant": false,
+      "conclusion": "no_significant_difference"
+    }
+  },
+  "limitations": [
+    "Confidence intervals assume independent evaluation pairs.",
+    "Bootstrap intervals are marginal, not simultaneous intervals.",
+    "Holm correction controls family-wise error across the three tests.",
+    "Statistical nonsignificance does not establish equivalence.",
+    "Evaluation uncertainty does not measure training-seed variability.",
+    "Preference accuracy does not establish general generation quality.",
+    "Pair identity relies on the verified upstream evaluation report."
+  ],
+  "passed": true,
+  "source": {
+    "filename": "three_way_comparison.json",
+    "sha256": "5f479695ad09316f4dd2152c67f0130a93e3463862a4bfcf32f955569b25d308",
+    "evaluation_schema_version": 3,
+    "run_id": "46555343208-1"
+  }
+}
