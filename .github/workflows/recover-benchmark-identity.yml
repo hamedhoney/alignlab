@@ -1,0 +1,84 @@
+name: Recover Benchmark Identity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install \
+            "datasets>=3.5,<5" \
+            "huggingface_hub>=0.30,<1"
+
+      - name: Validate recovery code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/recover_benchmark_identity.py
+
+      - name: Recover original benchmark
+        run: |
+          uv run --no-sync python \
+            scripts/recover_benchmark_identity.py
+
+      - name: Upload recovery report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-recovery-${{ github.run_id }}
+          path: artifacts/benchmark-recovery.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish recovery summary
+        if: always()
+        shell: bash
+        run: |
+          echo "## Benchmark Identity Recovery" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f artifacts/benchmark-recovery.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            uv run --no-sync python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          data = json.loads(
+              Path("artifacts/benchmark-recovery.json").read_text()
+          )
+
+          data.pop("original_indices", None)
+          data.pop("recovered_raw_indices", None)
+
+          print(json.dumps(data, indent=2))
+          PY
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "- Original benchmark unchanged." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No GPU resources consumed." \
+            >> "$GITHUB_STEP_SUMMARY"
