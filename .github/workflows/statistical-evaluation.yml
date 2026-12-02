@@ -1,0 +1,114 @@
+name: Statistical Model Evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap_iterations:
+        description: Number of paired bootstrap iterations
+        required: true
+        default: "10000"
+        type: choice
+        options:
+          - "10000"
+          - "20000"
+          - "50000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-statistical-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      BOOTSTRAP_ITERATIONS: ${{ inputs.bootstrap_iterations }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate statistical code
+        run: |
+          uv run ruff check \
+            src/alignlab/evaluation/statistical.py \
+            scripts/statistical_evaluation.py \
+            tests/test_statistical.py
+
+      - name: Run statistical tests
+        run: |
+          uv run pytest \
+            tests/test_statistical.py \
+            -v
+
+      - name: Analyze existing benchmark results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run python \
+            scripts/statistical_evaluation.py \
+            --iterations "$BOOTSTRAP_ITERATIONS" \
+            --seed 42
+
+      - name: Upload statistical reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: statistical-evaluation-${{ github.run_id }}
+          path: results/statistical-evaluation/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit statistical results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add results/statistical-evaluation/
+
+          if git diff --cached --quiet; then
+            echo "Statistical results already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: publish paired statistical evaluation"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        shell: bash
+        run: |
+          cat results/statistical-evaluation/ultrafeedback-clean-v1/statistics.md \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Existing evaluation results analyzed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No Kaggle jobs submitted." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- No GPU resources consumed." \
+            >> "$GITHUB_STEP_SUMMARY"
