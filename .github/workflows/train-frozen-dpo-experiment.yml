@@ -1,0 +1,299 @@
+name: Train Frozen DPO Experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      parent:
+        description: Verified SFT parent
+        required: true
+        default: sft-pilot
+        type: choice
+        options:
+          - sft-smoke
+          - sft-pilot
+          - sft-research
+      trial:
+        description: DPO hyperparameter trial
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - lr-medium
+          - lr-high
+          - beta-low
+          - beta-medium
+          - beta-high
+      authorize_gpu:
+        description: Authorize Kaggle GPU training
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-frozen-dpo-${{ inputs.parent }}-${{ inputs.trial }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      PARENT_ID: ${{ inputs.parent }}
+      TRIAL_ID: ${{ inputs.trial }}
+      AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate submission code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/validate_frozen_submission.py \
+            tests/test_frozen_submission.py
+
+      - name: Run CPU regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_frozen_submission.py \
+            tests/test_frozen_dpo_dataset.py \
+            tests/test_dpo_selection.py \
+            tests/test_dpo_experiment.py \
+            tests/test_dpo_sweep.py \
+            -v
+
+      - name: Validate model registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Validate model provenance
+        run: |
+          uv run --no-sync python \
+            scripts/check_model_provenance.py
+
+      - name: Stage frozen experiment
+        run: |
+          uv run --no-sync python \
+            scripts/stage_frozen_dpo_experiment.py \
+            --parent "$PARENT_ID" \
+            --trial "$TRIAL_ID"
+
+      - name: Format and lint notebook
+        run: |
+          NOTEBOOK="kaggle/dpo-frozen-run/03_dpo_frozen_experiment.ipynb"
+
+          uv run --no-sync ruff format "$NOTEBOOK"
+          uv run --no-sync ruff check "$NOTEBOOK"
+
+      - name: Refresh staged notebook fingerprint
+        run: |
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("kaggle/dpo-frozen-run")
+          path = root / "experiment.json"
+          notebook = root / "03_dpo_frozen_experiment.ipynb"
+
+          experiment = json.loads(path.read_text())
+
+          experiment["staged_notebook_sha256"] = (
+              hashlib.sha256(notebook.read_bytes()).hexdigest()
+          )
+
+          path.write_text(
+              json.dumps(experiment, indent=2) + "\n"
+          )
+          PY
+
+      - name: Validate frozen submission
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          args=(
+            --parent "$PARENT_ID"
+            --trial "$TRIAL_ID"
+          )
+
+          if [ "$AUTHORIZE_GPU" = "true" ]; then
+            args+=(--authorize-gpu)
+          fi
+
+          uv run --no-sync python \
+            scripts/validate_frozen_submission.py \
+            "${args[@]}"
+
+      - name: Preserve staged experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: frozen-dpo-${{ inputs.parent }}-${{ inputs.trial }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: kaggle/dpo-frozen-run/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify Kaggle credentials
+        if: ${{ inputs.authorize_gpu }}
+        run: test -n "$KAGGLE_API_TOKEN"
+
+      - name: Check existing Kaggle kernel
+        if: ${{ inputs.authorize_gpu }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          KERNEL="hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID}"
+
+          set +e
+          STATUS=$(uv run --no-sync kaggle kernels status "$KERNEL" 2>&1)
+          CODE=$?
+          set -e
+
+          printf '%s\n' "$STATUS"
+
+          if [ "$CODE" -ne 0 ]; then
+            if printf '%s' "$STATUS" | grep -Eiq '404|not found'; then
+              echo "New kernel."
+            else
+              echo "Unable to verify kernel status."
+              exit 1
+            fi
+          elif printf '%s' "$STATUS" | grep -Eiq 'running|queued'; then
+            echo "Kernel already running or queued."
+            exit 1
+          elif ! printf '%s' "$STATUS" | grep -Eiq 'complete|error|cancel'; then
+            echo "Unrecognized kernel status."
+            exit 1
+          fi
+
+      - name: Submit verified GPU experiment
+        if: ${{ inputs.authorize_gpu }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ROOT="kaggle/dpo-frozen-run"
+
+          uv run --no-sync python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("kaggle/dpo-frozen-run")
+
+          report = json.loads(
+              (root / "submission_validation.json").read_text()
+          )
+
+          if report.get("passed") is not True:
+              raise RuntimeError("Submission validation failed")
+
+          if report.get("gpu_authorized") is not True:
+              raise RuntimeError("GPU submission not authorized")
+          PY
+
+          uv run --no-sync kaggle kernels push \
+            -p "$ROOT" \
+            --accelerator NvidiaTeslaT4 \
+            | tee "$ROOT/kaggle_submission.log"
+
+      - name: Record submission receipt
+        if: ${{ success() && inputs.authorize_gpu }}
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path("kaggle/dpo-frozen-run")
+
+          experiment = json.loads(
+              (root / "experiment.json").read_text()
+          )
+
+          validation = json.loads(
+              (root / "submission_validation.json").read_text()
+          )
+
+          receipt = {
+              "schema_version": 1,
+              "experiment_type": "frozen_dpo_submission",
+              "run_id": experiment["run_id"],
+              "kernel_id": experiment["kernel_id"],
+              "parent_id": experiment["parent_id"],
+              "trial_id": experiment["trial_id"],
+              "experiment_fingerprint": experiment[
+                  "experiment_fingerprint"
+              ],
+              "selection_fingerprint": validation[
+                  "selection_fingerprint"
+              ],
+              "notebook_sha256": validation["notebook_sha256"],
+              "accelerator": "NvidiaTeslaT4",
+              "submitted_at": datetime.now(UTC).isoformat(),
+              "gpu_submitted": True,
+              "training_completed": False,
+              "runtime_verified": False,
+          }
+
+          (root / "submission_receipt.json").write_text(
+              json.dumps(receipt, indent=2) + "\n"
+          )
+
+          print(json.dumps(receipt, indent=2))
+          PY
+
+      - name: Upload submission receipt
+        if: ${{ success() && inputs.authorize_gpu }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-submission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            kaggle/dpo-frozen-run/submission_receipt.json
+            kaggle/dpo-frozen-run/kaggle_submission.log
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          ROOT="kaggle/dpo-frozen-run"
+
+          echo "## Frozen DPO Experiment" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Parent: $PARENT_ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Trial: $TRIAL_ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "- GPU authorized: $AUTHORIZE_GPU" >> "$GITHUB_STEP_SUMMARY"
+
+          for FILE in submission_validation.json submission_receipt.json; do
+            if [ -f "$ROOT/$FILE" ]; then
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              cat "$ROOT/$FILE" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+          if [ -f "$ROOT/submission_receipt.json" ]; then
+            echo "Kaggle submission completed." >> "$GITHUB_STEP_SUMMARY"
+            echo "GPU training completion remains pending." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No successful GPU submission receipt." >> "$GITHUB_STEP_SUMMARY"
+          fi
