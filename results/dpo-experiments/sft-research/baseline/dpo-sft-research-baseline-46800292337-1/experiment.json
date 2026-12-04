@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "experiment_type": "frozen_dpo_hyperparameter_trial",
+  "run_id": "dpo-sft-research-baseline-46800292337-1",
+  "parent_id": "sft-research",
+  "trial_id": "baseline",
+  "parent": {
+    "schema_version": 1,
+    "method": "sft",
+    "repository": "hamedready/alignlab-qwen3-1.7b-sft-research",
+    "revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+    "experiment_id": "sft-74e954183e67",
+    "adapter_fingerprint": "74e954183e67adbab8afde92bb3629c7b4435d497e4df1e99e38ec21c6cec484",
+    "manifest_fingerprint": "b48715d8465b1303449d864ba0736ff9cc8bc77aabe4fd7d7501ed4180d058a2",
+    "base_model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "kaggle_dataset": "hamedhani/alignlab-sft-research-adapter",
+    "training_examples": 10000,
+    "validation_examples": 500
+  },
+  "configuration": {
+    "training_examples": 2000,
+    "validation_examples": 200,
+    "max_steps": 200,
+    "max_length": 1024,
+    "max_prompt_length": 512,
+    "gradient_accumulation_steps": 4,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "initial_loss_scale": 128.0,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.05,
+    "logging_steps": 5,
+    "eval_steps": 25,
+    "save_steps": 50,
+    "seed": 42,
+    "learning_rate": 5e-06,
+    "beta": 0.1
+  },
+  "experiment_fingerprint": "81bb82a92744230363e0acfe8f72f2f7efb47f47a67a2c21c2ef87304418b753",
+  "parent_file_inventory": {
+    "README.md": "c6dd09d3543023c3021e35ef9d5d24e882707dbde6afc7df7375569e8dea79b9",
+    "adapter_config.json": "c330151fab268fa12bff955c8113c03ad00c51a2173f306cb2e5526f42599bda",
+    "adapter_model.safetensors": "e0f2a5ec14450c8c8ce005e416d78dc2bd2f1bc9db5f084cdbfaf4d6bc772a04",
+    "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+    "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "experiment_manifest.json": "bbc138be47246e1945fbe03643de37d6522014fcc61048a323e0a6e72a5087ca",
+    "manifests/training.json": "714106aaeae5816cc6657e974b546d6efb0f20714fb5fb35edcb368554918726",
+    "manifests/validation.json": "e68860365effaeb737ffdc62418cac4dfdf5f3c23992d2044efdc99ffbae8b86",
+    "manifests/validation_audit.json": "c5bc9abddf25aa46ec88e34cc7ed64021bf7d35b5cfd740a87dc2719136366ba",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+    "training_args.bin": "ba55948d7e7f7d52c5994731b6b46cc6d109555d3a128d53f16978e60e616f31",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "dataset_selection": {
+    "dataset_id": "trl-lib/ultrafeedback_binarized",
+    "dataset_revision": "47124cb5778f5d50de1c7676a412828f3ea7c555",
+    "source_split": "train",
+    "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+    "benchmark_id": "ultrafeedback-clean-v1",
+    "benchmark_selection_fingerprint": "2a97df3bf9565a3c8f73ca0e20f6492c863496fcdd17f6f03783615d8d79638c",
+    "training_examples": 2000,
+    "validation_examples": 200,
+    "artifact_inventory": {
+      "benchmark_manifest.json": "1c01cb963e9b2f2dba6c93af71c8b52210ba2a4675b5a2d42a9bd4c28f938e5e",
+      "parent_training_manifest.json": "714106aaeae5816cc6657e974b546d6efb0f20714fb5fb35edcb368554918726",
+      "parent_validation_manifest.json": "e68860365effaeb737ffdc62418cac4dfdf5f3c23992d2044efdc99ffbae8b86",
+      "selection.json": "37cd25f29e24035c444b96b6f7fc89494fcddaf579a2f2627d6902c4151d469f",
+      "training_manifest.json": "35101cf3594187329df7b8bfeaf95063ba5a3702063f867363feca87433da873",
+      "validation_manifest.json": "4c6209121b025ca3f377658fbec1cf9e2021619f7c57b563b79b5a32e9391ef4"
+    },
+    "contamination_audit": {
+      "comparison_count": 10,
+      "passed": true
+    }
+  },
+  "gpu_submitted": false,
+  "kernel_id": "hamedhani/alignlab-dpo-sft-research-baseline",
+  "git_commit": "a751107b5a5a9e7814730b2d983c5493a52e64ec",
+  "source_notebook_sha256": "da125d373e4c1508a9c2661f5c04dbe548f12cf58d199b0eba34a228b6f80276",
+  "staged_notebook_sha256": "0ebedf4129dc60337b3f2e5befb9462e88fb8afc74b3aeb47ba0de61bdf5dec5"
+}

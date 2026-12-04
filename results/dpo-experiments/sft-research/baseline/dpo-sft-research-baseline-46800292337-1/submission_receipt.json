@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "experiment_type": "frozen_dpo_submission",
+  "run_id": "dpo-sft-research-baseline-46800292337-1",
+  "kernel_id": "hamedhani/alignlab-dpo-sft-research-baseline",
+  "parent_id": "sft-research",
+  "trial_id": "baseline",
+  "experiment_fingerprint": "81bb82a92744230363e0acfe8f72f2f7efb47f47a67a2c21c2ef87304418b753",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "notebook_sha256": "0ebedf4129dc60337b3f2e5befb9462e88fb8afc74b3aeb47ba0de61bdf5dec5",
+  "accelerator": "NvidiaTeslaT4",
+  "submitted_at": "2026-12-02T03:08:46.791969+00:00",
+  "allow_new_kernel": true,
+  "github_run_id": "46800292337",
+  "github_run_attempt": "1",
+  "gpu_submitted": true,
+  "training_completed": false,
+  "runtime_verified": false,
+  "kernel_url": "https://www.kaggle.com/code/hamedhani/alignlab-dpo-sft-research-baseline"
+}
