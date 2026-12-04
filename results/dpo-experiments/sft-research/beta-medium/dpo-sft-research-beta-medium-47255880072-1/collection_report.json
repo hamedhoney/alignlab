@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "experiment_type": "frozen_dpo_collection",
+  "run_id": "dpo-sft-research-beta-medium-47255880072-1",
+  "parent_id": "sft-research",
+  "trial_id": "beta-medium",
+  "kernel_id": "hamedhani/alignlab-dpo-sft-research-beta-medium",
+  "experiment_fingerprint": "886b7f70fb270d69862e18e781d777ecd182c111559f6eca13aae5730d50e689",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "notebook_sha256": "65f02dae09b326a2d7978af9e369e63f96d4e2ce58ae87d91d5c56e5865d8e7c",
+  "github_run_id": "47255880072",
+  "github_run_attempt": "1",
+  "gpu_submitted": true,
+  "training_completed": true,
+  "runtime_verified": true,
+  "optimizer_steps": 200,
+  "reward_accuracy": 0.7049999833106995,
+  "reward_margin": 0.4573662281036377,
+  "runtime_seconds": 2466.7273,
+  "passed": true
+}

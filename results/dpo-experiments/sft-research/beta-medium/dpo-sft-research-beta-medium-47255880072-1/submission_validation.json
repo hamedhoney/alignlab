@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "experiment_type": "frozen_dpo_submission_validation",
+  "run_id": "dpo-sft-research-beta-medium-47255880072-1",
+  "parent_id": "sft-research",
+  "trial_id": "beta-medium",
+  "kernel_id": "hamedhani/alignlab-dpo-sft-research-beta-medium",
+  "experiment_fingerprint": "886b7f70fb270d69862e18e781d777ecd182c111559f6eca13aae5730d50e689",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "notebook_sha256": "65f02dae09b326a2d7978af9e369e63f96d4e2ce58ae87d91d5c56e5865d8e7c",
+  "parent_verified": true,
+  "parent_manifests_authenticated": true,
+  "dataset_verified": true,
+  "contamination_audit_passed": true,
+  "notebook_verified": true,
+  "metadata_verified": true,
+  "gpu_submitted": false,
+  "passed": true,
+  "gpu_authorized": true
+}
