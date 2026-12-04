@@ -1,13 +1,37 @@
-name: DPO Comparison Validation
+name: DPO Hyperparameter Comparison
 
 on:
   workflow_dispatch:
+    inputs:
+      parent:
+        description: SFT parent model
+        required: true
+        default: sft-research
+        type: choice
+        options:
+          - sft-smoke
+          - sft-pilot
+          - sft-research
+
+      require_complete:
+        description: Require all six hyperparameter trials
+        required: true
+        default: true
+        type: boolean
+
+      publish_results:
+        description: Commit comparison results to the repository
+        required: true
+        default: true
+        type: boolean
+
   push:
     paths:
       - "src/alignlab/evaluation/dpo_comparison.py"
       - "scripts/compare_dpo_experiments.py"
       - "tests/test_dpo_comparison.py"
       - ".github/workflows/dpo-comparison.yml"
+
   pull_request:
     paths:
       - "src/alignlab/evaluation/dpo_comparison.py"
@@ -66,11 +90,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Publish summary
+      - name: Publish validation summary
         if: success()
         run: |
           {
-            echo "## AlignLab DPO Comparison"
+            echo "## AlignLab DPO Comparison Validation"
             echo ""
             echo "- Experiment compatibility tests passed."
             echo "- Hyperparameter ranking tests passed."
@@ -79,7 +103,358 @@ jobs:
             echo "- Pareto frontier tests passed."
             echo "- Deterministic comparison tests passed."
             echo "- Held-out benchmark excluded from selection."
-            echo "- Synthetic test data only."
+            echo "- Synthetic regression tests completed."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  compare:
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+
+    concurrency:
+      group: alignlab-dpo-comparison-${{ inputs.parent }}
+      cancel-in-progress: false
+
+    env:
+      PARENT_ID: ${{ inputs.parent }}
+      REQUIRE_COMPLETE: ${{ inputs.require_complete }}
+      PUBLISH_RESULTS: ${{ inputs.publish_results }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate model registry
+        run: |
+          uv run python scripts/manage_registry.py validate
+
+      - name: Inspect collected DPO experiments
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          parent = os.environ["PARENT_ID"]
+          root = Path("results/dpo-experiments") / parent
+
+          if not root.is_dir():
+              raise RuntimeError(
+                  f"Missing experiment directory: {root}"
+              )
+
+          expected = {
+              "baseline",
+              "lr-medium",
+              "lr-high",
+              "beta-low",
+              "beta-medium",
+              "beta-high",
+          }
+
+          reports = {}
+          selections = set()
+
+          for path in sorted(root.rglob("collection_report.json")):
+              report = json.loads(
+                  path.read_text(encoding="utf-8")
+              )
+
+              if report.get("parent_id") != parent:
+                  raise RuntimeError(
+                      f"Parent mismatch: {path}"
+                  )
+
+              trial = report["trial_id"]
+
+              if trial not in expected:
+                  continue
+
+              if trial in reports:
+                  raise RuntimeError(
+                      f"Duplicate collected trial: {trial}"
+                  )
+
+              for field in (
+                  "passed",
+                  "gpu_submitted",
+                  "training_completed",
+                  "runtime_verified",
+              ):
+                  if report.get(field) is not True:
+                      raise RuntimeError(
+                          f"{trial}: {field} is not true"
+                      )
+
+              if report.get("optimizer_steps") != 200:
+                  raise RuntimeError(
+                      f"Unexpected optimizer steps: {trial}"
+                  )
+
+              fingerprint = report.get(
+                  "selection_fingerprint"
+              )
+
+              if not isinstance(fingerprint, str):
+                  raise RuntimeError(
+                      f"Missing selection fingerprint: {trial}"
+                  )
+
+              if len(fingerprint) != 64:
+                  raise RuntimeError(
+                      f"Invalid selection fingerprint: {trial}"
+                  )
+
+              selections.add(fingerprint)
+
+              diagnostics_path = (
+                  path.parent / "diagnostics.json"
+              )
+
+              for filename in (
+                  "diagnostics.json",
+                  "diagnostics.md",
+                  "artifact_inventory.json",
+              ):
+                  artifact = path.parent / filename
+
+                  if not artifact.is_file():
+                      raise RuntimeError(
+                          f"Missing artifact: {artifact}"
+                      )
+
+              diagnostics = json.loads(
+                  diagnostics_path.read_text(
+                      encoding="utf-8"
+                  )
+              )
+
+              for field in (
+                  "run_id",
+                  "parent_id",
+                  "trial_id",
+              ):
+                  if diagnostics.get(field) != report.get(field):
+                      raise RuntimeError(
+                          f"Diagnostics identity mismatch: "
+                          f"{trial}, {field}"
+                      )
+
+              reports[trial] = report
+
+              print(
+                  f"PASS: {trial} | "
+                  f"accuracy={report['reward_accuracy']:.2%} | "
+                  f"runtime={report['runtime_seconds'] / 60:.2f} min"
+              )
+
+          if not reports:
+              raise RuntimeError(
+                  "No verified collection reports found"
+              )
+
+          if len(selections) != 1:
+              raise RuntimeError(
+                  "Trials use different frozen dataset selections"
+              )
+
+          missing = sorted(expected - set(reports))
+
+          if (
+              os.environ["REQUIRE_COMPLETE"] == "true"
+              and missing
+          ):
+              raise RuntimeError(
+                  f"Incomplete sweep: {missing}"
+              )
+
+          print("")
+          print("Parent:", parent)
+          print("Verified trials:", len(reports))
+          print("Missing trials:", missing)
+          print("Selection fingerprint:", next(iter(selections)))
+          print("Collection preflight passed.")
+          PY
+
+      - name: Compare actual DPO experiments
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          OUTPUT="results/dpo-comparison/${PARENT_ID}"
+
+          args=(
+            --parent "$PARENT_ID"
+            --source "results/dpo-experiments/$PARENT_ID"
+            --output "$OUTPUT"
+          )
+
+          if [ "$REQUIRE_COMPLETE" = "true" ]; then
+            args+=(--require-complete)
+          fi
+
+          uv run python \
+            scripts/compare_dpo_experiments.py \
+            "${args[@]}"
+
+      - name: Verify generated comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          parent = os.environ["PARENT_ID"]
+          root = Path("results/dpo-comparison") / parent
+
+          report = json.loads(
+              (root / "comparison.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          inventory = json.loads(
+              (root / "artifact_inventory.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          required = {
+              "comparison.json",
+              "comparison.md",
+          }
+
+          if not required.issubset(inventory):
+              raise RuntimeError(
+                  "Incomplete comparison inventory"
+              )
+
+          for name, expected in inventory.items():
+              if Path(name).name != name:
+                  raise RuntimeError(
+                      f"Unsafe artifact name: {name}"
+                  )
+
+              path = root / name
+
+              if not path.is_file() or path.is_symlink():
+                  raise RuntimeError(
+                      f"Invalid artifact: {name}"
+                  )
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              if actual != expected:
+                  raise RuntimeError(
+                      f"Artifact hash mismatch: {name}"
+                  )
+
+          if os.environ["REQUIRE_COMPLETE"] == "true":
+              if report.get("sweep_complete") is not True:
+                  raise RuntimeError(
+                      "Complete sweep required"
+                  )
+
+              if report.get("trial_count") != 6:
+                  raise RuntimeError(
+                      "Expected six ranked trials"
+                  )
+
+              if not report.get("selected_trial"):
+                  raise RuntimeError(
+                      "No eligible trial selected"
+                  )
+
+          print("Comparison artifact verification passed.")
+          print("Trial count:", report.get("trial_count"))
+          print("Sweep complete:", report.get("sweep_complete"))
+          print("Selected trial:", report.get("selected_trial"))
+          print(
+              "Provisional best:",
+              report.get("provisional_best_trial"),
+          )
+          PY
+
+      - name: Upload actual comparison results
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-comparison-${{ inputs.parent }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/dpo-comparison/${{ inputs.parent }}/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit verified comparison results
+        if: inputs.publish_results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "results/dpo-comparison/${PARENT_ID}/"
+
+          if git diff --cached --quiet; then
+            echo "Comparison already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: publish ${PARENT_ID} DPO hyperparameter comparison"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish actual comparison summary
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          OUTPUT="results/dpo-comparison/${PARENT_ID}"
+
+          cat "$OUTPUT/comparison.md" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          {
+            echo ""
+            echo "## Verification"
+            echo ""
+            echo "- Actual collected DPO experiments analyzed."
+            echo "- Parent and frozen dataset compatibility checked."
+            echo "- Runtime verification required."
+            echo "- Diagnostics artifact inventories verified."
+            echo "- Comparison artifact fingerprints verified."
+            echo "- Complete sweep required: $REQUIRE_COMPLETE"
+            echo "- Repository publication enabled: $PUBLISH_RESULTS"
+            echo "- Held-out benchmark excluded from selection."
             echo "- No Kaggle jobs submitted."
             echo "- No GPU resources consumed."
           } >> "$GITHUB_STEP_SUMMARY"
