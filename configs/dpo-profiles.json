@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "extended": {"training_examples": 2000, "validation_examples": 200, "max_steps": 500},
+    "research": {"training_examples": 5000, "validation_examples": 500, "max_steps": 1250},
+    "full": {"training_examples": 10000, "validation_examples": 500, "max_steps": 2500}
+  }
+}
