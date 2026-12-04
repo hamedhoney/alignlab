@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       parent:
-        description: Verified SFT parent
+        description: SFT parent model
         required: true
         default: sft-research
         type: choice
@@ -27,13 +27,13 @@ on:
           - beta-high
 
       original_run_id:
-        description: Original GPU-authorized GitHub run ID
+        description: Original DPO GPU training GitHub run ID
         required: true
         default: "46800292337"
         type: string
 
       original_attempt:
-        description: Original GPU submission attempt
+        description: Original training run attempt
         required: true
         default: "1"
         type: string
@@ -86,16 +86,20 @@ jobs:
 
           test -n "$KAGGLE_API_TOKEN"
 
-          echo "Collection inputs validated."
+          RUN_ID="dpo-${PARENT_ID}-${TRIAL_ID}-${ORIGINAL_RUN}-${ORIGINAL_ATTEMPT}"
+          KERNEL="hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID}"
+          RESULT_DIR="results/dpo-experiments/${PARENT_ID}/${TRIAL_ID}/${RUN_ID}"
 
-      - name: Validate collection code
-        run: |
-          uv run --no-sync ruff check \
-            scripts/collect_frozen_dpo_results.py \
-            scripts/analyze_dpo_experiment.py \
-            src/alignlab/evaluation/dpo_diagnostics.py
+          {
+            echo "RUN_ID=$RUN_ID"
+            echo "KERNEL=$KERNEL"
+            echo "RESULT_DIR=$RESULT_DIR"
+          } >> "$GITHUB_ENV"
 
-      - name: Run DPO diagnostics tests
+          echo "Experiment: $RUN_ID"
+          echo "Kaggle kernel: $KERNEL"
+
+      - name: Run diagnostics tests
         run: |
           uv run --no-sync pytest \
             tests/test_dpo_diagnostics.py \
@@ -104,7 +108,15 @@ jobs:
             tests/test_frozen_dpo_dataset.py \
             -v
 
-      - name: Download original frozen experiment
+      - name: Validate diagnostics code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/collect_frozen_dpo_results.py \
+            scripts/analyze_dpo_experiment.py \
+            src/alignlab/evaluation/dpo_diagnostics.py \
+            src/alignlab/evaluation/dpo_comparison.py
+
+      - name: Download original experiment configuration
         uses: actions/download-artifact@v4
         with:
           name: frozen-dpo-${{ inputs.parent }}-${{ inputs.trial }}-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
@@ -112,7 +124,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/dpo-original
 
-      - name: Download GPU submission receipt
+      - name: Download original GPU submission receipt
         uses: actions/download-artifact@v4
         with:
           name: dpo-submission-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
@@ -120,12 +132,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/dpo-submission
 
-      - name: Check completed Kaggle experiment
+      - name: Verify Kaggle training status
         shell: bash
         run: |
           set -euo pipefail
-
-          KERNEL="hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID}"
 
           STATUS=$(uv run --no-sync kaggle kernels status \
             "$KERNEL" 2>&1)
@@ -135,7 +145,7 @@ jobs:
           if printf '%s' "$STATUS" | \
             grep -Eiq 'running|queued|pending|initializing'; then
 
-            echo "::error::Kaggle training is not complete."
+            echo "::error::Kaggle training is still running."
             exit 1
 
           elif printf '%s' "$STATUS" | \
@@ -147,12 +157,12 @@ jobs:
           elif ! printf '%s' "$STATUS" | \
             grep -Eiq 'complete'; then
 
-            echo "::error::Unrecognized Kaggle kernel status."
+            echo "::error::Unrecognized Kaggle training status."
             exit 1
 
           fi
 
-          echo "Kaggle reports completed training."
+          echo "Kaggle training completed."
 
       - name: Download completed Kaggle output
         shell: bash
@@ -162,10 +172,10 @@ jobs:
           mkdir -p artifacts/dpo-output
 
           uv run --no-sync kaggle kernels output \
-            "hamedhani/alignlab-dpo-${PARENT_ID}-${TRIAL_ID}" \
+            "$KERNEL" \
             -p artifacts/dpo-output
 
-          echo "Downloaded training reports:"
+          echo "Downloaded JSON reports:"
 
           find artifacts/dpo-output \
             -type f -name "*.json" | sort
@@ -185,11 +195,66 @@ jobs:
             --original-run "$ORIGINAL_RUN" \
             --original-attempt "$ORIGINAL_ATTEMPT"
 
-      - name: Upload verified DPO diagnostics
+      - name: Verify collected results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          directory = Path(os.environ["RESULT_DIR"])
+
+          required = (
+              "experiment.json",
+              "submission_validation.json",
+              "submission_receipt.json",
+              "dpo_experiment_report.json",
+              "collection_report.json",
+              "diagnostics.json",
+              "diagnostics.md",
+              "artifact_inventory.json",
+          )
+
+          for filename in required:
+              path = directory / filename
+
+              if not path.is_file():
+                  raise RuntimeError(
+                      f"Missing result artifact: {filename}"
+                  )
+
+          report = json.loads(
+              (directory / "collection_report.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          for field in (
+              "passed",
+              "gpu_submitted",
+              "training_completed",
+              "runtime_verified",
+          ):
+              if report.get(field) is not True:
+                  raise RuntimeError(
+                      f"Collection verification failed: {field}"
+                  )
+
+          if report["run_id"] != os.environ["RUN_ID"]:
+              raise RuntimeError("Collected run identity mismatch")
+
+          print("Collected result artifacts verified.")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload DPO diagnostics
         uses: actions/upload-artifact@v4
         with:
           name: dpo-diagnostics-${{ inputs.parent }}-${{ inputs.trial }}-${{ github.run_id }}
-          path: results/dpo-experiments/${{ inputs.parent }}/${{ inputs.trial }}/dpo-${{ inputs.parent }}-${{ inputs.trial }}-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}/
+          path: ${{ env.RESULT_DIR }}/
           if-no-files-found: error
           retention-days: 30
 
@@ -198,15 +263,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          RUN_ID="dpo-${PARENT_ID}-${TRIAL_ID}-${ORIGINAL_RUN}-${ORIGINAL_ATTEMPT}"
-
-          DIR="results/dpo-experiments/${PARENT_ID}/${TRIAL_ID}/${RUN_ID}"
-
           git config user.name "github-actions[bot]"
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add "$DIR"
+          git add "$RESULT_DIR"
 
           if git diff --cached --quiet; then
             echo "Results already published."
@@ -224,25 +285,42 @@ jobs:
         run: |
           set -euo pipefail
 
-          RUN_ID="dpo-${PARENT_ID}-${TRIAL_ID}-${ORIGINAL_RUN}-${ORIGINAL_ATTEMPT}"
-
-          DIR="results/dpo-experiments/${PARENT_ID}/${TRIAL_ID}/${RUN_ID}"
-
-          cat "$DIR/diagnostics.md" \
-            >> "$GITHUB_STEP_SUMMARY"
-
           {
+            echo "# AlignLab DPO Training Results"
+            echo ""
+            echo "- Parent: $PARENT_ID"
+            echo "- Trial: $TRIAL_ID"
+            echo "- Original run: $ORIGINAL_RUN"
+            echo "- Experiment: $RUN_ID"
+            echo ""
+
+            cat "$RESULT_DIR/diagnostics.md"
+
             echo ""
             echo "## Collection verification"
             echo ""
             echo '```json'
-            cat "$DIR/collection_report.json"
+
+            cat "$RESULT_DIR/collection_report.json"
+
             echo '```'
             echo ""
-            echo "- Original GPU submission authenticated."
-            echo "- Experiment identity verified."
+            echo "- Original submission verified."
             echo "- Frozen dataset identity verified."
-            echo "- Runtime training report validated."
-            echo "- Diagnostics committed to GitHub."
+            echo "- Runtime integrity verified."
+            echo "- Results committed to GitHub."
             echo "- No additional GPU training performed."
+
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve failed collection artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-collection-failure-${{ github.run_id }}
+          path: |
+            artifacts/dpo-original/**/*.json
+            artifacts/dpo-submission/**/*.json
+            artifacts/dpo-output/**/dpo_experiment_report.json
+          if-no-files-found: warn
+          retention-days: 7
