@@ -1,0 +1,522 @@
+name: Train Extended DPO Profile
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_gpu:
+        description: Authorize extended DPO GPU training
+        required: true
+        default: false
+        type: boolean
+
+      allow_new_kernel:
+        description: Allow first-time Kaggle notebook creation
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-dpo-sft-research-extended
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      PARENT_ID: sft-research
+      PROFILE: extended
+      KERNEL_ID: hamedhani/alignlab-dpo-sft-research-extended
+      RUN_DIR: kaggle/dpo-profile-run
+      AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate model registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Verify comparison from collected results
+        run: |
+          uv run --no-sync python \
+            scripts/compare_dpo_experiments.py \
+            --parent sft-research \
+            --require-complete \
+            --output results/dpo-comparison/sft-research
+
+          git diff --exit-code -- \
+            results/dpo-comparison/sft-research
+
+      - name: Validate profile staging code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/stage_dpo_profile.py \
+            scripts/validate_dpo_profile_submission.py \
+            tests/test_dpo_profile_staging.py
+
+      - name: Run regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_dpo_profiles.py \
+            tests/test_dpo_profile_staging.py \
+            tests/test_frozen_submission.py \
+            tests/test_dpo_comparison.py \
+            -v
+
+      - name: Stage extended DPO experiment
+        run: |
+          uv run --no-sync python \
+            scripts/stage_dpo_profile.py
+
+      - name: Validate staged profile
+        run: |
+          uv run --no-sync python \
+            scripts/validate_dpo_profile_submission.py
+
+      - name: Verify training configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          def load(name):
+              return json.loads(
+                  (root / name).read_text(encoding="utf-8")
+              )
+
+          experiment = load("experiment.json")
+          plan = load("plan.json")
+          validation = load("submission_validation.json")
+          metadata = load("kernel-metadata.json")
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          require(
+              validation.get("passed") is True,
+              "Profile submission validation failed",
+          )
+
+          require(
+              experiment["parent_id"] == "sft-research",
+              "Unexpected SFT parent",
+          )
+
+          require(
+              experiment["profile"] == "extended",
+              "Unexpected training profile",
+          )
+
+          require(
+              plan["selected_trial"] == "baseline",
+              "Unexpected selected trial",
+          )
+
+          require(
+              experiment["plan_fingerprint"]
+              == plan["plan_fingerprint"]
+              == validation["plan_fingerprint"],
+              "Training plan identity mismatch",
+          )
+
+          require(
+              experiment["experiment_fingerprint"]
+              == validation["experiment_fingerprint"],
+              "Experiment identity mismatch",
+          )
+
+          require(
+              experiment["run_id"] == validation["run_id"],
+              "Run identity mismatch",
+          )
+
+          require(
+              experiment["kernel_id"]
+              == validation["kernel_id"]
+              == metadata["id"]
+              == os.environ["KERNEL_ID"],
+              "Kernel identity mismatch",
+          )
+
+          config = experiment["configuration"]
+
+          require(
+              config == plan["configuration"],
+              "Training configuration differs from plan",
+          )
+
+          expected = {
+              "training_examples": 2000,
+              "validation_examples": 200,
+              "max_steps": 500,
+              "learning_rate": 5e-6,
+              "beta": 0.1,
+              "gradient_accumulation_steps": 4,
+              "max_length": 1024,
+              "max_prompt_length": 512,
+              "save_steps": 50,
+              "eval_steps": 25,
+              "seed": 42,
+          }
+
+          for key, value in expected.items():
+              require(
+                  config.get(key) == value,
+                  f"Unexpected configuration: {key}",
+              )
+
+          require(
+              plan["requires_new_selection"] is False,
+              "Unexpected dataset replacement",
+          )
+
+          selection = experiment["dataset_selection"][
+              "selection_fingerprint"
+          ]
+
+          require(
+              selection
+              == plan["required_selection_fingerprint"]
+              == validation["selection_fingerprint"],
+              "Frozen dataset identity mismatch",
+          )
+
+          require(
+              experiment["dataset_selection"][
+                  "contamination_audit"
+              ]["passed"] is True,
+              "Contamination audit failed",
+          )
+
+          require(
+              metadata["is_private"] is True,
+              "Kaggle notebook must be private",
+          )
+
+          require(
+              metadata["enable_gpu"] is True,
+              "GPU configuration missing",
+          )
+
+          notebook = root / metadata["code_file"]
+
+          actual = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          require(
+              actual == validation["notebook_sha256"],
+              "Notebook fingerprint mismatch",
+          )
+
+          authorization = {
+              "schema_version": 1,
+              "experiment_type": "dpo_profile_gpu_authorization",
+              "run_id": experiment["run_id"],
+              "parent_id": experiment["parent_id"],
+              "profile": experiment["profile"],
+              "kernel_id": experiment["kernel_id"],
+              "selected_trial": plan["selected_trial"],
+              "plan_fingerprint": plan["plan_fingerprint"],
+              "experiment_fingerprint": experiment[
+                  "experiment_fingerprint"
+              ],
+              "selection_fingerprint": selection,
+              "notebook_sha256": actual,
+              "configuration": config,
+              "gpu_authorized": (
+                  os.environ["AUTHORIZE_GPU"] == "true"
+              ),
+              "gpu_submitted": False,
+              "passed": True,
+          }
+
+          (root / "gpu_authorization.json").write_text(
+              json.dumps(authorization, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(authorization, indent=2))
+          PY
+
+      - name: Preserve staged experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: extended-dpo-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: kaggle/dpo-profile-run/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify Kaggle credentials
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$KAGGLE_API_TOKEN"
+
+          uv run --no-sync kaggle kernels status \
+            hamedhani/alignlab-sft-research
+
+      - name: Check existing Kaggle notebook
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          set +e
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL_ID" 2>&1)
+          CODE=$?
+          set -e
+
+          printf '%s\n' "$STATUS"
+
+          if [ "$CODE" -ne 0 ]; then
+            if printf '%s' "$STATUS" | \
+              grep -Eiq '404|not found|kernels\.get.*denied'; then
+
+              if [ "$ALLOW_NEW_KERNEL" != "true" ]; then
+                echo "::error::Notebook missing or inaccessible."
+                echo "::error::First-time creation is not authorized."
+                exit 1
+              fi
+
+              echo "::warning::Notebook missing or inaccessible."
+              echo "Initial notebook creation authorized."
+
+            else
+              echo "::error::Unable to verify notebook status."
+              exit 1
+            fi
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'running|queued|pending|initializing'; then
+
+            echo "::error::Notebook already running or queued."
+            exit 1
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'complete|error|cancel'; then
+
+            echo "Existing notebook is not running."
+
+          else
+            echo "::error::Unrecognized notebook status."
+            exit 1
+          fi
+
+      - name: Final submission integrity verification
+        if: inputs.authorize_gpu
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python \
+            scripts/validate_dpo_profile_submission.py
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          validation = json.loads(
+              (root / "submission_validation.json").read_text()
+          )
+
+          metadata = json.loads(
+              (root / "kernel-metadata.json").read_text()
+          )
+
+          if authorization.get("gpu_authorized") is not True:
+              raise RuntimeError("GPU submission not authorized")
+
+          if validation.get("passed") is not True:
+              raise RuntimeError("Submission validation failed")
+
+          for key in (
+              "run_id",
+              "kernel_id",
+              "plan_fingerprint",
+              "experiment_fingerprint",
+              "selection_fingerprint",
+              "notebook_sha256",
+          ):
+              if authorization[key] != validation[key]:
+                  raise RuntimeError(
+                      f"Authorization identity mismatch: {key}"
+                  )
+
+          notebook = root / metadata["code_file"]
+
+          actual = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          if actual != authorization["notebook_sha256"]:
+              raise RuntimeError(
+                  "Notebook modified after authorization"
+              )
+
+          print("Final submission integrity checks passed.")
+          PY
+
+      - name: Submit extended DPO training
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync kaggle kernels push \
+            -p "$RUN_DIR" \
+            --accelerator NvidiaTeslaT4 \
+            2>&1 | tee "$RUN_DIR/kaggle_submission.log"
+
+      - name: Record submission receipt
+        if: success() && inputs.authorize_gpu
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          receipt = {
+              **authorization,
+              "experiment_type": "dpo_profile_submission",
+              "accelerator": "NvidiaTeslaT4",
+              "submitted_at": datetime.now(UTC).isoformat(),
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
+              "allow_new_kernel": (
+                  os.environ["ALLOW_NEW_KERNEL"] == "true"
+              ),
+              "gpu_submitted": True,
+              "training_completed": False,
+              "runtime_verified": False,
+              "kernel_url": (
+                  "https://www.kaggle.com/code/"
+                  + authorization["kernel_id"]
+              ),
+          }
+
+          (root / "submission_receipt.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(receipt, indent=2))
+          PY
+
+      - name: Upload submission artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extended-dpo-submission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            kaggle/dpo-profile-run/experiment.json
+            kaggle/dpo-profile-run/plan.json
+            kaggle/dpo-profile-run/gpu_authorization.json
+            kaggle/dpo-profile-run/submission_validation.json
+            kaggle/dpo-profile-run/submission_receipt.json
+            kaggle/dpo-profile-run/kaggle_submission.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish workflow summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# Extended DPO Training"
+            echo ""
+            echo "- Parent: $PARENT_ID"
+            echo "- Profile: $PROFILE"
+            echo "- Optimizer steps: 500"
+            echo "- Learning rate: 5e-6"
+            echo "- Beta: 0.10"
+            echo "- GPU authorized: $AUTHORIZE_GPU"
+            echo "- Remote checkpoint recovery: deferred"
+            echo ""
+
+            for FILE in \
+              submission_validation.json \
+              gpu_authorization.json \
+              submission_receipt.json; do
+
+              if [ -f "$RUN_DIR/$FILE" ]; then
+                echo "## $FILE"
+                echo '```json'
+                cat "$RUN_DIR/$FILE"
+                echo '```'
+              fi
+            done
+
+            if [ -f "$RUN_DIR/submission_receipt.json" ]; then
+              echo ""
+              echo "GPU training submitted."
+              echo "Training completion remains pending."
+              echo ""
+              echo "[Monitor Kaggle](https://www.kaggle.com/code/$KERNEL_ID)"
+
+            elif [ "$AUTHORIZE_GPU" = "false" ]; then
+              echo ""
+              echo "CPU-only validation requested."
+              echo "No GPU submission authorized."
+
+            else
+              echo ""
+              echo "No successful submission receipt."
+              echo "Review workflow logs."
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
