@@ -18,6 +18,19 @@ from collect_frozen_dpo_results import (
 
 from alignlab.evaluation.dpo_diagnostics import analyze_dpo, render_markdown
 
+CANONICAL_KERNEL = "hamedhani/alignlab-dpo-research-extended"
+LEGACY_KERNEL = "hamedhani/alignlab-dpo-sft-research-extended"
+LEGACY_RUN = "dpo-sft-research-extended-47557730364-1"
+
+
+def resolve_kernel(run_id, recorded):
+    """Resolve only the known historical slug mismatch."""
+    if recorded == CANONICAL_KERNEL:
+        return CANONICAL_KERNEL
+    if run_id == LEGACY_RUN and recorded == LEGACY_KERNEL:
+        return CANONICAL_KERNEL
+    raise ValueError("Unexpected recorded kernel identity")
+
 
 def collect(original, submission, source, run, attempt, results):
     """Verify submission and runtime identities before publishing diagnostics."""
@@ -45,10 +58,11 @@ def collect(original, submission, source, run, attempt, results):
     require_equal(receipt["gpu_submitted"], True, "submission")
     require_equal(receipt["github_run_id"], run, "run")
     require_equal(receipt["github_run_attempt"], attempt, "attempt")
+    require_equal(exp["run_id"], run_id, "experiment run")
     require_equal(exp["parent_id"], "sft-research", "parent")
     require_equal(exp["profile"], "extended", "profile")
     require_equal(exp["trial_id"], "extended", "trial")
-    require_equal(exp["kernel_id"], "hamedhani/alignlab-dpo-sft-research-extended", "kernel")
+    retrieval_kernel = resolve_kernel(run_id, exp["kernel_id"])
     require_equal(exp["plan_fingerprint"], plan["plan_fingerprint"], "plan")
     require_equal(exp["configuration"], plan["configuration"], "configuration")
     require_equal(receipt["configuration"], exp["configuration"], "receipt configuration")
@@ -80,6 +94,8 @@ def collect(original, submission, source, run, attempt, results):
                 "run_id": run_id,
                 "parent_id": "sft-research",
                 "profile": "extended",
+                "recorded_kernel_id": exp["kernel_id"],
+                "retrieval_kernel_id": retrieval_kernel,
                 "experiment_fingerprint": exp["experiment_fingerprint"],
                 "selection_fingerprint": val["selection_fingerprint"],
                 "optimizer_steps": report["global_step"],

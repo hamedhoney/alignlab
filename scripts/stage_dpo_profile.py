@@ -56,7 +56,7 @@ def expected_artifacts(run_id):
     # Stable cell IDs permit independent reconstruction during validation.
     for index, cell in enumerate(notebook["cells"]):
         cell["id"] = f"profile-{index:04d}"
-    kernel = f"hamedhani/alignlab-dpo-{parent_id}-{profile}"
+    kernel = "hamedhani/alignlab-dpo-research-extended"
     experiment.update(
         {
             "experiment_type": "frozen_dpo_profile",

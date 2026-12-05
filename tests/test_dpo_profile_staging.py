@@ -24,6 +24,8 @@ def test_extended(staged):
     experiment = artifacts["experiment.json"]
     assert experiment["configuration"]["max_steps"] == 500
     assert experiment["selected_trial"] == "baseline"
+    assert experiment["kernel_id"] == "hamedhani/alignlab-dpo-research-extended"
+    assert artifacts["kernel-metadata.json"]["id"] == experiment["kernel_id"]
     assert validate(directory)["passed"]
 
 

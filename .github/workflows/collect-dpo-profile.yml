@@ -24,7 +24,7 @@ jobs:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       ORIGINAL_RUN: ${{ inputs.original_run_id }}
       ORIGINAL_ATTEMPT: ${{ inputs.original_attempt }}
-      KERNEL: hamedhani/alignlab-dpo-sft-research-extended
+      KERNEL: hamedhani/alignlab-dpo-research-extended
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           [[ "$ORIGINAL_RUN" =~ ^[1-9][0-9]*$ ]]
           [[ "$ORIGINAL_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
           test -n "$KAGGLE_API_TOKEN"
-          uv run --no-sync pytest tests/test_dpo_diagnostics.py -v
+          uv run --no-sync pytest tests/test_dpo_diagnostics.py tests/test_dpo_profile_kernel.py -v
       - uses: actions/download-artifact@v4
         with:
           name: extended-dpo-stage-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}

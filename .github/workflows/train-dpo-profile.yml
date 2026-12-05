@@ -30,7 +30,7 @@ jobs:
     env:
       PARENT_ID: sft-research
       PROFILE: extended
-      KERNEL_ID: hamedhani/alignlab-dpo-sft-research-extended
+      KERNEL_ID: hamedhani/alignlab-dpo-research-extended
       RUN_DIR: kaggle/dpo-profile-run
       AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
       ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
