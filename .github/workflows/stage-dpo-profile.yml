@@ -1,0 +1,36 @@
+name: Stage Extended DPO Profile
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/stage_dpo_profile.py'
+      - 'scripts/validate_dpo_profile_submission.py'
+      - 'tests/test_dpo_profile_staging.py'
+      - '.github/workflows/stage-dpo-profile.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - name: Verify comparison from collected results
+        run: |
+          uv run python scripts/compare_dpo_experiments.py --parent sft-research --require-complete --output results/dpo-comparison/sft-research
+          git diff --exit-code -- results/dpo-comparison/sft-research
+      - name: Test profile staging
+        run: |
+          uv run ruff check scripts/stage_dpo_profile.py scripts/validate_dpo_profile_submission.py tests/test_dpo_profile_staging.py
+          uv run pytest tests/test_dpo_profile_staging.py tests/test_dpo_profiles.py tests/test_frozen_submission.py -q
+      - run: uv run python scripts/stage_dpo_profile.py
+      - run: uv run python scripts/validate_dpo_profile_submission.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extended-dpo-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: kaggle/dpo-profile-run/
+          if-no-files-found: error
+      - run: cat kaggle/dpo-profile-run/submission_validation.json >> "$GITHUB_STEP_SUMMARY"

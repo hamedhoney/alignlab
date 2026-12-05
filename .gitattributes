@@ -1,0 +1,3 @@
+# Preserve exact bytes of fingerprinted research artifacts.
+results/** -text
+notebooks/*.ipynb -text
