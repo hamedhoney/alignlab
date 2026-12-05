@@ -1,0 +1,369 @@
+name: Kaggle Checkpoint Runtime Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-kaggle-checkpoint-preflight
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KERNEL_ID: hamedhani/alignlab-checkpoint-preflight
+      HF_REPO_ID: hamedready/alignlab-dpo-research-checkpoints
+      RUN_DIR: kaggle/checkpoint-preflight
+      OUTPUT_DIR: artifacts/checkpoint-preflight
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Verify Kaggle credentials
+        run: |
+          test -n "$KAGGLE_API_TOKEN"
+
+          uv run --no-sync kaggle kernels status \
+            hamedhani/alignlab-sft-research
+
+      - name: Generate CPU preflight notebook
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+          root.mkdir(parents=True, exist_ok=True)
+
+          run_id = (
+              os.environ["GITHUB_RUN_ID"]
+              + "-"
+              + os.environ["GITHUB_RUN_ATTEMPT"]
+          )
+
+          def cell(source):
+              return {
+                  "cell_type": "code",
+                  "execution_count": None,
+                  "metadata": {},
+                  "outputs": [],
+                  "source": source.splitlines(keepends=True),
+              }
+
+          configuration = (
+              f"RUN_ID = {run_id!r}\n"
+              f"REPO_ID = {os.environ['HF_REPO_ID']!r}\n"
+          )
+
+          authentication = '''
+          import hashlib
+          import json
+          from pathlib import Path
+
+          from huggingface_hub import HfApi, hf_hub_download
+          from kaggle_secrets import UserSecretsClient
+
+          try:
+              token = UserSecretsClient().get_secret("HF_TOKEN")
+          except Exception:
+              raise RuntimeError(
+                  "HF_TOKEN is unavailable to this Kaggle notebook. "
+                  "Enable the existing secret for this notebook."
+              ) from None
+
+          if not token:
+              raise RuntimeError("HF_TOKEN is empty")
+
+          api = HfApi(token=token)
+
+          identity = api.whoami()
+
+          if identity["name"] != "hamedready":
+              raise RuntimeError("Unexpected Hugging Face account")
+
+          info = api.model_info(REPO_ID)
+
+          if info.private is not True:
+              raise RuntimeError("Checkpoint repository must be private")
+
+          print("Authentication: PASSED")
+          print("Private repository: PASSED")
+
+          payload = {
+              "schema_version": 1,
+              "experiment_type": "kaggle_checkpoint_runtime_preflight",
+              "run_id": RUN_ID,
+              "repository": REPO_ID,
+          }
+
+          content = json.dumps(
+              payload,
+              sort_keys=True,
+          ).encode("utf-8")
+
+          remote_path = f"runtime-preflight/{RUN_ID}.json"
+
+          commit = api.upload_file(
+              path_or_fileobj=content,
+              path_in_repo=remote_path,
+              repo_id=REPO_ID,
+              repo_type="model",
+              commit_message="Verify Kaggle checkpoint access",
+          )
+
+          print("Remote write: PASSED")
+
+          downloaded = hf_hub_download(
+              repo_id=REPO_ID,
+              filename=remote_path,
+              revision=commit.oid,
+              token=token,
+              force_download=True,
+          )
+
+          actual = Path(downloaded).read_bytes()
+
+          if actual != content:
+              raise RuntimeError("Remote content mismatch")
+
+          print("Remote read: PASSED")
+          print("Immutable revision: PASSED")
+
+          report = {
+              **payload,
+              "revision": commit.oid,
+              "remote_path": remote_path,
+              "sha256": hashlib.sha256(actual).hexdigest(),
+              "authentication_verified": True,
+              "private_repository_verified": True,
+              "write_verified": True,
+              "read_verified": True,
+              "immutable_revision_verified": True,
+              "gpu_used": False,
+              "passed": True,
+          }
+
+          output = Path("/kaggle/working")
+          output.mkdir(parents=True, exist_ok=True)
+
+          (output / "checkpoint_runtime_preflight.json").write_text(
+              json.dumps(report, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(report, indent=2))
+          '''
+
+          from textwrap import dedent
+
+          notebook = {
+              "cells": [
+                  cell(
+                      '%pip install -q "huggingface_hub>=0.30,<1"\n'
+                  ),
+                  cell(configuration),
+                  cell(dedent(authentication).strip() + "\n"),
+              ],
+              "metadata": {
+                  "kernelspec": {
+                      "display_name": "Python 3",
+                      "language": "python",
+                      "name": "python3",
+                  },
+                  "language_info": {
+                      "name": "python",
+                  },
+              },
+              "nbformat": 4,
+              "nbformat_minor": 4,
+          }
+
+          notebook_name = "checkpoint_preflight.ipynb"
+
+          (root / notebook_name).write_text(
+              json.dumps(notebook, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          metadata = {
+              "id": os.environ["KERNEL_ID"],
+              "title": "AlignLab Checkpoint Preflight",
+              "code_file": notebook_name,
+              "language": "python",
+              "kernel_type": "notebook",
+              "is_private": True,
+              "enable_gpu": False,
+              "enable_tpu": False,
+              "enable_internet": True,
+              "dataset_sources": [],
+              "competition_sources": [],
+              "kernel_sources": [],
+              "model_sources": [],
+          }
+
+          (root / "kernel-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print("CPU notebook staged.")
+          print("Run ID:", run_id)
+          print("No credentials embedded in notebook.")
+          PY
+
+      - name: Submit CPU notebook
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync kaggle kernels push \
+            -p "$RUN_DIR"
+
+      - name: Wait for Kaggle execution
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for attempt in $(seq 1 40); do
+            STATUS=$(uv run --no-sync kaggle kernels status \
+              "$KERNEL_ID" 2>&1)
+
+            printf '%s\n' "$STATUS"
+
+            if printf '%s' "$STATUS" | grep -Eiq 'complete'; then
+              echo "Kaggle preflight completed."
+              exit 0
+            fi
+
+            if printf '%s' "$STATUS" | grep -Eiq 'error|cancel|failed'; then
+              echo "::error::Kaggle preflight failed."
+              echo "Inspect the Kaggle notebook execution log."
+              exit 1
+            fi
+
+            sleep 20
+          done
+
+          echo "::error::Timed out waiting for Kaggle."
+          exit 1
+
+      - name: Download preflight results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$OUTPUT_DIR"
+
+          uv run --no-sync kaggle kernels output \
+            "$KERNEL_ID" \
+            -p "$OUTPUT_DIR"
+
+      - name: Verify runtime preflight report
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["OUTPUT_DIR"])
+
+          matches = list(
+              root.rglob("checkpoint_runtime_preflight.json")
+          )
+
+          if len(matches) != 1:
+              raise RuntimeError(
+                  "Expected exactly one runtime preflight report"
+              )
+
+          report = json.loads(
+              matches[0].read_text(encoding="utf-8")
+          )
+
+          expected_run = (
+              os.environ["GITHUB_RUN_ID"]
+              + "-"
+              + os.environ["GITHUB_RUN_ATTEMPT"]
+          )
+
+          if report.get("run_id") != expected_run:
+              raise RuntimeError("Stale Kaggle output detected")
+
+          if report.get("repository") != os.environ["HF_REPO_ID"]:
+              raise RuntimeError("Repository identity mismatch")
+
+          for field in (
+              "authentication_verified",
+              "private_repository_verified",
+              "write_verified",
+              "read_verified",
+              "immutable_revision_verified",
+              "passed",
+          ):
+              if report.get(field) is not True:
+                  raise RuntimeError(f"Verification failed: {field}")
+
+          if report.get("gpu_used") is not False:
+              raise RuntimeError("Unexpected GPU usage")
+
+          print(json.dumps(report, indent=2))
+          print("Kaggle checkpoint runtime preflight passed.")
+          PY
+
+      - name: Upload verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-checkpoint-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            kaggle/checkpoint-preflight/
+            artifacts/checkpoint-preflight/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "## Kaggle Checkpoint Runtime Preflight"
+            echo ""
+            echo "- Kaggle runtime authentication passed."
+            echo "- Private checkpoint repository verified."
+            echo "- Remote write access verified."
+            echo "- Remote read access verified."
+            echo "- Immutable revision verified."
+            echo "- No credentials embedded in notebook."
+            echo "- CPU-only notebook execution."
+            echo ""
+            echo '```json'
+            find "$OUTPUT_DIR" \
+              -name checkpoint_runtime_preflight.json \
+              -exec cat {} \;
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
