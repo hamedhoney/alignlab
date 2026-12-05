@@ -1,0 +1,131 @@
+name: Collect Extended DPO Results
+on:
+  workflow_dispatch:
+    inputs:
+      original_run_id:
+        required: true
+        default: "47557730364"
+        type: string
+      original_attempt:
+        required: true
+        default: "1"
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: alignlab-extended-collection
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      ORIGINAL_RUN: ${{ inputs.original_run_id }}
+      ORIGINAL_ATTEMPT: ${{ inputs.original_attempt }}
+      KERNEL: hamedhani/alignlab-dpo-sft-research-extended
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+      - name: Validate inputs and diagnostics
+        run: |
+          [[ "$ORIGINAL_RUN" =~ ^[1-9][0-9]*$ ]]
+          [[ "$ORIGINAL_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          test -n "$KAGGLE_API_TOKEN"
+          uv run --no-sync pytest tests/test_dpo_diagnostics.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-dpo-stage-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
+          run-id: ${{ inputs.original_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/dpo-original
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-dpo-submission-${{ inputs.original_run_id }}-${{ inputs.original_attempt }}
+          run-id: ${{ inputs.original_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/dpo-submission
+      - name: Verify Kaggle training status
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL" 2>&1)
+
+          printf '%s\n' "$STATUS"
+
+          if printf '%s' "$STATUS" | \
+            grep -Eiq 'running|queued|pending|initializing'; then
+
+            echo "::error::Kaggle training is still running."
+            exit 1
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'error|failed|cancel'; then
+
+            echo "::error::Kaggle training failed or was cancelled."
+            exit 1
+
+          elif ! printf '%s' "$STATUS" | \
+            grep -Eiq 'complete'; then
+
+            echo "::error::Unrecognized Kaggle training status."
+            exit 1
+
+          fi
+
+          echo "Kaggle training completed."
+
+      - name: Download completed Kaggle output
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p artifacts/dpo-output
+
+          uv run --no-sync kaggle kernels output \
+            "$KERNEL" \
+            -p artifacts/dpo-output
+
+          echo "Downloaded JSON reports:"
+
+          find artifacts/dpo-output \
+            -type f -name "*.json" | sort
+
+      - name: Collect and compare
+        run: |
+          set -euo pipefail
+          ROOT=results/dpo-profiles/sft-research/extended
+          DIR="$ROOT/dpo-sft-research-extended-$ORIGINAL_RUN-$ORIGINAL_ATTEMPT"
+          uv run --no-sync python scripts/collect_dpo_profile.py \
+            --original artifacts/dpo-original --submission artifacts/dpo-submission \
+            --source artifacts/dpo-output --run "$ORIGINAL_RUN" \
+            --attempt "$ORIGINAL_ATTEMPT" --results results/dpo-profiles
+          uv run --no-sync python scripts/compare_dpo_duration.py \
+            --baseline results/dpo-experiments/sft-research/baseline/dpo-sft-research-baseline-46800292337-1 \
+            --extended "$DIR" --output "$ROOT/comparison-$ORIGINAL_RUN-$ORIGINAL_ATTEMPT"
+          cat "$DIR/diagnostics.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$ROOT/comparison-$ORIGINAL_RUN-$ORIGINAL_ATTEMPT/comparison.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extended-dpo-results-${{ github.run_id }}
+          path: results/dpo-profiles/sft-research/extended/
+          if-no-files-found: error
+      - name: Publish verified results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/dpo-profiles/sft-research/extended/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "results: collect extended DPO training"
+          git pull --rebase origin main
+          git push origin HEAD:main
