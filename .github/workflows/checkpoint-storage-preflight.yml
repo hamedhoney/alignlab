@@ -1,0 +1,166 @@
+name: Checkpoint Storage Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-checkpoint-storage-preflight
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_REPO_ID: hamedready/alignlab-dpo-research-checkpoints
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install "huggingface_hub>=0.30,<1"
+
+      - name: Verify credentials
+        run: |
+          test -n "$HF_TOKEN"
+
+      - name: Verify checkpoint repository access
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          from huggingface_hub import HfApi, hf_hub_download
+
+          token = os.environ["HF_TOKEN"]
+          repo_id = os.environ["HF_REPO_ID"]
+
+          api = HfApi(token=token)
+
+          identity = api.whoami()
+
+          if identity["name"] != "hamedready":
+              raise RuntimeError("Unexpected Hugging Face account")
+
+          info = api.model_info(repo_id)
+
+          if info.private is not True:
+              raise RuntimeError("Checkpoint repository must be private")
+
+          print("Authentication: PASSED")
+          print("Repository access: PASSED")
+          print("Private repository: PASSED")
+
+          payload = {
+              "schema_version": 1,
+              "experiment_type": "checkpoint_storage_preflight",
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "repository": repo_id,
+          }
+
+          content = json.dumps(
+              payload,
+              indent=2,
+          ).encode("utf-8")
+
+          remote_path = (
+              "preflight/"
+              + payload["github_run_id"]
+              + "-"
+              + payload["github_run_attempt"]
+              + ".json"
+          )
+
+          commit = api.upload_file(
+              path_or_fileobj=content,
+              path_in_repo=remote_path,
+              repo_id=repo_id,
+              repo_type="model",
+              commit_message="Verify AlignLab checkpoint storage",
+          )
+
+          downloaded = hf_hub_download(
+              repo_id=repo_id,
+              filename=remote_path,
+              revision=commit.oid,
+              token=token,
+              force_download=True,
+          )
+
+          actual = Path(downloaded).read_bytes()
+
+          if actual != content:
+              raise RuntimeError("Remote artifact content mismatch")
+
+          report = {
+              **payload,
+              "revision": commit.oid,
+              "remote_path": remote_path,
+              "sha256": hashlib.sha256(actual).hexdigest(),
+              "authentication_verified": True,
+              "private_repository_verified": True,
+              "write_verified": True,
+              "read_verified": True,
+              "immutable_revision_verified": True,
+              "gpu_submitted": False,
+              "passed": True,
+          }
+
+          output = Path("artifacts")
+          output.mkdir(exist_ok=True)
+
+          (output / "checkpoint_storage_preflight.json").write_text(
+              json.dumps(report, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-storage-preflight-${{ github.run_id }}
+          path: artifacts/checkpoint_storage_preflight.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "## AlignLab Checkpoint Storage Preflight"
+            echo ""
+            echo "- Existing HF_TOKEN authentication passed."
+            echo "- Private repository verified."
+            echo "- Remote write access verified."
+            echo "- Remote read access verified."
+            echo "- Immutable revision verified."
+            echo "- Artifact integrity verified."
+            echo "- No GPU resources consumed."
+            echo ""
+            echo '```json'
+            cat artifacts/checkpoint_storage_preflight.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
