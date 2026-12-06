@@ -1,10 +1,10 @@
-name: Distribute Registered SFT Adapter
+name: Distribute Registered Adapter
 
 on:
   workflow_dispatch:
     inputs:
       model:
-        description: Registered SFT model
+        description: Registered SFT or DPO model
         required: true
         default: sft-pilot
         type: choice
@@ -12,6 +12,9 @@ on:
           - sft-smoke
           - sft-pilot
           - sft-research
+          - dpo-research-seed-42
+          - dpo-research-seed-123
+          - dpo-research-seed-456
       mode:
         description: Kaggle publication mode
         required: true
@@ -72,6 +75,7 @@ jobs:
         run: |
           uv run --no-sync ruff check \
             scripts/distribute_registered_adapter.py \
+            scripts/distribute_verified_sft.py \
             tests/test_registered_distribution.py
 
       - name: Run distribution tests

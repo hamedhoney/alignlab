@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from distribute_registered_adapter import (  # noqa: E402
+    export_adapter_config,
     register_distribution,
     validate_distribution,
     validate_model_id,
@@ -254,6 +255,10 @@ def test_unknown_dataset_version(registry, report):
 def test_unverified_model_rejected(registry):
     payload = deepcopy(registry.payload)
 
+    for model_id in list(payload["models"]):
+        if payload["models"][model_id].get("parent") == "sft-research":
+            del payload["models"][model_id]
+
     payload["models"]["sft-research"]["status"] = "training"
     payload["models"]["sft-research"]["distribution_verified"] = False
 
@@ -261,3 +266,40 @@ def test_unverified_model_rejected(registry):
 
     with pytest.raises(ValueError, match="not verified"):
         pending.export_sft_config("sft-research")
+
+
+@pytest.mark.parametrize("seed", [42, 123, 456])
+def test_dpo_distribution(registry, report, seed):
+    model_id = f"dpo-research-seed-{seed}"
+    config = export_adapter_config(registry, model_id)
+    verification = {
+        key: deepcopy(config[key])
+        for key in (
+            "experiment_id",
+            "method",
+            "base_model",
+            "adapter_fingerprint",
+            "manifest_fingerprint",
+            "datasets",
+        )
+    }
+    verification["passed"] = True
+    report.update(
+        model_id=model_id,
+        source_repository=config["repository"],
+        source_revision=config["revision"],
+        destination_dataset=config["kaggle_dataset"],
+        source_verification=deepcopy(verification),
+        destination_verification=deepcopy(verification),
+        lineage={
+            "passed": True,
+            "parent_experiment": config["parent_config"]["experiment_id"],
+            "child_experiment": config["experiment_id"],
+        },
+    )
+    updated = register_distribution(registry, model_id, report, "results/report.json")
+    assert updated.get(model_id)["distribution_verified"] is True
+    assert registry.get(model_id)["distribution_verified"] is False
+    report["lineage"]["passed"] = False
+    with pytest.raises(ValueError, match="Lineage"):
+        validate_distribution(report, config)

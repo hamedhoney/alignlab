@@ -14,8 +14,9 @@ from distribute_verified_sft import (
     run_kaggle,
     save_json,
 )
+from publish_verified_adapter import verify_lineage
 
-from alignlab.registry import ModelRegistry
+from alignlab.registry import ModelRegistry, require_repository
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "configs/model-registry.json"
@@ -26,6 +27,37 @@ def validate_model_id(model_id: str) -> None:
     """Reject unsafe registry identifiers."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", model_id):
         raise ValueError("Invalid model identifier")
+
+
+def export_adapter_config(registry: ModelRegistry, model_id: str) -> dict:
+    """Export a verified adapter and its pinned parent identity."""
+    model = registry.get(model_id)
+    if model["method"] == "sft":
+        return registry.export_sft_config(model_id)
+    if model["method"] != "dpo" or model["status"] != "verified":
+        raise ValueError("Expected a verified SFT or DPO adapter")
+    parent = registry.export_sft_config(model["parent"])
+    if model.get("parent_revision") != parent["revision"]:
+        raise ValueError("Parent revision mismatch")
+    require_repository(model.get("kaggle_dataset"))
+    keys = (
+        "method",
+        "repository",
+        "revision",
+        "experiment_id",
+        "adapter_fingerprint",
+        "manifest_fingerprint",
+        "kaggle_dataset",
+        "training_examples",
+        "validation_examples",
+        "datasets",
+    )
+    return {
+        "schema_version": 1,
+        **{key: deepcopy(model[key]) for key in keys},
+        "base_model": registry.base_model(model_id),
+        "parent_config": parent,
+    }
 
 
 def validate_distribution(
@@ -77,6 +109,17 @@ def validate_distribution(
         if actual != expected:
             raise ValueError(f"Dataset size mismatch: {split}")
 
+    if config["method"] == "dpo":
+        if destination["datasets"] != config["datasets"]:
+            raise ValueError("Dataset identity mismatch")
+        lineage = report["lineage"]
+        if lineage.get("passed") is not True:
+            raise ValueError("Lineage verification failed")
+        if lineage.get("parent_experiment") != config["parent_config"]["experiment_id"]:
+            raise ValueError("Parent experiment mismatch")
+        if lineage.get("child_experiment") != config["experiment_id"]:
+            raise ValueError("Child experiment mismatch")
+
     inventory = report["file_inventory"]
 
     if not inventory or len(inventory) != report["file_count"]:
@@ -94,7 +137,7 @@ def register_distribution(
     report_path: str,
 ) -> ModelRegistry:
     """Register a verified distribution without changing model identity."""
-    config = registry.export_sft_config(model_id)
+    config = export_adapter_config(registry, model_id)
 
     validate_distribution(report, config)
 
@@ -160,7 +203,7 @@ def distribute_registered(
 
         report = {
             "schema_version": 1,
-            "experiment_type": "registered_sft_distribution",
+            "experiment_type": f"registered_{config['method']}_distribution",
             "model_id": model_id,
             "source_repository": config["repository"],
             "source_revision": config["revision"],
@@ -173,6 +216,13 @@ def distribute_registered(
             "published": False,
             "passed": False,
         }
+
+        if config["method"] == "dpo":
+            parent, _ = download_source(config["parent_config"], workspace / "parent", token)
+            lineage = verify_lineage(parent, source)
+            if lineage.get("passed") is not True:
+                raise RuntimeError("DPO lineage verification failed")
+            report["lineage"] = lineage
 
         if dry_run:
             report["status"] = "dry_run_verified"
@@ -270,7 +320,7 @@ def main() -> int:
     try:
         registry = ModelRegistry.load(args.registry)
 
-        config = registry.export_sft_config(args.model)
+        config = export_adapter_config(registry, args.model)
 
         model = registry.get(args.model)
 

@@ -74,6 +74,10 @@ def verify_expected(report: dict, config: dict) -> None:
         if report[key] != config[key]:
             raise RuntimeError(f"Configured artifact mismatch: {key}")
 
+    if config["method"] == "dpo":
+        if report.get("method") != "dpo" or report["datasets"] != config["datasets"]:
+            raise RuntimeError("DPO method or dataset identity mismatch")
+
     datasets = report["datasets"]
 
     if datasets["training"]["num_examples"] != config["training_examples"]:
@@ -157,12 +161,7 @@ def download_source(
         token,
     )
 
-    attributes = path / ".gitattributes"
-
-    if attributes.is_file():
-        attributes.unlink()
-
-    report = validate_adapter(path, "sft")
+    report = validate_adapter(path, config["method"])
 
     verify_expected(report, config)
 
@@ -201,7 +200,8 @@ def publish_dataset(
     experiment = config["experiment_id"]
     revision = config["revision"][:12]
 
-    message = f"Verified SFT adapter {experiment}; Hugging Face revision {revision}"
+    method = config["method"].upper()
+    message = f"Verified {method} adapter {experiment}; Hugging Face revision {revision}"
 
     return run_kaggle(
         "datasets",
@@ -279,7 +279,7 @@ def download_published_dataset(
             if actual_inventory != expected_inventory:
                 raise RuntimeError("Published dataset inventory differs from source")
 
-            report = validate_adapter(adapter, "sft")
+            report = validate_adapter(adapter, config["method"])
 
             verify_expected(report, config)
 
