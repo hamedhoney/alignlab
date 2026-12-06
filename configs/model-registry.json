@@ -112,8 +112,10 @@
         }
       },
       "parent_revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
-      "distribution_verified": false,
-      "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-42-adapter"
+      "distribution_verified": true,
+      "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-42-adapter",
+      "distribution_report": "results/registered-distributions/dpo-research-seed-42/distribution-47612562510-1/distribution_report.json",
+      "distributed_file_count": 15
     },
     "dpo-research-seed-123": {
       "method": "dpo",
