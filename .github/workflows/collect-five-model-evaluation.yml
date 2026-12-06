@@ -1,0 +1,66 @@
+name: Collect Five Model Evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      submission_run_id:
+        required: true
+        type: string
+      submission_attempt:
+        required: true
+        default: '1'
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: alignlab-five-model-collection
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      SUBMISSION: ${{ inputs.submission_run_id }}
+      ATTEMPT: ${{ inputs.submission_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+      - run: |
+          [[ "$SUBMISSION" =~ ^[0-9]+$ ]]
+          [[ "$ATTEMPT" =~ ^[0-9]+$ ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: five-model-submission-${{ inputs.submission_run_id }}-${{ inputs.submission_attempt }}
+          run-id: ${{ inputs.submission_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/submission
+      - name: Download completed evaluation
+        run: |
+          set -euo pipefail
+          status=$(uv run --no-sync kaggle kernels status hamedhani/alignlab-five-model-evaluation)
+          echo "$status" | grep -Fq 'KernelWorkerStatus.COMPLETE'
+          uv run --no-sync kaggle kernels output hamedhani/alignlab-five-model-evaluation -p artifacts/output
+      - name: Analyze evaluation
+        run: |
+          uv run --no-sync python scripts/collect_five_model_evaluation.py \
+            --submission artifacts/submission --source artifacts/output \
+            --output "results/five-model/$SUBMISSION-$ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: five-model-results-${{ github.run_id }}
+          path: results/five-model/
+      - name: Publish results
+        run: |
+          cat "results/five-model/$SUBMISSION-$ATTEMPT/statistics.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/five-model/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'results: collect five-model held-out evaluation'
+          git pull --rebase origin main
+          git push origin HEAD:main
