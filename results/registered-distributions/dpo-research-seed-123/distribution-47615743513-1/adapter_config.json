@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "method": "dpo",
+  "repository": "hamedready/alignlab-qwen3-1.7b-dpo-research-seed-123",
+  "revision": "fd0442cc4dc49cc7b38d9520d590fc83c383b6fe",
+  "experiment_id": "dpo-dac7504cd5ac",
+  "adapter_fingerprint": "dac7504cd5ac4dee2834d1a24cfdc1c90f92fe8ba139620aa17454bb2d1d3f5d",
+  "manifest_fingerprint": "49af222c8010de54b1acccdb5e15f30be896dc536c70719238962096fbd0dbc1",
+  "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-123-adapter",
+  "training_examples": 2000,
+  "validation_examples": 200,
+  "datasets": {
+    "training": {
+      "fingerprint": "b26540b9de7d2ce48704bc47f96e21dde6a2d1732e469d628282b166559c510d",
+      "num_examples": 2000,
+      "dataset_id": "trl-lib/ultrafeedback_binarized",
+      "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+    },
+    "validation": {
+      "fingerprint": "0623f28ae59c64125e7935f793bbf6cf60b125cd5326db737b993982d4c6ea5c",
+      "num_examples": 200,
+      "dataset_id": "trl-lib/ultrafeedback_binarized",
+      "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+    }
+  },
+  "base_model": {
+    "id": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "parent_config": {
+    "schema_version": 1,
+    "method": "sft",
+    "repository": "hamedready/alignlab-qwen3-1.7b-sft-research",
+    "revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+    "experiment_id": "sft-74e954183e67",
+    "adapter_fingerprint": "74e954183e67adbab8afde92bb3629c7b4435d497e4df1e99e38ec21c6cec484",
+    "manifest_fingerprint": "b48715d8465b1303449d864ba0736ff9cc8bc77aabe4fd7d7501ed4180d058a2",
+    "base_model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "kaggle_dataset": "hamedhani/alignlab-sft-research-adapter",
+    "training_examples": 10000,
+    "validation_examples": 500
+  }
+}

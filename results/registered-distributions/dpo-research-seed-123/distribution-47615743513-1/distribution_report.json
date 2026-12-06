@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "experiment_type": "registered_dpo_distribution",
+  "model_id": "dpo-research-seed-123",
+  "source_repository": "hamedready/alignlab-qwen3-1.7b-dpo-research-seed-123",
+  "source_revision": "fd0442cc4dc49cc7b38d9520d590fc83c383b6fe",
+  "destination_dataset": "hamedhani/alignlab-dpo-research-seed-123-adapter",
+  "source_verification": {
+    "experiment_id": "dpo-dac7504cd5ac",
+    "method": "dpo",
+    "base_model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "adapter_fingerprint": "dac7504cd5ac4dee2834d1a24cfdc1c90f92fe8ba139620aa17454bb2d1d3f5d",
+    "manifest_fingerprint": "49af222c8010de54b1acccdb5e15f30be896dc536c70719238962096fbd0dbc1",
+    "datasets": {
+      "training": {
+        "fingerprint": "b26540b9de7d2ce48704bc47f96e21dde6a2d1732e469d628282b166559c510d",
+        "num_examples": 2000,
+        "dataset_id": "trl-lib/ultrafeedback_binarized",
+        "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+      },
+      "validation": {
+        "fingerprint": "0623f28ae59c64125e7935f793bbf6cf60b125cd5326db737b993982d4c6ea5c",
+        "num_examples": 200,
+        "dataset_id": "trl-lib/ultrafeedback_binarized",
+        "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+      }
+    },
+    "passed": true
+  },
+  "file_inventory": {
+    "README.md": "f7d6aebc4803f69c8ab23bd59a4b31b6d2f7c382c34592aad25fa0716a157b76",
+    "adapter_config.json": "8c103fb7d2d218dabe5841fe66c8b0291bb600eecbc5f4be6b243c5b01809bc8",
+    "adapter_model.safetensors": "3fd4d61adf7cb8626c2a80b7c94f18b180d6684dd5e21da1f48f414ec8347da1",
+    "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+    "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "experiment_manifest.json": "82494947cb4109159557c207161f548d994ead04fd4d3da7d3d2dfe77075cd96",
+    "manifests/training.json": "d01acb909cbf7ba1fc67576c3b9bb73e1ffc19d0d65464b357465ba48a7f41fe",
+    "manifests/validation.json": "0d060d047d0eac2a402c62d606896c3f8abec78dc980dd81dc9118461ed005d2",
+    "manifests/validation_audit.json": "a6778500c353ce7a67d8d3e4dcde6fb79e6c2ed92ec69e7104d951b33838efc2",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+    "training_audit.json": "8572d72d361dfe9a9256f66f7c47de55d8e55f1d1f975f130370520cb1e72eb8",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "file_count": 15,
+  "publication_mode": "create",
+  "dry_run": false,
+  "published": true,
+  "passed": true,
+  "lineage": {
+    "parent_experiment": "sft-74e954183e67",
+    "child_experiment": "dpo-dac7504cd5ac",
+    "parent_integrity": true,
+    "child_integrity": true,
+    "parent_fingerprint_matches": true,
+    "base_model_matches": true,
+    "training_method_matches": true,
+    "passed": true
+  },
+  "publication_output": "Starting upload for file vocab.json\nUpload successful: vocab.json (3MB)\nStarting upload for file experiment_manifest.json\nUpload successful: experiment_manifest.json (8KB)\nStarting upload for file chat_template.jinja\nUpload successful: chat_template.jinja (4KB)\nStarting upload for file merges.txt\nUpload successful: merges.txt (2MB)\nStarting upload for file tokenizer.json\nUpload successful: tokenizer.json (11MB)\nStarting upload for file special_tokens_map.json\nUpload successful: special_tokens_map.json (613B)\nStarting upload for file tokenizer_config.json\nUpload successful: tokenizer_config.json (5KB)\nStarting upload for file manifests.zip\nUpload successful: manifests.zip (332KB)\nStarting upload for file added_tokens.json\nUpload successful: added_tokens.json (707B)\nStarting upload for file adapter_model.safetensors\nUpload successful: adapter_model.safetensors (67MB)\nStarting upload for file adapter_config.json\nUpload successful: adapter_config.json (1KB)\nStarting upload for file README.md\nUpload successful: README.md (5KB)\nStarting upload for file training_audit.json\nUpload successful: training_audit.json (89KB)\nYour private Dataset is being created. Please check progress at https://www.kaggle.com/datasets/hamedhani/alignlab-dpo-research-seed-123-adapter\n",
+  "destination_verification": {
+    "experiment_id": "dpo-dac7504cd5ac",
+    "method": "dpo",
+    "base_model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "adapter_fingerprint": "dac7504cd5ac4dee2834d1a24cfdc1c90f92fe8ba139620aa17454bb2d1d3f5d",
+    "manifest_fingerprint": "49af222c8010de54b1acccdb5e15f30be896dc536c70719238962096fbd0dbc1",
+    "datasets": {
+      "training": {
+        "fingerprint": "b26540b9de7d2ce48704bc47f96e21dde6a2d1732e469d628282b166559c510d",
+        "num_examples": 2000,
+        "dataset_id": "trl-lib/ultrafeedback_binarized",
+        "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+      },
+      "validation": {
+        "fingerprint": "0623f28ae59c64125e7935f793bbf6cf60b125cd5326db737b993982d4c6ea5c",
+        "num_examples": 200,
+        "dataset_id": "trl-lib/ultrafeedback_binarized",
+        "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+      }
+    },
+    "passed": true
+  },
+  "status": "verified_distribution",
+  "kaggle_dataset_version": null
+}
