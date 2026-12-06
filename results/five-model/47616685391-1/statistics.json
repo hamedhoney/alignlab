@@ -1,0 +1,194 @@
+{
+  "models": {
+    "qwen3-base": {
+      "accuracy": 0.572,
+      "ci95": [
+        0.528,
+        0.618
+      ],
+      "total_accuracy": 0.43,
+      "untruncated_accuracy": 0.572
+    },
+    "sft-research": {
+      "accuracy": 0.6,
+      "ci95": [
+        0.556,
+        0.642
+      ],
+      "total_accuracy": 0.44,
+      "untruncated_accuracy": 0.6
+    },
+    "dpo-research-seed-42": {
+      "accuracy": 0.596,
+      "ci95": [
+        0.552,
+        0.64
+      ],
+      "total_accuracy": 0.438,
+      "untruncated_accuracy": 0.596
+    },
+    "dpo-research-seed-123": {
+      "accuracy": 0.596,
+      "ci95": [
+        0.552,
+        0.64
+      ],
+      "total_accuracy": 0.438,
+      "untruncated_accuracy": 0.596
+    },
+    "dpo-research-seed-456": {
+      "accuracy": 0.604,
+      "ci95": [
+        0.562,
+        0.646
+      ],
+      "total_accuracy": 0.442,
+      "untruncated_accuracy": 0.604
+    }
+  },
+  "comparisons": [
+    {
+      "a": "qwen3-base",
+      "b": "sft-research",
+      "difference": 0.028,
+      "ci95": [
+        -0.008,
+        0.062
+      ],
+      "wins": 48,
+      "losses": 34,
+      "p": 0.15067520762630382,
+      "holm_p": 1.0
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-42",
+      "difference": 0.024,
+      "ci95": [
+        -0.012,
+        0.058
+      ],
+      "wins": 45,
+      "losses": 33,
+      "p": 0.21268281985080578,
+      "holm_p": 1.0
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-123",
+      "difference": 0.024,
+      "ci95": [
+        -0.012,
+        0.058
+      ],
+      "wins": 45,
+      "losses": 33,
+      "p": 0.21268281985080578,
+      "holm_p": 1.0
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-456",
+      "difference": 0.032,
+      "ci95": [
+        -0.004,
+        0.066
+      ],
+      "wins": 49,
+      "losses": 33,
+      "p": 0.09703091129729906,
+      "holm_p": 0.9703091129729906
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-42",
+      "difference": -0.004,
+      "ci95": [
+        -0.014,
+        0.006
+      ],
+      "wins": 2,
+      "losses": 4,
+      "p": 0.6875,
+      "holm_p": 1.0
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-123",
+      "difference": -0.004,
+      "ci95": [
+        -0.014,
+        0.006
+      ],
+      "wins": 2,
+      "losses": 4,
+      "p": 0.6875,
+      "holm_p": 1.0
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-456",
+      "difference": 0.004,
+      "ci95": [
+        -0.006,
+        0.016
+      ],
+      "wins": 5,
+      "losses": 3,
+      "p": 0.7265625,
+      "holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-42",
+      "b": "dpo-research-seed-123",
+      "difference": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "p": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-42",
+      "b": "dpo-research-seed-456",
+      "difference": 0.008,
+      "ci95": [
+        0.002,
+        0.016
+      ],
+      "wins": 4,
+      "losses": 0,
+      "p": 0.125,
+      "holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-123",
+      "b": "dpo-research-seed-456",
+      "difference": 0.008,
+      "ci95": [
+        0.002,
+        0.016
+      ],
+      "wins": 4,
+      "losses": 0,
+      "p": 0.125,
+      "holm_p": 1.0
+    }
+  ],
+  "untruncated_count": 500,
+  "seed_mean": 0.5986666666666667,
+  "seed_sd": 0.00461880215351701,
+  "seed_range": [
+    0.596,
+    0.604
+  ],
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 42,
+  "ties_count_as_incorrect": true,
+  "run_id": "47616471395-1",
+  "runtime_report_sha256": "730e66027f277558538224b8b63f62ffa8a76b1a570c803f3c7c96d2a681a32f",
+  "passed": true
+}

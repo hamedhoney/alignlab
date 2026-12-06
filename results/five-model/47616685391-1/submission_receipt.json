@@ -1,0 +1,31 @@
+{
+  "run_id": "47616471395-1",
+  "kernel_id": "hamedhani/alignlab-five-model-evaluation",
+  "models": [
+    "sft-research",
+    "dpo-research-seed-42",
+    "dpo-research-seed-123",
+    "dpo-research-seed-456"
+  ],
+  "notebook_sha256": "9f76b7298cee5c6f8a81eb32a6c5d55b5cd2abae2b6efa8278f4d26fbe719b57",
+  "gpu_submitted": true,
+  "passed": true,
+  "schema_version": 1,
+  "experiment_type": "five_model_evaluation_submission",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "evaluation_models": 5,
+  "benchmark_examples": 500,
+  "max_length": 2048,
+  "training_enabled": false,
+  "metadata_sha256": "f17bb22ff6d67cdcddfc8e110df8d0e4cc5a635447d07df8cab29aba3403395a",
+  "gpu_authorized": true,
+  "github_run_id": "47616685391",
+  "github_run_attempt": "1",
+  "staging_run_id": "47616471395",
+  "staging_attempt": "1",
+  "accelerator": "NvidiaTeslaT4",
+  "submitted_at": "2026-12-06T06:12:18.611294+00:00",
+  "evaluation_completed": false,
+  "runtime_verified": false,
+  "kernel_url": "https://www.kaggle.com/code/hamedhani/alignlab-five-model-evaluation"
+}
