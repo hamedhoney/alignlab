@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "experiment_type": "dpo_duration_comparison",
+  "runs": [
+    {
+      "run_id": "dpo-sft-research-baseline-46800292337-1",
+      "optimizer_steps": 200,
+      "reward_accuracy": 0.7250000238418579,
+      "reward_margin": 0.15707892179489136,
+      "runtime_seconds": 2691.268
+    },
+    {
+      "run_id": "dpo-sft-research-extended-47572243015-1",
+      "optimizer_steps": 500,
+      "reward_accuracy": 0.699999988079071,
+      "reward_margin": 0.29815512895584106,
+      "runtime_seconds": 6863.2615
+    }
+  ],
+  "accuracy_change_pp": -2.5000035762786865,
+  "limitations": [
+    "Single seed; descriptive comparison only.",
+    "Training budget changes the learning-rate schedule.",
+    "Held-out benchmark not used."
+  ],
+  "passed": true
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "experiment_type": "dpo_profile_plan",
+  "parent_id": "sft-research",
+  "profile": "extended",
+  "selected_trial": "baseline",
+  "comparison_fingerprint": "c6dbb7177d3af77337f31b0e50d2f6654d1c59b7cec7fbaa5ed09e8ff1003ba0",
+  "source_selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "required_selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "requires_new_selection": false,
+  "configuration": {
+    "training_examples": 2000,
+    "validation_examples": 200,
+    "max_steps": 500,
+    "max_length": 1024,
+    "max_prompt_length": 512,
+    "gradient_accumulation_steps": 4,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "initial_loss_scale": 128.0,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.05,
+    "logging_steps": 5,
+    "eval_steps": 25,
+    "save_steps": 50,
+    "seed": 42,
+    "learning_rate": 5e-06,
+    "beta": 0.1
+  },
+  "estimated_runtime_seconds": 6728.17,
+  "gpu_submitted": false,
+  "plan_fingerprint": "daf502826e1757bea292f41008660e5bb29075cf6e5aba246cb388d782327010"
+}

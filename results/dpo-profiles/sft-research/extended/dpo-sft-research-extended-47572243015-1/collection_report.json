@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "experiment_type": "dpo_profile_collection",
+  "run_id": "dpo-sft-research-extended-47572243015-1",
+  "parent_id": "sft-research",
+  "profile": "extended",
+  "recorded_kernel_id": "hamedhani/alignlab-dpo-research-extended",
+  "retrieval_kernel_id": "hamedhani/alignlab-dpo-research-extended",
+  "experiment_fingerprint": "c1827f47366f7d81700719f81731eab58cdaceed05bc90e7d69d55f510ae6ae1",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "optimizer_steps": 500,
+  "gpu_submitted": true,
+  "training_completed": true,
+  "runtime_verified": true,
+  "passed": true,
+  "reward_accuracy": 0.699999988079071,
+  "reward_margin": 0.29815512895584106,
+  "runtime_seconds": 6863.2615
+}
