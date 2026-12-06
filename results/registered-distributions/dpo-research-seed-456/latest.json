@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "model_id": "dpo-research-seed-456",
+  "report_path": "results/registered-distributions/dpo-research-seed-456/distribution-47615896247-1/distribution_report.json",
+  "source_revision": "1094f330eaeedf7858f947456441c92041549f14",
+  "adapter_fingerprint": "a6dc6a21751f20a1e5176e93ccd724785ce6454d655c01c1ec38a5190c9f89f0",
+  "destination_dataset": "hamedhani/alignlab-dpo-research-seed-456-adapter",
+  "passed": true
+}
