@@ -1,0 +1,441 @@
+name: Run Five Model Evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging_run_id:
+        description: Original evaluation staging run
+        required: true
+        default: "47616471395"
+        type: string
+
+      staging_attempt:
+        description: Original staging attempt
+        required: true
+        default: "1"
+        type: string
+
+      authorize_gpu:
+        description: Authorize GPU evaluation
+        required: true
+        default: false
+        type: boolean
+
+      allow_new_kernel:
+        description: Authorize first-time notebook creation
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: alignlab-five-model-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      STAGING_RUN: ${{ inputs.staging_run_id }}
+      STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+      AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
+      KERNEL_ID: hamedhani/alignlab-five-model-evaluation
+      RUN_DIR: artifacts/five-model
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          [[ "$STAGING_RUN" =~ ^[0-9]+$ ]]
+          [[ "$STAGING_ATTEMPT" =~ ^[0-9]+$ ]]
+
+      - name: Validate model registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Download staged evaluation
+        uses: actions/download-artifact@v4
+        with:
+          name: five-model-stage-${{ inputs.staging_run_id }}-${{ inputs.staging_attempt }}
+          run-id: ${{ inputs.staging_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/five-model
+
+      - name: Verify staged evaluation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          def load(name):
+              return json.loads(
+                  (root / name).read_text(encoding="utf-8")
+              )
+
+          report = load("stage_report.json")
+          metadata = load("kernel-metadata.json")
+
+          expected_run = (
+              os.environ["STAGING_RUN"]
+              + "-"
+              + os.environ["STAGING_ATTEMPT"]
+          )
+
+          expected_models = [
+              "sft-research",
+              "dpo-research-seed-42",
+              "dpo-research-seed-123",
+              "dpo-research-seed-456",
+          ]
+
+          expected_datasets = {
+              "hamedhani/alignlab-sft-research-adapter",
+              "hamedhani/alignlab-dpo-research-seed-42-adapter",
+              "hamedhani/alignlab-dpo-research-seed-123-adapter",
+              "hamedhani/alignlab-dpo-research-seed-456-adapter",
+          }
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          require(
+              report.get("passed") is True,
+              "Staging verification failed",
+          )
+
+          require(
+              report.get("gpu_submitted") is False,
+              "Unexpected staging submission status",
+          )
+
+          require(
+              report["run_id"] == expected_run,
+              "Staging run mismatch",
+          )
+
+          require(
+              report["models"] == expected_models,
+              "Model inventory mismatch",
+          )
+
+          require(
+              report["kernel_id"]
+              == metadata["id"]
+              == os.environ["KERNEL_ID"],
+              "Kernel identity mismatch",
+          )
+
+          require(
+              metadata["title"] == "AlignLab Five Model Evaluation",
+              "Notebook title mismatch",
+          )
+
+          require(
+              metadata["code_file"] == "five_model_evaluation.ipynb",
+              "Unexpected notebook filename",
+          )
+
+          require(
+              set(metadata["dataset_sources"]) == expected_datasets,
+              "Kaggle dataset inventory mismatch",
+          )
+
+          require(
+              metadata.get("is_private") is True,
+              "Evaluation notebook must be private",
+          )
+
+          require(
+              metadata.get("enable_gpu") is True,
+              "GPU metadata missing",
+          )
+
+          require(
+              metadata.get("enable_internet") is True,
+              "Internet access required for pinned base model",
+          )
+
+          notebook = root / metadata["code_file"]
+
+          fingerprint = hashlib.sha256(
+              notebook.read_bytes()
+          ).hexdigest()
+
+          require(
+              fingerprint == report["notebook_sha256"],
+              "Notebook fingerprint mismatch",
+          )
+
+          data = json.loads(
+              notebook.read_text(encoding="utf-8")
+          )
+
+          for index, cell in enumerate(data["cells"]):
+              if cell["cell_type"] != "code":
+                  continue
+
+              code = "".join(cell["source"])
+
+              if not code.startswith("%"):
+                  compile(code, f"cell-{index}", "exec")
+
+          authorization = {
+              **report,
+              "schema_version": 1,
+              "experiment_type": "five_model_gpu_authorization",
+              "base_model": "Qwen/Qwen3-1.7B",
+              "evaluation_models": 5,
+              "benchmark_examples": 500,
+              "max_length": 2048,
+              "training_enabled": False,
+              "metadata_sha256": hashlib.sha256(
+                  (root / "kernel-metadata.json").read_bytes()
+              ).hexdigest(),
+              "gpu_authorized": (
+                  os.environ["AUTHORIZE_GPU"] == "true"
+              ),
+          }
+
+          (root / "gpu_authorization.json").write_text(
+              json.dumps(authorization, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(authorization, indent=2))
+          PY
+
+      - name: Preserve validated evaluation
+        uses: actions/upload-artifact@v4
+        with:
+          name: five-model-validated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/five-model/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify Kaggle credentials
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$KAGGLE_API_TOKEN"
+
+          uv run --no-sync kaggle kernels status \
+            hamedhani/alignlab-sft-research
+
+      - name: Check existing evaluation notebook
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          set +e
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL_ID" 2>&1)
+          CODE=$?
+          set -e
+
+          printf '%s\n' "$STATUS"
+
+          if [ "$CODE" -ne 0 ]; then
+            if printf '%s' "$STATUS" | \
+              grep -Eiq '404|not found|kernels\.get.*denied'; then
+
+              if [ "$ALLOW_NEW_KERNEL" != "true" ]; then
+                echo "::error::Notebook missing or inaccessible."
+                echo "::error::First-time creation not authorized."
+                exit 1
+              fi
+
+              echo "First-time notebook creation authorized."
+
+            else
+              echo "::error::Unable to verify notebook status."
+              exit 1
+            fi
+
+          else
+            echo "::error::Evaluation notebook already exists."
+            echo "Preserve existing evaluation results."
+            exit 1
+          fi
+
+      - name: Final submission integrity verification
+        if: inputs.authorize_gpu
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          if authorization.get("gpu_authorized") is not True:
+              raise RuntimeError("GPU evaluation not authorized")
+
+          expected = {
+              "five_model_evaluation.ipynb": authorization[
+                  "notebook_sha256"
+              ],
+              "kernel-metadata.json": authorization[
+                  "metadata_sha256"
+              ],
+          }
+
+          for filename, fingerprint in expected.items():
+              actual = hashlib.sha256(
+                  (root / filename).read_bytes()
+              ).hexdigest()
+
+              if actual != fingerprint:
+                  raise RuntimeError(
+                      f"Artifact changed after authorization: {filename}"
+                  )
+
+          print("Final integrity verification passed.")
+          PY
+
+      - name: Submit five-model evaluation
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync kaggle kernels push \
+            -p "$RUN_DIR" \
+            --accelerator NvidiaTeslaT4 \
+            2>&1 | tee "$RUN_DIR/kaggle_submission.log"
+
+      - name: Record submission receipt
+        if: success() && inputs.authorize_gpu
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          receipt = {
+              **authorization,
+              "experiment_type": "five_model_evaluation_submission",
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
+              "staging_run_id": os.environ["STAGING_RUN"],
+              "staging_attempt": os.environ["STAGING_ATTEMPT"],
+              "accelerator": "NvidiaTeslaT4",
+              "submitted_at": datetime.now(UTC).isoformat(),
+              "gpu_submitted": True,
+              "evaluation_completed": False,
+              "runtime_verified": False,
+              "kernel_url": (
+                  "https://www.kaggle.com/code/"
+                  + authorization["kernel_id"]
+              ),
+          }
+
+          (root / "submission_receipt.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(receipt, indent=2))
+          PY
+
+      - name: Upload evaluation submission artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: five-model-submission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/five-model/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# AlignLab Five Model Evaluation"
+            echo ""
+            echo "- Models: 5"
+            echo "- Benchmark pairs: 500"
+            echo "- Context length: 2048"
+            echo "- Additional training: None"
+            echo "- GPU authorized: $AUTHORIZE_GPU"
+            echo ""
+
+            for FILE in \
+              stage_report.json \
+              gpu_authorization.json \
+              submission_receipt.json; do
+
+              if [ -f "$RUN_DIR/$FILE" ]; then
+                echo "## $FILE"
+                echo '```json'
+                cat "$RUN_DIR/$FILE"
+                echo '```'
+              fi
+            done
+
+            if [ -f "$RUN_DIR/submission_receipt.json" ]; then
+              echo ""
+              echo "Evaluation submitted."
+              echo "Runtime verification remains pending."
+              echo "[Monitor Kaggle](https://www.kaggle.com/code/$KERNEL_ID)"
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
