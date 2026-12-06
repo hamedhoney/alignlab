@@ -1,0 +1,51 @@
+name: Register Verified DPO Seeds
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alignlab-model-registry
+  cancel-in-progress: false
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: |
+          uv sync --all-groups
+          uv pip install 'huggingface_hub>=0.30,<1'
+      - name: Verify and register pinned adapters
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: uv run --no-sync python scripts/register_dpo_seeds.py
+      - name: Upload dataset audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-seed-provenance-${{ github.run_id }}
+          path: results/dpo-seed-provenance/audit.json
+          if-no-files-found: warn
+      - name: Validate registry
+        run: |
+          uv run --no-sync python scripts/manage_registry.py validate
+          uv run --no-sync pytest tests/test_registry.py -q
+      - name: Publish registry and audit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add configs/model-registry.json results/dpo-seed-provenance/audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'registry: register verified DPO seed adapters'
+            git push origin HEAD:main
+          fi
+      - name: Summary
+        run: |
+          echo '## DPO seed provenance audit' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat results/dpo-seed-provenance/audit.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
