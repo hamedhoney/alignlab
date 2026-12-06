@@ -162,6 +162,24 @@ def test_unverified_parent(sweep, registry):
     model["status"] = "training"
     model["distribution_verified"] = False
 
+    # Remove descendants from the synthetic pending registry.
+    descendants = {"sft-research"}
+
+    while True:
+        discovered = {
+            model_id
+            for model_id, model in payload["models"].items()
+            if model.get("parent") in descendants
+        }
+
+        if discovered.issubset(descendants):
+            break
+
+        descendants.update(discovered)
+
+    for model_id in descendants - {"sft-research"}:
+        del payload["models"][model_id]
+
     pending = ModelRegistry(payload)
 
     with pytest.raises(ValueError, match="not verified"):
@@ -198,6 +216,24 @@ def test_pending_research_plan(sweep, registry):
 
     payload["models"]["sft-research"]["status"] = "training"
     payload["models"]["sft-research"]["distribution_verified"] = False
+
+    # Remove descendants from the synthetic pending registry.
+    descendants = {"sft-research"}
+
+    while True:
+        discovered = {
+            model_id
+            for model_id, model in payload["models"].items()
+            if model.get("parent") in descendants
+        }
+
+        if discovered.issubset(descendants):
+            break
+
+        descendants.update(discovered)
+
+    for model_id in descendants - {"sft-research"}:
+        del payload["models"][model_id]
 
     pending = ModelRegistry(payload)
 
