@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "ordered_content_matches": {
+    "42": {
+      "training": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      },
+      "validation": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      }
+    },
+    "123": {
+      "training": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      },
+      "validation": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      }
+    },
+    "456": {
+      "training": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      },
+      "validation": {
+        "prompt_hashes": true,
+        "record_hashes": true,
+        "response_hashes": true
+      }
+    }
+  },
+  "passed": true
+}

@@ -83,6 +83,99 @@
       "validation_examples": 32,
       "optimizer_steps": 20,
       "runtime_audit_passed": true
+    },
+    "dpo-research-seed-42": {
+      "method": "dpo",
+      "status": "verified",
+      "parent": "sft-research",
+      "seed": 42,
+      "training_examples": 2000,
+      "validation_examples": 200,
+      "optimizer_steps": 200,
+      "repository": "hamedready/alignlab-qwen3-1.7b-dpo-research-seed-42",
+      "revision": "c8fa2fd1fb7b02e4eda8762c23972663991daab0",
+      "experiment_id": "dpo-31621bbe138c",
+      "adapter_fingerprint": "31621bbe138cb2484535a3a56117a576af515d9396a518d01ddda6cc0b071c09",
+      "manifest_fingerprint": "8a1194091fc79a988751662b390c52297569e1ef3149c9a6bd4b55ddafdfa7ba",
+      "datasets": {
+        "training": {
+          "fingerprint": "b0b0885855e6da3ae62fde030c36bf93eb6f12b29e50821aa5e0ba563a13e2ca",
+          "num_examples": 2000,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        },
+        "validation": {
+          "fingerprint": "15c5206bd01a1c1b5e87982947686542636b28d6f8bbcf43a68b8d2bc41897ea",
+          "num_examples": 200,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        }
+      },
+      "parent_revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+      "distribution_verified": false,
+      "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-42-adapter"
+    },
+    "dpo-research-seed-123": {
+      "method": "dpo",
+      "status": "verified",
+      "parent": "sft-research",
+      "seed": 123,
+      "training_examples": 2000,
+      "validation_examples": 200,
+      "optimizer_steps": 200,
+      "repository": "hamedready/alignlab-qwen3-1.7b-dpo-research-seed-123",
+      "revision": "fd0442cc4dc49cc7b38d9520d590fc83c383b6fe",
+      "experiment_id": "dpo-dac7504cd5ac",
+      "adapter_fingerprint": "dac7504cd5ac4dee2834d1a24cfdc1c90f92fe8ba139620aa17454bb2d1d3f5d",
+      "manifest_fingerprint": "49af222c8010de54b1acccdb5e15f30be896dc536c70719238962096fbd0dbc1",
+      "datasets": {
+        "training": {
+          "fingerprint": "b26540b9de7d2ce48704bc47f96e21dde6a2d1732e469d628282b166559c510d",
+          "num_examples": 2000,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        },
+        "validation": {
+          "fingerprint": "0623f28ae59c64125e7935f793bbf6cf60b125cd5326db737b993982d4c6ea5c",
+          "num_examples": 200,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        }
+      },
+      "parent_revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+      "distribution_verified": false,
+      "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-123-adapter"
+    },
+    "dpo-research-seed-456": {
+      "method": "dpo",
+      "status": "verified",
+      "parent": "sft-research",
+      "seed": 456,
+      "training_examples": 2000,
+      "validation_examples": 200,
+      "optimizer_steps": 200,
+      "repository": "hamedready/alignlab-qwen3-1.7b-dpo-research-seed-456",
+      "revision": "1094f330eaeedf7858f947456441c92041549f14",
+      "experiment_id": "dpo-a6dc6a21751f",
+      "adapter_fingerprint": "a6dc6a21751f20a1e5176e93ccd724785ce6454d655c01c1ec38a5190c9f89f0",
+      "manifest_fingerprint": "90d9cabf13ccc7e7dde1387f23545393033c756d1a1ab3e4f16ada37127e4fcd",
+      "datasets": {
+        "training": {
+          "fingerprint": "35924575fa46cb8a3b19c71d67fe14e72fd3d69c6a11254dc59e45c5d6449089",
+          "num_examples": 2000,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        },
+        "validation": {
+          "fingerprint": "0f37bc5bb5b9d7f35af56e7a0fc3a35d3b403b098c29665c0615d6e491f06116",
+          "num_examples": 200,
+          "dataset_id": "trl-lib/ultrafeedback_binarized",
+          "revision": "47124cb5778f5d50de1c7676a412828f3ea7c555"
+        }
+      },
+      "parent_revision": "7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac",
+      "distribution_verified": false,
+      "kaggle_dataset": "hamedhani/alignlab-dpo-research-seed-456-adapter"
     }
   }
 }
