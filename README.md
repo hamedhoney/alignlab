@@ -1,7 +1,6 @@
-
 # AlignLab
 
-**A reproducible research and engineering platform for large language model alignment, preference optimization, and statistical evaluation.**
+**An end-to-end LLM post-training research platform for supervised fine-tuning, preference optimization, reproducible experimentation, and statistically rigorous model evaluation.**
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
@@ -10,7 +9,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Linting-Ruff-D7FF64)
 ![uv](https://img.shields.io/badge/Package%20Manager-uv-261230)
-![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+![CI](https://github.com/hamedhoney/alignlab/actions/workflows/ci.yml/badge.svg)
 
 [Interactive Dashboard](https://alignlab.streamlit.app) |
 [GitHub Actions](https://github.com/hamedhoney/alignlab/actions) |
@@ -21,102 +20,143 @@
 
 ## Overview
 
-AlignLab is an end-to-end LLM post-training platform for
-investigating how supervised fine-tuning (SFT), Direct Preference
-Optimization (DPO), and evaluation methodology influence language
-model behavior.
+AlignLab investigates how supervised fine-tuning (SFT), Direct Preference
+Optimization (DPO), training hyperparameters, optimization budgets, and
+training randomness influence language model preference-ranking performance.
 
 Built around Qwen3-1.7B, the platform combines parameter-efficient
-fine-tuning, controlled preference optimization experiments,
-contamination-aware dataset selection, statistical analysis,
-artifact verification, and automated experiment tracking.
-
-Rather than focusing exclusively on benchmark improvements,
-AlignLab emphasizes experimental validity, reproducibility,
-numerical stability, and transparent reporting of both positive
-and negative results.
-
-The project is designed to support the complete alignment lifecycle,
-from dataset preparation and GPU training to model publication,
+fine-tuning, GPU experiment orchestration, contamination-aware dataset
+selection, model provenance, automated artifact verification, statistical
 evaluation, and interactive research visualization.
 
-## Key Features
+Rather than treating benchmark improvements as the sole objective,
+AlignLab emphasizes experimental validity, numerical stability,
+reproducibility, and transparent reporting of both positive and
+negative results.
 
-| Component | Capabilities |
+## Research Highlights
+
+| Component | Achievement |
 |---|---|
-| Supervised fine-tuning | QLoRA, configurable training profiles, mixed-precision training |
-| Preference optimization | DPO with separate policy and frozen reference adapters |
-| Experiment orchestration | GitHub Actions and Kaggle GPU execution |
-| Hyperparameter optimization | Controlled learning-rate and beta sweeps |
-| Dataset integrity | Frozen selections, deterministic sampling, contamination audits |
-| Model registry | Versioned model identities, lineage, and publication status |
-| Artifact verification | SHA-256 fingerprints and immutable model revisions |
-| Model evaluation | Paired preference scoring and three-way comparisons |
-| Statistical analysis | Wilson intervals, paired bootstrap, exact McNemar tests |
-| Multiple comparisons | Holm–Bonferroni correction |
-| Error analysis | Response-length associations, truncation, model regressions |
-| Training diagnostics | Loss curves, gradient statistics, FP16 stability |
-| Experiment tracking | Searchable artifact history and experiment comparison |
-| Interactive dashboard | Streamlit and Plotly research visualization |
-| Software quality | Python 3.12, uv, Ruff, pytest, GitHub Actions |
+| Supervised fine-tuning | 3 verified SFT training profiles |
+| Research-scale SFT | 10,000 training examples |
+| DPO experiments | 9 completed research experiments |
+| Hyperparameter optimization | 6 controlled trials |
+| Training budget analysis | 200 versus 500 optimizer steps |
+| Reproducibility | 3 independent training seeds |
+| Dataset provenance | Identical ordered dataset content verified across seeds |
+| Model publication | 6 verified SFT and DPO adapters |
+| Held-out evaluation | 5 models evaluated on 500 preference pairs |
+| Statistical analysis | 10 paired comparisons with Holm correction |
+| Experiment automation | GitHub Actions and Kaggle GPU orchestration |
+| Research visualization | Interactive Streamlit dashboard |
+
+## Key Findings
+
+- Research-scale SFT increased held-out preference accuracy from
+  **57.2% to 60.0%**.
+- DPO hyperparameter experiments achieved validation reward accuracy
+  between **70.5% and 72.5%**.
+- Increasing the DPO training budget from 200 to 500 optimizer steps
+  reduced validation reward accuracy by **2.5 percentage points**.
+- Independent DPO training seeds produced validation reward accuracy
+  ranging from **62.5% to 72.5%**.
+- All three DPO adapters achieved held-out preference accuracy between
+  **59.6% and 60.4%**.
+- No pairwise held-out model comparison reached statistical significance
+  after Holm correction.
+- Reference-relative validation reward accuracy and absolute held-out
+  preference accuracy produced inconsistent model rankings.
+
+These results demonstrate the importance of controlled experiments,
+multiple training seeds, independent evaluation, and statistical
+uncertainty when assessing language model post-training methods.
+
+---
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A["Pinned Qwen3-1.7B Base Model"]
-    B["Dataset Preparation"]
-    C["QLoRA Supervised Fine-Tuning"]
-    D["Training Diagnostics"]
-    E["Adapter Verification"]
-    F["Hugging Face Model Registry"]
-    G["Kaggle Adapter Distribution"]
-    H["Frozen DPO Dataset Selection"]
-    I["Contamination Audit"]
-    J["DPO Experiment Staging"]
-    K["GPU Submission Validation"]
-    L["DPO Training"]
-    M["Runtime Integrity Audit"]
-    N["Hyperparameter Comparison"]
-    O["Held-Out Model Evaluation"]
-    P["Statistical Analysis"]
-    Q["Error and Bias Analysis"]
-    R["Experiment Artifact Repository"]
-    S["Streamlit Dashboard"]
+    A[Pinned Qwen3 Base Model]
+    B[Dataset Preparation]
+    C[QLoRA Supervised Fine-Tuning]
+    D[Verified SFT Adapter]
+    E[Frozen Preference Dataset]
+    F[Contamination Audit]
+    G[DPO Experiment Staging]
+    H[GPU Authorization]
+    I[Kaggle GPU Training]
+    J[Runtime Integrity Audit]
+    K[Hyperparameter Selection]
+    L[Training Budget Analysis]
+    M[Multi-Seed Replication]
+    N[Verified DPO Adapters]
+    O[Hugging Face Publication]
+    P[Model Registry]
+    Q[Kaggle Distribution]
+    R[Five-Model Held-Out Evaluation]
+    S[Paired Statistical Analysis]
+    T[Verified Research Artifacts]
+    U[Streamlit Dashboard]
 
     A --> C
     B --> C
     C --> D
-    C --> E
+    B --> E
     E --> F
+    D --> G
     F --> G
-    B --> H
+    G --> H
     H --> I
-    G --> J
     I --> J
     J --> K
     K --> L
-    L --> M
+    K --> M
     M --> N
+    D --> O
     N --> O
-    A --> O
-    F --> O
     O --> P
-    O --> Q
-    D --> R
-    M --> R
-    N --> R
-    P --> R
+    P --> Q
     Q --> R
+    A --> R
     R --> S
+    K --> T
+    L --> T
+    M --> T
+    S --> T
+    T --> U
 ```
+
+## Technical Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.12 |
+| Deep learning | PyTorch |
+| Base model | Qwen3-1.7B |
+| Model framework | Hugging Face Transformers |
+| Parameter-efficient training | PEFT, LoRA, QLoRA |
+| Preference optimization | TRL, DPO |
+| Quantization | bitsandbytes, 4-bit NF4 |
+| Mixed precision | FP16 |
+| GPU execution | Kaggle Tesla T4 |
+| Experiment orchestration | GitHub Actions |
+| Model storage | Hugging Face Hub |
+| GPU artifact distribution | Kaggle Datasets |
+| Statistical analysis | NumPy, SciPy |
+| Visualization | Streamlit, Plotly, Pandas |
+| Dependency management | uv |
+| Code quality | Ruff, pytest |
+
+---
 
 ## Experimental Results
 
-### Supervised Fine-Tuning
+### 1. Supervised Fine-Tuning
 
-Three SFT training profiles support incremental development,
-runtime verification, and research-scale experimentation.
+Three SFT profiles support incremental development, runtime
+verification, and research-scale experimentation.
 
 | Profile | Training Examples | Validation Examples | Status |
 |---|---:|---:|---|
@@ -124,520 +164,427 @@ runtime verification, and research-scale experimentation.
 | Pilot | 2,000 | 200 | Verified |
 | Research | 10,000 | 500 | Verified |
 
-The research-scale adapter has completed training, publication
-to Hugging Face, model registry registration, and verified
-distribution to Kaggle.
+The research SFT adapter completed training, immutable model
+publication, registry registration, and verified distribution.
 
-### SFT Training Performance
+#### SFT Training Performance
 
 | Metric | Pilot | Research |
 |---|---:|---:|
 | Training examples | 2,000 | 10,000 |
 | Optimizer steps | 250 | 1,250 |
 | Training loss | 1.3231 | 1.2268 |
-| Final validation loss | 1.2312 | 1.1716 |
+| Validation loss | 1.2312 | 1.1716 |
 | Validation token accuracy | 68.29% | 69.38% |
 | Validation perplexity | 3.425 | 3.227 |
-| Training runtime | 24.46 min | 117.50 min |
-| Training samples/sec | 1.363 | 1.418 |
+| Runtime | 24.46 min | 117.50 min |
 
-The research experiment processed five times as many training
-examples as the pilot experiment and achieved lower recorded
-validation loss.
+The research profile processed five times as many training examples
+and achieved lower recorded validation loss.
 
-These metrics are descriptive. The validation datasets differ
-between profiles, so the results do not independently establish
-that the research adapter is superior on a common benchmark.
+Because the profiles use different validation datasets, these metrics
+do not independently establish superiority on a common benchmark.
 
-### Historical Three-Way Preference Evaluation
+### 2. DPO Hyperparameter Optimization
 
-A contamination-controlled evaluation benchmark containing
-500 preference pairs was used to compare the base model,
-an earlier SFT adapter, and an earlier DPO adapter.
+Six controlled DPO experiments investigated learning-rate and beta
+sensitivity using a verified research SFT parent.
 
-The evaluation scores preferred and rejected completions using
-conditional log probabilities under a shared prompt context.
+All trials used:
 
-The following results are from the historical context-length
-sensitivity experiment.
+- 2,000 frozen training preference pairs.
+- 200 frozen validation preference pairs.
+- 200 optimizer steps.
+- Training seed 42.
+- Identical parent adapter and base model revisions.
+- Separate trainable policy and frozen reference adapters.
+- Runtime integrity verification.
 
-| Context Length | Base | SFT | DPO | Truncation Rate |
-|---:|---:|---:|---:|---:|
-| 512 | 58.4% | 59.0% | 59.0% | 40.2% |
-| 1,024 | 57.2% | 58.8% | 58.8% | 6.4% |
-| 2,048 | 57.2% | 58.8% | 58.6% | 0.0% |
+| Trial | Learning Rate | Beta | Reward Accuracy | Normalized Margin | Runtime |
+|---|---:|---:|---:|---:|---:|
+| baseline | 5e-6 | 0.10 | **72.50%** | 1.5708 | 44.85 min |
+| lr-high | 2e-5 | 0.10 | 71.50% | 4.4257 | 46.04 min |
+| beta-low | 1e-5 | 0.05 | 71.00% | 3.0428 | 47.13 min |
+| lr-medium | 1e-5 | 0.10 | 70.50% | 2.7485 | 46.69 min |
+| beta-medium | 1e-5 | 0.20 | 70.50% | 2.2868 | 41.11 min |
+| beta-high | 1e-5 | 0.50 | 70.50% | 1.5604 | 47.66 min |
 
-At a context length of 2,048 tokens, all 500 preference pairs
-were evaluated without recorded truncation.
+The baseline configuration was selected using validation reward
+accuracy before examining the final held-out benchmark.
 
-The historical SFT and DPO adapters achieved modest numerical
-improvements over the base model. DPO did not consistently
-outperform SFT.
+Raw DPO losses and reward margins are not directly comparable across
+different beta values. Normalized margins are reported alongside
+preference accuracy and computational cost.
 
-These results motivate stronger training experiments and
-paired statistical analysis rather than unsupported claims
-of alignment improvement.
+The comparison pipeline also identifies Pareto-optimal configurations
+and verifies experiment compatibility.
 
-> These are historical adapter results, not results from the
-> newly trained research-scale SFT adapter or the current
-> research-parent DPO experiment.
+### 3. Training Budget Analysis
 
-### Scoring Method Sensitivity
+The selected baseline configuration was evaluated with an extended
+500-step optimization budget.
 
-The evaluation also compares mean-token log probability
-against total completion log probability.
+| Metric | Baseline | Extended |
+|---|---:|---:|
+| Optimizer steps | 200 | 500 |
+| Learning rate | 5e-6 | 5e-6 |
+| Beta | 0.10 | 0.10 |
+| Final reward accuracy | **72.50%** | 70.00% |
+| Peak reward accuracy | **73.00%** | 72.00% |
+| First peak step | 175 | 150 |
+| Final reward margin | 0.1571 | 0.2982 |
+| Runtime | 44.85 min | 114.39 min |
+| Runtime integrity | Passed | Passed |
 
-Results at a context length of 512 tokens:
+Increasing the optimization budget improved reward margins but
+reduced final validation reward accuracy.
 
-| Model | Mean-Token Accuracy | Total Logprob Accuracy | Difference |
-|---|---:|---:|---:|
-| Base | 58.4% | 45.4% | +13.0 pp |
-| SFT | 59.0% | 45.8% | +13.2 pp |
-| DPO | 59.0% | 46.0% | +13.0 pp |
+The extended experiment required approximately 2.55 times the
+baseline runtime.
 
-The observed scoring-method differences are substantially
-larger than the differences between model variants.
+This illustrates that longer optimization and improved objective
+values do not necessarily produce better preference-ranking accuracy.
 
-This highlights the importance of controlling evaluation
-methodology, response length, and truncation when interpreting
-preference optimization experiments.
+The comparison is descriptive. Changing the optimization budget also
+changes the learning-rate schedule and warmup duration.
 
-### Context-Length Tradeoffs
+### 4. Training Dynamics
 
-Increasing the evaluation context from 512 to 2,048 tokens:
+Intermediate validation metrics were analyzed to investigate
+optimization behavior and diminishing returns.
 
-- Reduced the recorded truncation rate from 40.2% to 0%.
-- Increased evaluation runtime by approximately 35–37%.
-- Produced relatively small changes in preference accuracy.
-- Preserved the same benchmark selection and model identities.
+| Metric | Baseline | Extended |
+|---|---:|---:|
+| Peak accuracy | 73.00% | 72.00% |
+| Peak evaluation steps | 175 | 150, 175 |
+| Final accuracy | 72.50% | 70.00% |
+| Peak-to-final decline | 0.50 pp | 2.00 pp |
 
-These findings demonstrate the importance of reporting both
-evaluation quality and computational efficiency.
+The training diagnostics pipeline records:
 
-## Research-Scale DPO
+- Training and validation DPO loss.
+- Validation reward accuracy.
+- Chosen and rejected reward statistics.
+- Reward margins.
+- Gradient norms.
+- Mixed-precision loss scaling.
+- Peak versus final validation performance.
+- Scheduled checkpoint information.
 
-The current DPO experiment uses the verified research SFT
-adapter as its initialization and reference parent.
+The observed accuracy decline is consistent with diminishing
+optimization returns but does not independently establish overfitting.
 
-### Baseline Configuration
+### 5. Multi-Seed Reproducibility
 
-| Parameter | Value |
+The selected 200-step DPO configuration was replicated using
+training seeds 123 and 456.
+
+The dataset selection seed remained fixed at 42.
+
+| Seed | Reward Accuracy | Reward Margin | Runtime |
+|---:|---:|---:|---:|
+| 42 | 72.50% | 0.1571 | 44.85 min |
+| 123 | 72.00% | 0.1606 | 47.89 min |
+| 456 | 62.50% | 0.1281 | 43.71 min |
+
+| Reproducibility Statistic | Value |
+|---|---:|
+| Independent training seeds | 3 |
+| Mean validation reward accuracy | 69.00% |
+| Sample standard deviation | 5.63 pp |
+| Accuracy range | 10.00 pp |
+
+All three adapters passed an ordered dataset-content audit covering:
+
+- Training prompt hashes.
+- Training record hashes.
+- Training response hashes.
+- Validation prompt hashes.
+- Validation record hashes.
+- Validation response hashes.
+
+The audit confirmed identical recorded dataset content and ordering
+across all three training seeds.
+
+The observed variability demonstrates the limitations of drawing
+strong conclusions from single-seed optimization experiments.
+
+Three seeds provide a preliminary descriptive estimate of training
+variability, not a definitive characterization of its distribution.
+
+---
+
+## Held-Out Model Evaluation
+
+### Evaluation Protocol
+
+The final evaluation compares five model variants on the same
+contamination-audited preference benchmark.
+
+| Parameter | Configuration |
 |---|---|
-| Base model | Qwen/Qwen3-1.7B |
-| SFT parent | sft-research |
-| SFT training examples | 10,000 |
-| Preference dataset | UltraFeedback Binarized |
-| DPO training pairs | 2,000 |
-| DPO validation pairs | 200 |
-| Learning rate | 5e-6 |
-| DPO beta | 0.10 |
-| Optimizer steps | 200 |
-| Maximum sequence length | 1,024 |
-| Maximum prompt length | 512 |
-| Per-device batch size | 1 |
-| Gradient accumulation | 4 |
-| Initial FP16 loss scale | 128 |
-| Maximum gradient norm | 1.0 |
-| Warmup ratio | 0.05 |
-| Evaluation interval | 25 steps |
-| Random seed | 42 |
-| GPU accelerator | NVIDIA Tesla T4 |
+| Benchmark | ultrafeedback-clean-v1 |
+| Held-out preference pairs | 500 |
+| Maximum context length | 2,048 tokens |
+| Primary metric | Mean-token conditional log-probability accuracy |
+| Secondary metric | Total conditional log-probability accuracy |
+| Quantization | 4-bit NF4 |
+| Compute precision | FP16 |
+| Truncated preference pairs | 0 |
+| Model-pair evaluations | 2,500 |
+| Completion scoring passes | 5,000 |
+| GPU | Tesla T4 |
 
-**Current status:** baseline experiment in progress;
-final training metrics and runtime verification pending.
+All model variants use identical benchmark examples and scoring
+protocols.
 
-### Hyperparameter Sweep
+Mounted adapters are verified against their registered model
+identities before inference.
 
-The experiment infrastructure supports six controlled
-hyperparameter configurations.
+The evaluation retains per-example scores and record identities
+for paired statistical analysis.
 
-| Trial | Learning Rate | Beta | Optimizer Steps |
+### Final Results
+
+| Model | Accuracy | 95% CI | Change vs. Base |
 |---|---:|---:|---:|
-| baseline | 5e-6 | 0.10 | 200 |
-| lr-medium | 1e-5 | 0.10 | 200 |
-| lr-high | 2e-5 | 0.10 | 200 |
-| beta-low | 1e-5 | 0.05 | 200 |
-| beta-medium | 1e-5 | 0.20 | 200 |
-| beta-high | 1e-5 | 0.50 | 200 |
+| Qwen3-1.7B base | 57.20% | 52.8–61.8% | — |
+| Research SFT | 60.00% | 55.6–64.2% | +2.80 pp |
+| DPO seed 42 | 59.60% | 55.2–64.0% | +2.40 pp |
+| DPO seed 123 | 59.60% | 55.2–64.0% | +2.40 pp |
+| DPO seed 456 | 60.40% | 56.2–64.6% | +3.20 pp |
 
-All trials are designed to share the same:
+All five models completed the evaluation successfully.
 
-- Verified parent adapter.
-- Base model revision.
-- Frozen training and validation selections.
-- Training budget.
-- Random seed.
-- Context-length configuration.
-- Runtime verification requirements.
+The mean held-out preference accuracy across the three DPO
+adapters was 59.87%.
 
-Hyperparameter selection uses validation preference metrics.
-Raw DPO loss is not used to rank experiments across different
-beta values.
+The observed point estimates do not demonstrate a consistent
+improvement from DPO over research SFT.
 
-The comparison infrastructure also supports beta-normalized
-reward margins, runtime comparisons, and Pareto-frontier
-analysis.
+### Statistical Analysis
 
-The held-out evaluation benchmark is reserved for final
-model assessment rather than hyperparameter selection.
+The evaluation pipeline implements:
 
-## Training Methodology
+- Per-model bootstrap confidence intervals.
+- Paired bootstrap confidence intervals for accuracy differences.
+- 10,000 bootstrap iterations.
+- Exact McNemar tests.
+- Holm multiple-comparison correction.
+- Per-example paired correctness analysis.
+- Context truncation sensitivity analysis.
 
-### QLoRA Supervised Fine-Tuning
+| Comparison | Accuracy Difference | Holm-adjusted p |
+|---|---:|---:|
+| SFT vs. Base | +2.80 pp | 1.0000 |
+| DPO 42 vs. Base | +2.40 pp | 1.0000 |
+| DPO 123 vs. Base | +2.40 pp | 1.0000 |
+| DPO 456 vs. Base | +3.20 pp | 0.9703 |
+| DPO 42 vs. SFT | -0.40 pp | 1.0000 |
+| DPO 123 vs. SFT | -0.40 pp | 1.0000 |
+| DPO 456 vs. SFT | +0.40 pp | 1.0000 |
+| DPO 123 vs. DPO 42 | 0.00 pp | 1.0000 |
+| DPO 456 vs. DPO 42 | +0.80 pp | 1.0000 |
+| DPO 456 vs. DPO 123 | +0.80 pp | 1.0000 |
 
-AlignLab uses quantized low-rank adaptation to reduce the
-memory requirements of language model fine-tuning.
+None of the ten comparisons reached statistical significance
+after multiple-comparison correction.
 
-The SFT implementation includes:
+A lack of statistical significance does not establish model
+equivalence.
 
-- 4-bit NF4 model quantization.
-- Low-rank adapter training.
-- Configurable LoRA rank and scaling.
-- Gradient accumulation.
-- Mixed-precision training.
-- Gradient clipping.
-- Configurable FP16 loss scaling.
-- Training and validation loss monitoring.
-- Adapter and tokenizer export.
-- Dataset and experiment manifest generation.
+### Validation Versus Held-Out Performance
 
-The research SFT configuration uses LoRA rank 16 and alpha 32.
+| Seed | Validation Reward Accuracy | Held-Out Preference Accuracy |
+|---:|---:|---:|
+| 42 | 72.50% | 59.60% |
+| 123 | 72.00% | 59.60% |
+| 456 | 62.50% | 60.40% |
+| Mean | 69.00% | 59.87% |
+| Sample SD | 5.63 pp | 0.46 pp |
 
-### Direct Preference Optimization
+The validation metric measures reference-relative DPO preference
+performance, whereas the held-out metric measures absolute
+conditional likelihood ranking.
 
-DPO optimizes the policy model using preferred and rejected
-response pairs relative to a reference policy.
+The two metrics produce inconsistent model rankings and should
+not be interpreted as interchangeable measures of generalization.
 
-AlignLab implements separate policy and reference adapters
-initialized from the verified SFT parent.
+The held-out benchmark was excluded from hyperparameter selection
+and was not used to retrospectively select a training seed.
 
-Runtime audits are designed to verify:
+[View the final statistical report](results/five-model/47616685391-1/statistics.md)
 
-- Correct policy adapter initialization.
-- Correct reference adapter initialization.
-- Trainable parameter selection.
-- Optimizer parameter membership.
-- Gradient propagation.
-- Policy parameter updates.
-- Reference parameter preservation.
-- Adapter switching behavior.
-- Finite recorded training metrics.
-- Completion of the configured optimizer-step budget.
+---
 
-For standard sigmoid DPO, identical initial policy and
-reference distributions should produce an initial objective
-near ln(2), approximately 0.693.
+## Model Registry and Provenance
 
-This provides a useful initialization sanity check, but does
-not independently establish correct training behavior.
-
-## Model Registry and Lineage
-
-AlignLab maintains a versioned model registry that records
-model identities, ancestry, training profiles, publication
-metadata, and verification status.
+AlignLab maintains a structured model registry containing pinned
+base-model identities, verified adapters, immutable revisions,
+training dataset fingerprints, and parent-child relationships.
 
 ```mermaid
 flowchart TD
-    A["Qwen3-1.7B Base"]
-    B["SFT Smoke — 100 examples"]
-    C["SFT Pilot — 2,000 examples"]
-    D["SFT Research — 10,000 examples"]
-    E["DPO Smoke"]
-    F["Research DPO Baseline"]
-    G["Research DPO Sweep"]
-    H["Selected DPO Adapter"]
-
-    A --> B
-    A --> C
-    A --> D
-    B --> E
-    D --> F
-    F -. "Runtime validation" .-> G
-    G -. "Validation-based selection" .-> H
-
-    classDef verified fill:#166534,color:#ffffff,stroke:#22c55e
-    classDef active fill:#854d0e,color:#ffffff,stroke:#eab308
-    classDef planned fill:#334155,color:#ffffff,stroke:#64748b
-
-    class A,B,C,D,E verified
-    class F active
-    class G,H planned
+    A[Qwen3-1.7B Base]
+    A --> B[SFT Smoke]
+    A --> C[SFT Pilot]
+    A --> D[SFT Research]
+    D --> E[DPO Seed 42]
+    D --> F[DPO Seed 123]
+    D --> G[DPO Seed 456]
 ```
 
-| Model | Method | Status |
+### Research Model Artifacts
+
+| Model | Experiment ID | Artifact |
 |---|---|---|
-| qwen3-base | Base | Pinned |
-| sft-smoke | SFT | Verified |
-| sft-pilot | SFT | Verified |
-| sft-research | SFT | Verified and distributed |
-| dpo-smoke | DPO | Runtime validated |
-| Research DPO baseline | DPO | Experiment in progress |
+| Research SFT | sft-74e954183e67 | [Hugging Face](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-sft-research/tree/7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac) |
+| DPO seed 42 | dpo-31621bbe138c | [Hugging Face](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-dpo-research-seed-42/tree/c8fa2fd1fb7b02e4eda8762c23972663991daab0) |
+| DPO seed 123 | dpo-dac7504cd5ac | [Hugging Face](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-dpo-research-seed-123/tree/fd0442cc4dc49cc7b38d9520d590fc83c383b6fe) |
+| DPO seed 456 | dpo-a6dc6a21751f | [Hugging Face](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-dpo-research-seed-456/tree/1094f330eaeedf7858f947456441c92041549f14) |
 
-The research DPO baseline is an experiment in progress,
-not yet a verified published model.
-
-### Published SFT Adapters
-
-| Adapter | Hugging Face Repository |
-|---|---|
-| Smoke | [Qwen3 SFT Smoke](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-sft-verified) |
-| Pilot | [Qwen3 SFT Pilot](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-sft-pilot) |
-| Research | [Qwen3 SFT Research](https://huggingface.co/hamedready/alignlab-qwen3-1.7b-sft-research) |
-
-### Kaggle Adapter Distribution
-
-| Adapter | Kaggle Dataset |
-|---|---|
-| Smoke | [QLoRA Adapter](https://www.kaggle.com/datasets/hamedhani/alignlab-qlora-adapter) |
-| Pilot | [SFT Pilot Adapter](https://www.kaggle.com/datasets/hamedhani/alignlab-sft-pilot-adapter) |
-| Research | [SFT Research Adapter](https://www.kaggle.com/datasets/hamedhani/alignlab-sft-research-adapter) |
-
-Some model repositories and datasets are private and require
+Some model repositories and Kaggle datasets are private and require
 authorized access.
 
-### Immutable Research Model Identity
+### Verification Pipeline
 
-```text
-Base model:
-Qwen/Qwen3-1.7B
+Every verified research adapter is associated with:
 
-Base revision:
-70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+- Immutable base-model revision.
+- Adapter SHA-256 fingerprint.
+- Experiment manifest fingerprint.
+- Training and validation dataset manifests.
+- Training configuration.
+- Parent model identity.
+- Parent-child lineage verification.
+- Local and remote artifact verification.
+- Kaggle distribution verification.
 
-Research SFT experiment:
-sft-74e954183e67
-
-Research SFT revision:
-7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac
-
-Research SFT adapter fingerprint:
-74e954183e67adbab8afde92bb3629c7b4435d497e4df1e99e38ec21c6cec484
-
-Research SFT manifest fingerprint:
-b48715d8465b1303449d864ba0736ff9cc8bc77aabe4fd7d7501ed4180d058a2
-```
-
-The model registry prevents replacement of verified model
+The registry rejects attempts to replace previously verified model
 identities with incompatible publication metadata.
-
-## Dataset Engineering
-
-### Datasets
-
-| Dataset | Purpose |
-|---|---|
-| [Alpaca Cleaned](https://huggingface.co/datasets/yahma/alpaca-cleaned) | Supervised instruction fine-tuning |
-| [UltraFeedback Binarized](https://huggingface.co/datasets/trl-lib/ultrafeedback_binarized) | Preference optimization and evaluation |
 
 ### Dataset Integrity
 
-Dataset selection is treated as a reproducible experiment
-artifact rather than an implicit preprocessing operation.
-
-The dataset infrastructure supports:
+Dataset integrity controls include:
 
 - Pinned dataset revisions.
-- Deterministic sampling.
-- Ordered prompt fingerprints.
-- Ordered record fingerprints.
-- Training and validation manifests.
-- Exact-match overlap detection.
-- Parent-specific contamination checks.
-- Frozen preference dataset selections.
-- Benchmark identity verification.
-- Runtime dataset reconstruction and verification.
+- Deterministic dataset selection.
+- Prompt, record, and response hashing.
+- Frozen selection fingerprints.
+- Training-validation overlap detection.
+- Held-out benchmark contamination checks.
+- Cross-seed dataset-content equivalence verification.
 
-The research-parent DPO dataset contains 2,000 training pairs
-and 200 validation pairs. Its staging report records ten
-successful contamination comparisons.
+Exact-match contamination audits do not exclude semantic duplication
+or contamination during base-model pretraining.
 
-### Frozen Dataset Identity
+---
 
-```text
-Dataset:
-trl-lib/ultrafeedback_binarized
+## Experiment Orchestration
 
-Dataset revision:
-47124cb5778f5d50de1c7676a412828f3ea7c555
-
-Benchmark:
-ultrafeedback-clean-v1
-
-Benchmark selection fingerprint:
-2a97df3bf9565a3c8f73ca0e20f6492c863496fcdd17f6f03783615d8d79638c
-
-Research DPO selection fingerprint:
-886f1ce80752001c0a45a1e220c32d8137728c586bdf940c0badb30c3e0303d1
-```
-
-Exact-match contamination checks do not establish the absence
-of semantic duplication or base-model pretraining contamination.
-
-## Evaluation Framework
-
-### Preference Scoring
-
-The primary evaluation metric is preference accuracy based on
-mean conditional completion log probability.
-
-The secondary metric uses total completion log probability.
-
-The evaluation framework supports:
-
-- Shared prompt context for preferred and rejected completions.
-- Mean-token log-probability scoring.
-- Total completion log-probability scoring.
-- Explicit tie handling.
-- Completion-length tracking.
-- Prompt and completion truncation tracking.
-- Per-example correctness flags.
-- Per-example scoring margins.
-- Evaluation throughput measurements.
-- Context-length sensitivity analysis.
-
-### Statistical Evaluation
-
-The statistical evaluation infrastructure includes:
-
-| Method | Purpose |
-|---|---|
-| Wilson confidence intervals | Uncertainty in individual model accuracy |
-| Paired bootstrap | Confidence intervals for model accuracy differences |
-| Exact McNemar test | Paired hypothesis testing |
-| Holm correction | Family-wise multiple-comparison control |
-| Discordant-pair analysis | Model improvements and regressions |
-| Deterministic resampling | Reproducible statistical estimates |
-
-Paired comparisons preserve the correspondence between
-predictions on the same evaluation examples.
-
-Statistical nonsignificance is not interpreted as evidence
-of model equivalence.
-
-### Error Analysis
-
-The error-analysis framework investigates:
-
-- Preference accuracy by response length.
-- Mean-token versus total-log-probability scoring.
-- Shorter-response selection rates.
-- Length-margin correlations.
-- Truncated versus untruncated examples.
-- Base-to-SFT improvements and regressions.
-- SFT-to-DPO improvements and regressions.
-- Shared model failures.
-- Example-level correctness patterns.
-- Difficult examples ranked by scoring margins.
-
-These analyses are descriptive and do not independently
-establish causal response-length bias.
-
-## Artifact Provenance and Verification
-
-Reproducibility is a core design requirement of AlignLab.
-
-Each supported experiment can record:
-
-- Base model identifier and immutable revision.
-- Parent adapter identity.
-- Adapter fingerprint.
-- Experiment manifest fingerprint.
-- Dataset revision and selection fingerprint.
-- Training configuration.
-- Git commit identifier.
-- Source notebook SHA-256.
-- Staged notebook SHA-256.
-- Artifact file inventory.
-- Runtime verification results.
-
-The research SFT distribution includes a verified inventory
-of 15 files, including model weights, tokenizer artifacts,
-experiment metadata, and dataset manifests.
-
-### Verification Lifecycle
+GitHub Actions automates the experiment lifecycle while Kaggle
+provides GPU execution.
 
 ```mermaid
 flowchart LR
-    A["Train"] --> B["Export"]
-    B --> C["Verify Locally"]
-    C --> D["Publish"]
-    D --> E["Verify Remotely"]
-    E --> F["Register"]
-    F --> G["Distribute"]
-    G --> H["Verify Destination"]
-    H --> I["Stage Experiment"]
-    I --> J["Verify at Runtime"]
+    A[Experiment Configuration]
+    B[CPU Staging]
+    C[Integrity Validation]
+    D[GPU Authorization]
+    E[Kaggle Execution]
+    F[Result Collection]
+    G[Runtime Verification]
+    H[Artifact Publication]
+    I[Model Registry]
+    J[Dashboard]
+
+    A --> B --> C --> D --> E
+    E --> F --> G --> H --> I --> J
 ```
 
-Artifact fingerprints establish consistency with recorded
-identities. They are not a substitute for independently
-authenticated signatures or trusted execution environments.
+### Core Workflows
 
-## Interactive Research Dashboard
-
-The Streamlit application provides a read-only interface
-for exploring AlignLab experiments and artifacts.
-
-**Live dashboard:** [alignlab.streamlit.app](https://alignlab.streamlit.app)
-
-### Dashboard Features
-
-| Page | Functionality |
+| Workflow | Purpose |
 |---|---|
-| Overview | Model performance and research pipeline |
-| Model Registry | Model identities and publication status |
-| Statistical Evaluation | Confidence intervals and paired comparisons |
-| Error Analysis | Scoring associations and example-level exploration |
-| Training Diagnostics | Training curves and numerical stability |
-| Dataset Integrity | Frozen selections and contamination audits |
-| DPO Sweep | Hyperparameter configurations and comparison reports |
-| Context Sensitivity | Accuracy, truncation, and computational efficiency |
-| Model Lineage | Interactive model ancestry and provenance |
-| Experiment Tracker | Searchable experiment history and artifact comparison |
+| train-sft-profile | Configurable SFT training |
+| prepare-dpo-dataset | Frozen preference dataset selection |
+| stage-frozen-dpo-experiment | Reproducible DPO staging |
+| train-frozen-dpo-experiment | Authorized DPO GPU submission |
+| collect-frozen-dpo-results | Verified DPO result collection |
+| dpo-comparison | Hyperparameter ranking and Pareto analysis |
+| train-dpo-profile | Extended optimization-budget experiments |
+| dpo-dynamics | Training dynamics analysis |
+| stage-dpo-replication | Independent training-seed staging |
+| train-dpo-replication | Multi-seed GPU submission |
+| collect-dpo-replication | Reproducibility analysis |
+| publish-dpo-seeds | Verified Hugging Face publication |
+| register-dpo-seeds | Registry and dataset-content verification |
+| distribute-registered-adapter | Verified Kaggle distribution |
+| stage-five-model-evaluation | Held-out evaluation staging |
+| run-five-model-evaluation | GPU inference |
+| collect-five-model-evaluation | Result verification and paired statistics |
 
-The dashboard loads committed research artifacts rather
-than performing live model inference.
+GPU submission requires explicit authorization.
 
-Missing experiment results are reported as unavailable
-instead of being replaced with simulated performance data.
+Training, collection, publication, and evaluation are separate
+operations, allowing CPU-only verification without consuming
+additional GPU resources.
+
+---
+
+## Interactive Dashboard
+
+[Launch AlignLab Dashboard](https://alignlab.streamlit.app)
+
+The Streamlit application provides interactive access to model
+lineage, experiment tracking, and research results.
+
+### Research Results
+
+- Five-model held-out evaluation.
+- Preference accuracy and confidence intervals.
+- Paired statistical comparisons.
+- Hyperparameter sweep rankings.
+- Pareto-optimal configurations.
+- Training and validation learning curves.
+- Gradient and reward diagnostics.
+- Training-budget comparisons.
+- Multi-seed reproducibility.
+- Model provenance and dataset integrity.
+
+The dashboard reads collected research artifacts from the repository
+rather than relying on hardcoded experimental metrics.
+
+---
 
 ## Repository Structure
 
 ```text
 alignlab/
 ├── .github/
-│   └── workflows/           # CI and experiment orchestration
-├── .streamlit/
-│   └── config.toml          # Dashboard configuration
-├── configs/
-│   ├── model-registry.json  # Registered model identities
-│   └── dpo-sweep.json       # DPO experiment configurations
-├── kaggle/                  # Kaggle staging and execution
+│   └── workflows/          # CI and experiment orchestration
+├── configs/                # Model registry and experiment configs
 ├── notebooks/
 │   ├── 01_qlora_finetuning.ipynb
+│   ├── 02_model_evaluation.ipynb
 │   ├── 03_dpo_training.ipynb
-│   └── 04_three_way_evaluation.ipynb
-├── pages/
-│   ├── 01_Model_Lineage.py
-│   └── 02_Experiment_Tracker.py
-├── results/                 # Recorded experiment artifacts
-│   ├── three-way/
+│   ├── 04_three_way_evaluation.ipynb
+│   └── 05_grpo_training.ipynb
+├── pages/                  # Streamlit dashboard pages
+├── results/
 │   ├── sft-training/
+│   ├── dpo-experiments/
+│   ├── dpo-comparison/
+│   ├── dpo-profiles/
+│   ├── dpo-dynamics/
+│   ├── dpo-replications/
+│   ├── dpo-seed-provenance/
 │   ├── registered-distributions/
-│   ├── dpo-dataset-selection/
-│   ├── statistical-evaluation/
-│   └── error-analysis/
-├── scripts/                 # Experiment and publication CLI tools
+│   └── five-model/
+├── scripts/                # Experiment and artifact automation
 ├── src/
-│   └── alignlab/
-│       ├── data/            # Dataset preparation and selection
-│       ├── evaluation/      # Evaluation and statistical analysis
-│       ├── registry.py      # Model registry
-│       ├── dashboard.py     # Dashboard artifact utilities
-│       ├── lineage.py       # Model ancestry
-│       └── experiment_tracker.py
-├── tests/                   # Unit and integration tests
+│   └── alignlab/           # Core research library
+├── tests/                  # Unit and regression tests
 ├── streamlit_app.py
 ├── requirements.txt
 ├── pyproject.toml
@@ -647,363 +594,171 @@ alignlab/
 
 ## Installation
 
-### Requirements
-
-- Python 3.12
-- Git
-- uv
-
-Clone the repository:
-
 ```bash
 git clone https://github.com/hamedhoney/alignlab.git
 cd alignlab
-```
 
-Install the project dependencies:
-
-```bash
 uv python install 3.12
 uv sync --all-groups
 ```
 
-Run the dashboard:
+### Code Quality
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+The repository includes automated GitHub Actions validation for
+core research modules, experiment compatibility, provenance,
+model registry integrity, and dashboard functionality.
+
+### Run the Dashboard
 
 ```bash
 uv run streamlit run streamlit_app.py
 ```
 
-The dashboard does not require CUDA, GPU resources,
-or remote model credentials.
-
-## Usage
-
-### Inspect the Model Registry
-
-```bash
-uv run python scripts/manage_registry.py list
-```
-
-Inspect the research adapter:
-
-```bash
-uv run python scripts/manage_registry.py show sft-research
-```
-
-Validate the registry:
+### Validate the Model Registry
 
 ```bash
 uv run python scripts/manage_registry.py validate
 ```
 
-Inspect model ancestry:
+### Reproduce Hyperparameter Analysis
 
 ```bash
-uv run python scripts/manage_registry.py lineage dpo-smoke
-```
-
-### Verify Model Provenance
-
-```bash
-uv run python scripts/check_model_provenance.py
-```
-
-### Generate Statistical Evaluation
-
-```bash
-uv run python scripts/statistical_evaluation.py \
-  --iterations 10000 \
-  --seed 42
-```
-
-### Generate Evaluation Error Analysis
-
-```bash
-uv run python scripts/analyze_evaluation_errors.py
-```
-
-### Stage a Frozen DPO Experiment
-
-```bash
-uv run python scripts/stage_frozen_dpo_experiment.py \
+uv run python scripts/compare_dpo_experiments.py \
   --parent sft-research \
-  --trial baseline
+  --require-complete \
+  --output results/dpo-comparison/sft-research
 ```
 
-### Validate a Staged Experiment
+### GPU Experiment Execution
 
-```bash
-uv run python scripts/validate_frozen_submission.py \
-  --parent sft-research \
-  --trial baseline
-```
+GPU training and evaluation are orchestrated through GitHub Actions
+and Kaggle.
 
-Staging and submission validation do not launch GPU training.
-
-GPU execution requires explicit authorization through
-the corresponding training workflow.
-
-## CI/CD and Experiment Automation
-
-AlignLab uses GitHub Actions for software validation,
-experiment orchestration, artifact collection, and
-model publication.
-
-| Workflow | Responsibility |
-|---|---|
-| SFT profile training | Submit configurable SFT experiments |
-| Collect SFT Training Results | Collect and publish training diagnostics |
-| Publish SFT Adapter | Verify and publish model artifacts |
-| Registered SFT distribution | Distribute verified adapters to Kaggle |
-| Model registry validation | Validate model identities and lineage |
-| Frozen DPO dataset preparation | Generate contamination-controlled selections |
-| Frozen DPO staging | Build reproducible experiment notebooks |
-| Frozen DPO training | Validate and authorize GPU submission |
-| DPO diagnostics | Validate and analyze training reports |
-| DPO comparison | Compare compatible hyperparameter experiments |
-| Statistical Model Evaluation | Analyze paired benchmark predictions |
-| Evaluation Error Analysis | Analyze scoring and model regressions |
-| Dashboard CI | Validate the Streamlit application |
-| Model Lineage CI | Validate ancestry and graph construction |
-| Experiment Tracker CI | Validate artifact discovery and tracking |
-
-[View GitHub Actions](https://github.com/hamedhoney/alignlab/actions)
-
-### GPU Execution
-
-Kaggle provides the GPU execution environment, while
-GitHub Actions handles CPU-side experiment preparation,
-validation, and orchestration.
-
-This separates training workloads from the main
-software-development and evaluation infrastructure.
-
-GPU jobs require explicit authorization to avoid
-unintended accelerator usage.
-
-### Required Secrets
-
-Remote training and publication workflows may require:
+Configure the following repository secrets for authorized execution:
 
 | Secret | Purpose |
 |---|---|
-| `KAGGLE_API_TOKEN` | Kaggle notebook submission and artifact access |
-| `HF_TOKEN` | Authorized Hugging Face model access and publication |
+| KAGGLE_API_TOKEN | Kaggle notebook submission and artifact retrieval |
+| HF_TOKEN | Verified model publication and private artifact access |
 
-Credentials should be configured through GitHub Actions
-secrets or the appropriate private execution environment.
+Credentials are not embedded in notebook source code or committed
+to the repository.
 
-Never commit API tokens or authentication credentials.
+---
 
-## Testing and Software Quality
+## Research Artifacts
 
-AlignLab uses automated tests covering:
-
-- Dataset integrity and contamination detection.
-- Model registry validation.
-- Immutable model identity protection.
-- Adapter provenance.
-- Artifact fingerprint verification.
-- DPO training audits.
-- Policy and reference adapter behavior.
-- Frozen dataset selection.
-- Experiment staging and submission validation.
-- Preference scoring.
-- Statistical evaluation.
-- Hyperparameter comparison.
-- Error analysis.
-- Dashboard artifact loading.
-- Model lineage construction.
-- Experiment tracking.
-
-The project has expanded to more than 600 automated test
-cases during development.
-
-### Linting and Formatting
-
-```bash
-uv run ruff check .
-uv run ruff format --check .
-```
-
-### Test Suite
-
-```bash
-uv run pytest
-```
-
-Tests that validate experiment logic use CPU-compatible
-fixtures wherever possible.
-
-Synthetic fixtures are used for software validation and
-are not treated as actual model performance results.
-
-## Technology Stack
-
-| Category | Technologies |
+| Artifact | Location |
 |---|---|
-| Programming | Python 3.12 |
-| Deep learning | PyTorch |
-| Language models | Hugging Face Transformers |
-| Parameter-efficient training | PEFT, LoRA, QLoRA |
-| Preference optimization | TRL, DPO |
-| Quantization | bitsandbytes, NF4 |
-| Dataset processing | Hugging Face Datasets |
-| GPU execution | Kaggle, NVIDIA Tesla T4 |
-| Model distribution | Hugging Face Hub |
-| Experiment orchestration | GitHub Actions |
-| Package management | uv |
-| Testing | pytest |
-| Code quality | Ruff |
-| Data analysis | NumPy, Pandas |
-| Visualization | Plotly |
-| Dashboard | Streamlit |
-| Artifact integrity | SHA-256 |
+| SFT training diagnostics | [results/sft-training](results/sft-training) |
+| DPO experiment results | [results/dpo-experiments](results/dpo-experiments) |
+| Hyperparameter comparison | [results/dpo-comparison](results/dpo-comparison) |
+| Training budget analysis | [results/dpo-profiles](results/dpo-profiles) |
+| Training dynamics | [results/dpo-dynamics](results/dpo-dynamics) |
+| Multi-seed comparison | [results/dpo-replications](results/dpo-replications) |
+| Dataset-content audit | [results/dpo-seed-provenance](results/dpo-seed-provenance) |
+| Model distributions | [results/registered-distributions](results/registered-distributions) |
+| Held-out evaluation | [results/five-model](results/five-model) |
 
-## Research Questions
+The repository retains structured experiment configurations,
+diagnostics, evaluation outputs, verification reports, and
+statistical summaries to support reproducible offline analysis.
 
-AlignLab investigates several practical questions in
-language model post-training:
-
-1. How does supervised fine-tuning dataset size affect
-   training behavior and held-out model performance?
-
-2. Under what conditions does DPO improve preference
-   accuracy relative to supervised fine-tuning?
-
-3. How sensitive are preference optimization outcomes
-   to learning rate and beta?
-
-4. How do response length and scoring methodology
-   influence measured preference accuracy?
-
-5. How does context truncation affect evaluation quality
-   and computational efficiency?
-
-6. Can reproducible model provenance and contamination
-   controls improve confidence in alignment experiments?
-
-7. How much observed model improvement can be distinguished
-   from evaluation-sample uncertainty?
-
-## Development Roadmap
-
-### Implemented and Verified
-
-- [x] QLoRA SFT training infrastructure
-- [x] SFT smoke training
-- [x] SFT pilot training
-- [x] Research-scale SFT training
-- [x] DPO smoke-test runtime validation
-- [x] Model registry and lineage
-- [x] Verified SFT adapter publication
-- [x] Verified research adapter distribution
-- [x] Historical three-way preference evaluation
-- [x] Context-length sensitivity experiments
-- [x] Benchmark identity recovery
-- [x] Frozen research DPO dataset selection
-- [x] Research-parent DPO notebook staging
-- [x] Research-parent submission validation
-- [x] Streamlit dashboard deployment
-
-### Implemented Infrastructure
-
-- [x] DPO hyperparameter sweep planning
-- [x] Controlled GPU submission workflow
-- [x] Offline DPO training diagnostics
-- [x] Hyperparameter comparison engine
-- [x] Paired statistical evaluation framework
-- [x] Response-length and error analysis framework
-- [x] Interactive model lineage explorer
-- [x] Centralized experiment tracker
-
-### Current Experiments
-
-- [ ] Research-parent DPO baseline completion
-- [ ] Baseline runtime integrity verification
-- [ ] Remaining DPO hyperparameter trials
-- [ ] Validation-based hyperparameter selection
-- [ ] Final research adapter publication
-- [ ] Independent held-out model comparison
-- [ ] Publication of final statistical findings
-
-### Future Research
-
-- [ ] Multi-seed experiment aggregation
-- [ ] Independent benchmark expansion
-- [ ] Generation-based instruction-following evaluation
-- [ ] Reward-model-based evaluation
-- [ ] Semantic contamination detection
-- [ ] Group Relative Policy Optimization (GRPO)
-- [ ] Reinforcement learning with verifiable rewards
-- [ ] Automated reward-function verification
-- [ ] Additional model architectures
-- [ ] Distributed training experiments
+---
 
 ## Limitations
 
-AlignLab is an experimental research platform rather than
-a production language model service.
+- Experiments are conducted using a single 1.7B-parameter model family.
+- DPO hyperparameter trials use a relatively small preference dataset.
+- Three independent training seeds provide limited evidence about
+  training variability.
+- Validation reward accuracy and absolute held-out preference
+  accuracy measure different quantities.
+- Conditional likelihood ranking is not equivalent to human-assessed
+  generation quality.
+- The 500-pair benchmark limits statistical power.
+- Bootstrap intervals condition on the trained models and assume
+  independent benchmark pairs.
+- Exact-match contamination audits cannot exclude semantic overlap
+  or base-model pretraining contamination.
+- Training-budget comparisons also change the learning-rate schedule.
+- Quantized inference may differ from full-precision inference.
+- Automatic remote checkpoint recovery remains deferred.
+- No statistically significant improvement over the base or SFT
+  model was established in the final paired comparisons.
 
-Current limitations include:
+## Roadmap
 
-- Experiments primarily use a single base model family.
-- Historical preference improvements are modest.
-- Preference scoring does not establish open-ended
-  instruction-following or generation quality.
-- Different SFT validation datasets prevent direct
-  statistical ranking of training profiles.
-- Single-seed experiments do not quantify training variability.
-- Exact-match contamination checks cannot rule out semantic
-  overlap or base-model pretraining contamination.
-- Logged gradient observations do not capture every
-  optimizer step.
-- Artifact hashes establish recorded consistency rather
-  than independent cryptographic authentication.
-- Kaggle dataset version pinning remains incomplete;
-  runtime artifact verification is therefore essential.
-- Research-parent DPO performance remains pending.
+### Completed
 
-Negative results and methodological limitations are retained
-as part of the experimental record.
+- [x] Parameter-efficient supervised fine-tuning
+- [x] Verified SFT adapter publication
+- [x] Direct Preference Optimization
+- [x] Frozen preference dataset selection
+- [x] Dataset contamination audits
+- [x] DPO hyperparameter optimization
+- [x] Extended training-budget experiments
+- [x] Training dynamics analysis
+- [x] Multi-seed reproducibility
+- [x] Verified DPO adapter publication
+- [x] Model registry integration
+- [x] Verified Kaggle adapter distribution
+- [x] Five-model held-out evaluation
+- [x] Paired bootstrap confidence intervals
+- [x] Exact McNemar tests
+- [x] Holm multiple-comparison correction
 
-## References
+### Current Development
 
-1. Hu, E. J., et al. (2022). LoRA: Low-Rank Adaptation
-   of Large Language Models.
-   [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)
+- [ ] Research dashboard deployment validation
+- [ ] Consolidated research findings report
+- [ ] Expanded automated evaluation regression coverage
 
-2. Dettmers, T., et al. (2023). QLoRA: Efficient
-   Finetuning of Quantized LLMs.
-   [arXiv:2305.14314](https://arxiv.org/abs/2305.14314)
+### Future Research
 
-3. Rafailov, R., et al. (2023). Direct Preference
-   Optimization: Your Language Model is Secretly
-   a Reward Model.
-   [arXiv:2305.18290](https://arxiv.org/abs/2305.18290)
+- [ ] Group Relative Policy Optimization (GRPO)
+- [ ] Verifiable reward functions
+- [ ] Mathematical reasoning evaluation
+- [ ] SFT versus DPO versus GRPO comparison
+- [ ] Larger preference optimization datasets
+- [ ] Expanded multi-seed experiments
+- [ ] Additional model families
+- [ ] Generation-based evaluation
+- [ ] Automated remote checkpoint recovery
+- [ ] Training efficiency and inference benchmarking
 
-4. Cui, G., et al. (2024). UltraFeedback: Boosting
-   Language Models with Scaled AI Feedback.
-   [arXiv:2310.01377](https://arxiv.org/abs/2310.01377)
+---
 
-5. Yang, A., et al. (2025). Qwen3 Technical Report.
-   [arXiv:2505.09388](https://arxiv.org/abs/2505.09388)
+## Research Conclusion
+
+AlignLab demonstrates a reproducible approach to language model
+post-training that integrates controlled experimentation,
+model provenance, automated GPU orchestration, and statistical
+evaluation.
+
+The completed experiments show that improvements in training
+objectives and reference-relative validation metrics do not
+necessarily translate into improvements on independent preference
+benchmarks.
+
+The platform provides a foundation for investigating more advanced
+alignment methods while preserving experimental transparency,
+artifact integrity, and reproducibility.
 
 ## Author
 
 **Hamed Hani, Ph.D.**
 
-Research and engineering interests include machine learning,
-large language model alignment, computational modeling,
-scientific computing, and reproducible AI systems.
+Research interests include machine learning, language model
+post-training, computational modeling, scientific computing,
+and reproducible AI engineering.
 
-- [GitHub](https://github.com/hamedhoney)
-- [Hugging Face](https://huggingface.co/hamedready)
-- [Kaggle](https://www.kaggle.com/hamedhani)
-
----
-
-AlignLab combines LLM post-training research with
-reproducible machine learning engineering, emphasizing
-verified artifacts, controlled experiments, automated
-testing, and transparent evaluation.
+[GitHub](https://github.com/hamedhoney) |
+[Hugging Face](https://huggingface.co/hamedready) |
+[Kaggle](https://www.kaggle.com/hamedhani)
