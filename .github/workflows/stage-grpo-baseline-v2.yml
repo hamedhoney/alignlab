@@ -1,0 +1,40 @@
+name: Stage GRPO Baseline V2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run --no-sync python scripts/manage_registry.py validate
+      - name: Stage evaluation
+        run: |
+          uv run --no-sync python scripts/stage_grpo_baseline_v2.py \
+            --output artifacts/grpo-baseline \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Compile staged notebook cells
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('artifacts/grpo-baseline')
+          notebook = json.loads((root / 'grpo_baseline.ipynb').read_text())
+          for index, cell in enumerate(notebook['cells']):
+              code = ''.join(cell['source'])
+              if not code.startswith('%'):
+                  compile(code, f'cell-{index}', 'exec')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grpo-baseline-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/grpo-baseline/
+          if-no-files-found: error
+      - run: |
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/grpo-baseline/stage_report.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
