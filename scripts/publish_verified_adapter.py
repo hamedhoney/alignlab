@@ -27,6 +27,10 @@ def find_adapter(root: Path) -> Path:
         if any(part.startswith("checkpoint-") for part in directory.parts):
             continue
 
+        # The resolved SFT parent is a reference, not a final export.
+        if "verified_sft_parent" in directory.relative_to(root).parts:
+            continue
+
         if not (directory / "adapter_model.safetensors").is_file():
             continue
 

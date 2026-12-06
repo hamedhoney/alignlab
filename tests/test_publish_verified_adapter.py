@@ -77,3 +77,26 @@ def test_reject_unverified_legacy_adapter(tmp_path):
         match="Experiment manifest missing",
     ):
         publisher.validate_adapter(adapter, "sft")
+
+
+def test_ignore_verified_sft_parent(tmp_path):
+    adapter = create_adapter(tmp_path / "alignlab-dpo" / "adapter")
+    create_adapter(tmp_path / "alignlab-dpo" / "verified_sft_parent")
+
+    assert publisher.find_adapter(tmp_path) == adapter
+
+
+def test_parent_only_is_not_final_adapter(tmp_path):
+    create_adapter(tmp_path / "verified_sft_parent")
+
+    with pytest.raises(RuntimeError, match="found 0"):
+        publisher.find_adapter(tmp_path)
+
+
+def test_parent_does_not_hide_ambiguous_exports(tmp_path):
+    create_adapter(tmp_path / "verified_sft_parent")
+    create_adapter(tmp_path / "adapter-one")
+    create_adapter(tmp_path / "adapter-two")
+
+    with pytest.raises(RuntimeError, match="found 2"):
+        publisher.find_adapter(tmp_path)
