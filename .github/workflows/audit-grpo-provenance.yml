@@ -1,0 +1,46 @@
+name: Audit GRPO Provenance
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alignlab-grpo-provenance
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run --no-sync pytest tests/test_grpo_provenance.py tests/test_grpo_dataset.py -v
+      - run: uv run --no-sync python scripts/audit_grpo_provenance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grpo-provenance-${{ github.run_id }}
+          path: results/grpo-provenance/audit.json
+          if-no-files-found: warn
+      - name: Publish verified audit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/grpo-provenance/audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'results: verify GRPO cross-dataset provenance'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Summary
+        if: always()
+        run: |
+          if test -f results/grpo-provenance/audit.json; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat results/grpo-provenance/audit.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
