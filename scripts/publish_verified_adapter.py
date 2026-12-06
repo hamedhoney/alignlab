@@ -184,6 +184,14 @@ def download_adapter(
     if cache_parent.is_dir() and not any(cache_parent.iterdir()):
         cache_parent.rmdir()
 
+    # Hub-generated metadata is not part of the exported adapter inventory.
+    # Preserve it if the original manifest explicitly records it.
+    manifest = load_experiment_manifest(path)
+    attributes = path / ".gitattributes"
+    if ".gitattributes" not in manifest["adapter"]["files"]:
+        if attributes.is_file() and not attributes.is_symlink():
+            attributes.unlink()
+
     return path
 
 
@@ -286,12 +294,6 @@ def publish_adapter(
             temporary_dir / "published",
             token,
         )
-
-        # Hugging Face may create repository metadata automatically.
-        attributes = remote_dir / ".gitattributes"
-
-        if attributes.is_file() and ".gitattributes" not in local_files:
-            attributes.unlink()
 
         remote_report = validate_adapter(
             remote_dir,

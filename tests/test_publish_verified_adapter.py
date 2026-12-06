@@ -100,3 +100,22 @@ def test_parent_does_not_hide_ambiguous_exports(tmp_path):
 
     with pytest.raises(RuntimeError, match="found 2"):
         publisher.find_adapter(tmp_path)
+
+
+@pytest.mark.parametrize("recorded", [True, False])
+def test_download_hub_metadata(tmp_path, monkeypatch, recorded):
+    root = create_adapter(tmp_path / "download")
+    attributes = root / ".gitattributes"
+    attributes.write_text("*.safetensors filter=lfs\n", encoding="utf-8")
+    extra = root / "unexpected.txt"
+    extra.write_text("unexpected", encoding="utf-8")
+    files = {".gitattributes": "recorded"} if recorded else {}
+    monkeypatch.setattr(publisher, "snapshot_download", lambda **kwargs: str(root))
+    monkeypatch.setattr(
+        publisher, "load_experiment_manifest", lambda path: {"adapter": {"files": files}}
+    )
+
+    assert publisher.download_adapter("owner/model", "revision", root, "token") == root
+    assert attributes.exists() is recorded
+    assert extra.is_file()
+    assert (root / "adapter_model.safetensors").read_bytes() == b"synthetic-weights"
