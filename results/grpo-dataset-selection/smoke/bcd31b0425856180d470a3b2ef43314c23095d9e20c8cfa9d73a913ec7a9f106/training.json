@@ -1,0 +1,578 @@
+[
+  {
+    "source_split": "train",
+    "source_index": 1458,
+    "question": "Stefan goes to a restaurant to eat dinner with his family. They order an appetizer that costs $10 and 4 entrees that are $20 each. If they tip 20% of the total for the waiter, what is the total amount of money that they spend at the restaurant?",
+    "answer": "108",
+    "question_hash": "8c7287c38909bf63f680eed61916b1b7bee9a9461b90478126ab08dcd8096013",
+    "record_hash": "cc05dffe4c9f72275a20dae910415b1d4fc02dab595b83fefc6a93dd84255ff4",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Stefan goes to a restaurant to eat dinner with his family. They order an appetizer that costs $10 and 4 entrees that are $20 each. If they tip 20% of the total for the waiter, what is the total amount of money that they spend at the restaurant?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3620,
+    "question": "The gauge on a water tank shows that the tank is 1/3 full of water. To fill the tank, 16 gallons of water are added. How many gallons of water does the tank hold when full?",
+    "answer": "24",
+    "question_hash": "9209e4aa0169115688586ff741691c14b08c3417f87fd7b3fbd5f8f59326b2ad",
+    "record_hash": "b26abfc1ee68c06432e4309c631a6dd9114021d8ab5dfa9539157969df193e45",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "The gauge on a water tank shows that the tank is 1/3 full of water. To fill the tank, 16 gallons of water are added. How many gallons of water does the tank hold when full?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6312,
+    "question": "Ben has 8 apples more than Phillip does. Tom has three eighths as many apples at Ben has. If Phillip has 40 apples, how many apples does Tom have?",
+    "answer": "18",
+    "question_hash": "9e17d58f115a2dd3db880c4a5aa29d72c6d54d757d38370695e13ed6ad509f9a",
+    "record_hash": "17b314785922d81c7123ee93f8eca86ccbb0f9652b52e3d5998d52b63aee8f42",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Ben has 8 apples more than Phillip does. Tom has three eighths as many apples at Ben has. If Phillip has 40 apples, how many apples does Tom have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4833,
+    "question": "John wants to start a zoo.  He has 15 snakes.  He has twice as many monkeys as he does snakes.  He has 5 fewer lions than he does monkeys.   John has 8 more pandas than he does lions.  John has 1/3 as many dogs as he does pandas.  How many total animals does John have?",
+    "answer": "114",
+    "question_hash": "355c548928d3728d8677b3b993e1a978c845547b875f287d868de19bfb145a74",
+    "record_hash": "05b4c85b446599c2a05aee712c1e48ee89c6d13055c40c29817d2af3ff8fc71c",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John wants to start a zoo.  He has 15 snakes.  He has twice as many monkeys as he does snakes.  He has 5 fewer lions than he does monkeys.   John has 8 more pandas than he does lions.  John has 1/3 as many dogs as he does pandas.  How many total animals does John have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5032,
+    "question": "A portable battery charger can fully charge a smartphone in 26 minutes or a tablet in 53 minutes. Ana charged her tablet fully and her phone halfway. How many minutes did it take?",
+    "answer": "66",
+    "question_hash": "8dc8d7b5142a52fc755a85f9e0c855c680bf0bdb9db03c31bef90705c73e6255",
+    "record_hash": "b76bb0d14f247d27e34eab00594d7d92929d8bb747658eee6f00cfcb9fc0b1a9",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "A portable battery charger can fully charge a smartphone in 26 minutes or a tablet in 53 minutes. Ana charged her tablet fully and her phone halfway. How many minutes did it take?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1914,
+    "question": "Darla needs to pay $4/watt of electricity for 300 watts of electricity, plus a $150 late fee. How much does she pay in total?",
+    "answer": "1350",
+    "question_hash": "cf0c8e30c11be3aa1f87cf14a80f3a1fb2711bf90c4d3aa986b8d4b1bfa23b41",
+    "record_hash": "e566dae419af7c7d5afc5604ff40716331233c76add77a7c946c53c0a31df651",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Darla needs to pay $4/watt of electricity for 300 watts of electricity, plus a $150 late fee. How much does she pay in total?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1258,
+    "question": "There have been 15 \"Where's Waldo?\" books published. Each book has 30 puzzles to find Waldo. The average person takes 3 minutes to find Waldo in a puzzle. How long would it take to find every Waldo?",
+    "answer": "1350",
+    "question_hash": "33bfc31b1a7886a9583866e701789b196953eba862694704f3c79a3cb87ee8a8",
+    "record_hash": "c66e991d68ef78711c75ff1f50570e6ee1b7e4006c703bd301ed6162b3fd89fc",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There have been 15 \"Where's Waldo?\" books published. Each book has 30 puzzles to find Waldo. The average person takes 3 minutes to find Waldo in a puzzle. How long would it take to find every Waldo?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5173,
+    "question": "Bart makes a mixtape.  The first side has 6 songs.  The second side has 4 songs.  Each song is 4 minutes.  How long is the total tape?",
+    "answer": "40",
+    "question_hash": "68d629126e39f26eedd8c9831dd20b50aa805d66366911d56d0e1982a124007b",
+    "record_hash": "91a978a80a84c831b0261ebf87206861d6b415419525c2659bddee7e9fd27156",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Bart makes a mixtape.  The first side has 6 songs.  The second side has 4 songs.  Each song is 4 minutes.  How long is the total tape?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3457,
+    "question": "An old pirate wants to leave his treasure on an island. He has 3500 gold coins. He wants to spread this equally across 5 chests. Additionally, he will put a total of 500 silver coins and twice as many bronze coins as silver, all distributed equally across the chests. How many coins in total will be in each chest?",
+    "answer": "1000",
+    "question_hash": "059fdaef66543ca1efa8926edf56663e4aaa6ded2fe9e7fa586585cf48c0be55",
+    "record_hash": "5a6dde168e5ed406872062c38c0dc814a97b5e43d876ccedefd7fa1fc91e8826",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "An old pirate wants to leave his treasure on an island. He has 3500 gold coins. He wants to spread this equally across 5 chests. Additionally, he will put a total of 500 silver coins and twice as many bronze coins as silver, all distributed equally across the chests. How many coins in total will be in each chest?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3341,
+    "question": "New York recorded 5000 new coronavirus cases on a particular week. In the second week, half as many new coronaviruses cases as the first week was recorded by the state. In the third week, 2000 more cases were recorded in the state. What is the total number of recorded new coronaviruses in the state after the three weeks?",
+    "answer": "9500",
+    "question_hash": "595a975d73f8eba31db9d841743421b2bec5ca00819eaf6abed338bcc4de06bc",
+    "record_hash": "3a55e1ceea947c89c7750b0b35aa8e4c92f8591ade41c32f594d1e768d082528",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "New York recorded 5000 new coronavirus cases on a particular week. In the second week, half as many new coronaviruses cases as the first week was recorded by the state. In the third week, 2000 more cases were recorded in the state. What is the total number of recorded new coronaviruses in the state after the three weeks?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1740,
+    "question": "Brady will make $450 more in a year than Dwayne. If Dwayne makes $1,500 in a year, how much will Brady and Dwayne make combined in a year?",
+    "answer": "3450",
+    "question_hash": "e966c7960f6e67c3358bdedf52e3bd83d5063852903456a733d9cad84bfa06e2",
+    "record_hash": "374ba71fa84b5b02c67ff38fc454cc5860a952047cea6858928cb545d968d28b",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Brady will make $450 more in a year than Dwayne. If Dwayne makes $1,500 in a year, how much will Brady and Dwayne make combined in a year?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1770,
+    "question": "Carolyn is planning out her final essay. The introduction will be 450 words, the conclusion will be triple the length of the introduction, and each of the four body sections will be the same length. If her essay has to be 5000 words total, how long is each section?",
+    "answer": "800",
+    "question_hash": "010d6013dc93e1a728f8cf793983bce35856a3c8df19ba5582502611ced8164a",
+    "record_hash": "c39359c37f1b857a4007ba707d551ffe4a2ed2196650d9f2d232c81a575fa819",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Carolyn is planning out her final essay. The introduction will be 450 words, the conclusion will be triple the length of the introduction, and each of the four body sections will be the same length. If her essay has to be 5000 words total, how long is each section?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6698,
+    "question": "Marie has 98 unread messages on her phone. She decides to clear them by reading 20 messages a day. However, she also gets 6 new messages a day. How many days will it take her to read all her unread messages?",
+    "answer": "7",
+    "question_hash": "e3d8e5175820f18228f8a09b97b3f839be9e3d6f03dd50ab5902a1c17157e036",
+    "record_hash": "1b9fa6c76a695b8532bf2d3416dfebcb21a8c03e657db31fcfeedfd47a440794",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Marie has 98 unread messages on her phone. She decides to clear them by reading 20 messages a day. However, she also gets 6 new messages a day. How many days will it take her to read all her unread messages?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4207,
+    "question": "Mitzel spent 35% of her allowance. If she spent $14, how much money is left in her allowance?",
+    "answer": "26",
+    "question_hash": "f4ee6528f213314d8733346e585d1731f430dd6c06e8f70c9f4aa05b5a655b58",
+    "record_hash": "cb57fe4e0dc12e8ad64214cc826af5284c59b1a5c7275f7c00dccd4b8fe6719b",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Mitzel spent 35% of her allowance. If she spent $14, how much money is left in her allowance?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7373,
+    "question": "Hank reads the newspaper every morning, 5 days a week for 30 minutes.  He reads part of a novel every evening, 5 days a week, for 1 hour.  He doubles his reading time on Saturday and Sundays.  How many minutes does Hank spend reading in 1 week?",
+    "answer": "810",
+    "question_hash": "86aa545ad2d0ef9832f99675ecc9686362d6d8e302207bcf3d6439578d0580bd",
+    "record_hash": "c4c6db94feb6f7583054c5d4e9d65096d9296033d56989a9be9597fc18cf4667",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Hank reads the newspaper every morning, 5 days a week for 30 minutes.  He reads part of a novel every evening, 5 days a week, for 1 hour.  He doubles his reading time on Saturday and Sundays.  How many minutes does Hank spend reading in 1 week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5862,
+    "question": "Arnold owns three cars. The first car averages 50 miles per gallon of gas. The second car averages 10 miles per gallon of gas. And the third car averages 15 miles per gallon of gas. He splits his 450-mile monthly driving mileage equally amongst his three cars.  If gas costs $2 per gallon, how much does he spend on gas each month?",
+    "answer": "56",
+    "question_hash": "e26e18cef99cf973167009951d6a7956bdab33085a9fe10541d8d7f458e14a7e",
+    "record_hash": "342555f4b22f589ec1bcdfee8656fa7964fdc5553ee495e2aed854d956cd0533",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Arnold owns three cars. The first car averages 50 miles per gallon of gas. The second car averages 10 miles per gallon of gas. And the third car averages 15 miles per gallon of gas. He splits his 450-mile monthly driving mileage equally amongst his three cars.  If gas costs $2 per gallon, how much does he spend on gas each month?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3248,
+    "question": "There are 180 students in ninth grade. 1/4 of them bombed their finals because they were going through difficult breakups. 1/3rd of the rest didn't show up to take the test, and another 20 got less than a D. How many students passed their finals?",
+    "answer": "70",
+    "question_hash": "45d2e27b475d7c5e0b6c7bc3b18dcb5e25c134e1c16705306c6084c2be5468b4",
+    "record_hash": "cce87b2d5a541bc72047b4296144164d29369bf557ed07c61560b769169a1f62",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There are 180 students in ninth grade. 1/4 of them bombed their finals because they were going through difficult breakups. 1/3rd of the rest didn't show up to take the test, and another 20 got less than a D. How many students passed their finals?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5189,
+    "question": "4 friends are running a 4 x 100 relay race.  Mary ran first and took twice as long as Susan.  Susan ran second and she took 10 seconds longer than Jen.  Jen ran third and finished in 30 seconds.  Tiffany ran the last leg and finished in 7 seconds less than Mary.  How many seconds did it take the team to finish the race?",
+    "answer": "223",
+    "question_hash": "cfd83c2def38158bbc38bbe052d13fd92e869ecf4b8a6ccb196c3bcbc6176923",
+    "record_hash": "fe9534204630486cdf8180a500ae1f78785b208c706afaf1b9660ff54b4c03b5",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "4 friends are running a 4 x 100 relay race.  Mary ran first and took twice as long as Susan.  Susan ran second and she took 10 seconds longer than Jen.  Jen ran third and finished in 30 seconds.  Tiffany ran the last leg and finished in 7 seconds less than Mary.  How many seconds did it take the team to finish the race?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4307,
+    "question": "Mr. Maximilian has a rental building that he collects rent from every month. The number of units in the building is 100. If the building is 3/4 occupied for a whole year, and each resident of the building pays a rent of $400, calculate the amount of money Mr. Maximilian receives in that year.",
+    "answer": "360000",
+    "question_hash": "3eb471b5e37314a317eba7bc2c3a3939c9b11f18f8cda7b60e39696d93653349",
+    "record_hash": "586085f5877dd9a07d4ba68fded54b12698578ffb9ef9f585feb162cda1ea9c9",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Mr. Maximilian has a rental building that he collects rent from every month. The number of units in the building is 100. If the building is 3/4 occupied for a whole year, and each resident of the building pays a rent of $400, calculate the amount of money Mr. Maximilian receives in that year."
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4225,
+    "question": "When Jason plays the video game, Duty for Ashes, his mission to slay the dragon hoard requires that he fire his weapon on average every 15 seconds.   And each time he fires his weapon, his power-fire setting allows him to shoot a flame for 5 seconds.  On average, how many seconds per minute does Jason shoot flames at the dragon hoard?",
+    "answer": "20",
+    "question_hash": "2c2cbb6f060ca901a369148c7d9d51d271d914aab3f54bd12f062c1c7b021edd",
+    "record_hash": "82b30102247e3b7d8163a120c540a8cc9940b67e914f69716f516f52066dc5c5",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "When Jason plays the video game, Duty for Ashes, his mission to slay the dragon hoard requires that he fire his weapon on average every 15 seconds.   And each time he fires his weapon, his power-fire setting allows him to shoot a flame for 5 seconds.  On average, how many seconds per minute does Jason shoot flames at the dragon hoard?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6644,
+    "question": "Thomas, Toby, and Rebecca worked a total of 157 hours in one week.  Thomas worked x hours.  Toby worked 10 hours less than twice what Thomas worked, and Rebecca worked 8 hours less than Toby.  How many hours did Rebecca work?",
+    "answer": "56",
+    "question_hash": "22d1af20a5745afbfc92cdfd1661ce269e9afa546343d4bbd993f1407ba755ab",
+    "record_hash": "b454909718e8384e55e6234500f435e1f4b897ebca7baded0aa0ead08b3a6610",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Thomas, Toby, and Rebecca worked a total of 157 hours in one week.  Thomas worked x hours.  Toby worked 10 hours less than twice what Thomas worked, and Rebecca worked 8 hours less than Toby.  How many hours did Rebecca work?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3103,
+    "question": "Taegan goes to a carnival where she wins tickets from each of the 5 carnival games and also finds 5 tickets on the floor. Each ticket is worth $3. In total, she has tickets that total a value of $30. If Taegan won an equal number of tickets from each of the games, how many tickets did she win from each game?",
+    "answer": "1",
+    "question_hash": "ad07d0e9f801a71269e7bb08ce8bb3281b1e5821e415afc914b675a9a2006370",
+    "record_hash": "fdb69b4f93396a6152f333a96e00bff7e78b8d8ccb2962f3e7c678fcb7723700",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Taegan goes to a carnival where she wins tickets from each of the 5 carnival games and also finds 5 tickets on the floor. Each ticket is worth $3. In total, she has tickets that total a value of $30. If Taegan won an equal number of tickets from each of the games, how many tickets did she win from each game?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4439,
+    "question": "Corna wants to buy a shirt. The store buys the shirt for $20, but charges 30% for profit. However, the shirt is on sale for 50% off the selling price. What is the price now?",
+    "answer": "13",
+    "question_hash": "395183ee7e3539b71e17699835d3dc7f0fbaf3ea13c773ec0fe373990ac9ea2d",
+    "record_hash": "6eaf313ce297122a37af2cd63b66d0ff571d51ee138ccfc7286e5de6de3fd6ea",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Corna wants to buy a shirt. The store buys the shirt for $20, but charges 30% for profit. However, the shirt is on sale for 50% off the selling price. What is the price now?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4700,
+    "question": "McKenna has 34 stuffed animals. Kenley has twice as many as McKenna.  Tenly has 5 more than Kenley . How many stuffed animals do the three girls have in all?",
+    "answer": "175",
+    "question_hash": "fb55a69453de03b9ca61f17059ffcffd8419a67b00ce472c1127c7c11ad4f332",
+    "record_hash": "4c4ac3a7410ca56e2a882ec5611bf660fe890e9620a7eb4c94c45d229a0e3a22",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "McKenna has 34 stuffed animals. Kenley has twice as many as McKenna.  Tenly has 5 more than Kenley . How many stuffed animals do the three girls have in all?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 862,
+    "question": "5 squirrels collected 575 acorns. If each squirrel needs 130 acorns to get through the winter, how many more acorns does each squirrel need to collect?",
+    "answer": "15",
+    "question_hash": "0b869e44be1f1007825f35c025ef5d1a47cc63f670b2cc0ccb23ac9517780a2c",
+    "record_hash": "1f7dfc9924212a46ed2675cc7d4fe997b40062587b760680f224fb7f257025e4",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "5 squirrels collected 575 acorns. If each squirrel needs 130 acorns to get through the winter, how many more acorns does each squirrel need to collect?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6453,
+    "question": "Allie's making guacamole for a party. Each batch requires 4 avocados and serves about 6 people. If 42 people are going to be at the party including her, how many avocados does she need?",
+    "answer": "28",
+    "question_hash": "8c7ece00d23a54769a3432a0655a465d85855226adbb64bf3ef023bd22c16d4f",
+    "record_hash": "d4ed06f7150a0f02bff483d36e9f7d76b5c9504dff089091ca5a104c7137de1c",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Allie's making guacamole for a party. Each batch requires 4 avocados and serves about 6 people. If 42 people are going to be at the party including her, how many avocados does she need?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3161,
+    "question": "It was Trevor's job to collect fresh eggs from the family's 4 chickens every morning.   He got 4 eggs from Gertrude and 3 eggs from Blanche.  Nancy laid 2 eggs as did Martha.  On the way, he dropped 2 eggs.  How many eggs did Trevor have left?",
+    "answer": "9",
+    "question_hash": "da9f900b89083b2b1705a7da360505c2a175de120350698907ce57e1422f323d",
+    "record_hash": "f9d47e202b463cd723d57a92affcb9789f66cf7f45ad78bf4d7d7f2618d06384",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "It was Trevor's job to collect fresh eggs from the family's 4 chickens every morning.   He got 4 eggs from Gertrude and 3 eggs from Blanche.  Nancy laid 2 eggs as did Martha.  On the way, he dropped 2 eggs.  How many eggs did Trevor have left?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7162,
+    "question": "The chicken crossed the road to get to the other side twice for the thrill of it. The first time, it had to dodge 23 speeding cars. The second time, a person tried to catch it and accidentally pulled out twice as many feathers as the number of cars the chicken had dodged. The chicken had 5263 feathers before its thrill-seeking road crossings. How many feathers did it have afterward?",
+    "answer": "5217",
+    "question_hash": "819b725ec1465b142d7213e85972b0edea02e2bd9fbf904737edc9214be20508",
+    "record_hash": "902cdd45d428cd4083127af56ab15faadee98ba8087e37cf29afaed42f2aaf40",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "The chicken crossed the road to get to the other side twice for the thrill of it. The first time, it had to dodge 23 speeding cars. The second time, a person tried to catch it and accidentally pulled out twice as many feathers as the number of cars the chicken had dodged. The chicken had 5263 feathers before its thrill-seeking road crossings. How many feathers did it have afterward?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3938,
+    "question": "Frank invites his friends over to play video games. He bakes a pan of brownies before he arrives. He cuts 6 even columns and 3 even rows into the pan of brownies. If there are 6 people, including Frank, in total, how many brownies can they each eat?",
+    "answer": "3",
+    "question_hash": "9a20afb136e76609dd4d5dcb83852789cd5a78c5e8b2d75e648dbf4115d923b4",
+    "record_hash": "bfd99541c08afad2ced067db4cf56718d0f80638e81dd6e9688c3eb14706124a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Frank invites his friends over to play video games. He bakes a pan of brownies before he arrives. He cuts 6 even columns and 3 even rows into the pan of brownies. If there are 6 people, including Frank, in total, how many brownies can they each eat?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3205,
+    "question": "Jason's dog has a tail that's half the length of its body, and a head that's 1/6 the length of its body. If the dog is 30 inches long overall, how long is its tail?",
+    "answer": "9",
+    "question_hash": "b9863935f02e74f29b20de43820c687626e2da76bf7d47eabf1fa3006bea55f4",
+    "record_hash": "a359cebd46e084dc1ecf14489e26a494248d8b8e3971bab72cf8dfeee83fb9b0",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jason's dog has a tail that's half the length of its body, and a head that's 1/6 the length of its body. If the dog is 30 inches long overall, how long is its tail?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1660,
+    "question": "There are 14 green papayas on the papaya tree.  On Friday, two of the fruits turned yellow.  On Sunday, twice as many fruits as on Friday turn yellow.  How many green papayas are left on the tree?",
+    "answer": "8",
+    "question_hash": "a37de7f81c9920acff6df880e1e09146e18dd951edbd5667d8089a7b7b87f04e",
+    "record_hash": "de2c85cf1cf2e825db72ed85941824c92eede927c25a1acc3f94a82e9e689228",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There are 14 green papayas on the papaya tree.  On Friday, two of the fruits turned yellow.  On Sunday, twice as many fruits as on Friday turn yellow.  How many green papayas are left on the tree?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3753,
+    "question": "Out of 804 senior high school students, 75% passed their exams and so got their degree. The rest failed. How many didn't pass their exams?",
+    "answer": "201",
+    "question_hash": "2a1aeb85980d35caa0a7bab307325611f9148f4d00785ea0e53aca448ec8a433",
+    "record_hash": "5b405f80f0a57c043012a6def6c1190b008127cd9853b8b08eef5d9f1a119758",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Out of 804 senior high school students, 75% passed their exams and so got their degree. The rest failed. How many didn't pass their exams?"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "manifests/test.json": "90b68294c401b3f5f2475f6ad62cddbd556c5cc65a5494ab6b4c3291a789f13c",
+  "manifests/training.json": "fb048c04a9bb9758f502d9cdacd396c415b7c21b1fc9e27c0f1013ae3e6740a1",
+  "manifests/validation.json": "88c83b68a0b89a44c1932144f213c9c18d16dd1f514d1060033d388faf856f81",
+  "selection.json": "81b870cc25c10b14b9a0a6e4298ee43c099cc5a3bc1d96b9edae05a3675e3278",
+  "training.json": "7b7497ad544cbc43769a45ea865f2f0515c1153e0979458a19a0e2197ebf746f",
+  "validation.json": "64b8757a03edad18c0cc433e27e44c7f307bca140afa434e2b9d8d8f689d9ea7"
+}

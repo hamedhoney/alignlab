@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "experiment_type": "frozen_grpo_dataset",
+  "profile": "smoke",
+  "dataset_id": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dataset_configuration": "main",
+  "selection_seed": 42,
+  "training_examples": 32,
+  "validation_examples": 16,
+  "test_examples": 1319,
+  "system_prompt": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'.",
+  "manifests": {
+    "training": "d174ceb443deced60353e748b10ef228da6603b22fab5f365b42cdc65a74a742",
+    "validation": "e88d7da9f2a80dc2d18157bcffb3550c1a54352052e0f4480459aa8340ed0951",
+    "test": "d9e1bcbf2959917ffea7c678eccc4e3f8508e6176a4e1cbddc7cd3e99a351c22"
+  },
+  "contamination_audit": {
+    "training_validation": {
+      "question_overlap_count": 0,
+      "record_overlap_count": 0,
+      "question_overlap": [],
+      "record_overlap": [],
+      "passed": true
+    },
+    "training_test": {
+      "question_overlap_count": 0,
+      "record_overlap_count": 0,
+      "question_overlap": [],
+      "record_overlap": [],
+      "passed": true
+    },
+    "validation_test": {
+      "question_overlap_count": 0,
+      "record_overlap_count": 0,
+      "question_overlap": [],
+      "record_overlap": [],
+      "passed": true
+    }
+  },
+  "passed": true,
+  "selection_fingerprint": "bcd31b0425856180d470a3b2ef43314c23095d9e20c8cfa9d73a913ec7a9f106"
+}

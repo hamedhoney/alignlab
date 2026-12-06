@@ -1,0 +1,1154 @@
+[
+  {
+    "source_split": "train",
+    "source_index": 770,
+    "question": "Based on a 2008 study, children 6–11 years old spend 45 minutes each day watching television. How many hours do these children watch television in 2 weeks if they are allowed to watch television 4 days a week?",
+    "answer": "6",
+    "question_hash": "09e0fd916d504ff4c6412a7f9084dd7bb7f383f421c1004b1d6aad115a1a890b",
+    "record_hash": "53955f0e029e5b8ac7f97ba105205e906fc0b1c1b9fd823515cb53af544d804a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Based on a 2008 study, children 6–11 years old spend 45 minutes each day watching television. How many hours do these children watch television in 2 weeks if they are allowed to watch television 4 days a week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 515,
+    "question": "Annie is trying to figure out whether it's safe to drive her truck. For every 3 degrees the temperature drops below 32 degrees, Annie's chances of skidding on ice increase 5%. If she goes into a skid, she has a 40% of regaining control. Otherwise, she'll have a serious accident. If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives?",
+    "answer": "24",
+    "question_hash": "4b4badd2334c21d6585ba9e650b8f66849ba93daeed643336ffc3583463846f9",
+    "record_hash": "c0243b3331aa06a02d5a8598ca0ef08b5dad3367887b5c5257bf4c1a68d17e3f",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Annie is trying to figure out whether it's safe to drive her truck. For every 3 degrees the temperature drops below 32 degrees, Annie's chances of skidding on ice increase 5%. If she goes into a skid, she has a 40% of regaining control. Otherwise, she'll have a serious accident. If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5600,
+    "question": "Charles is moving from Springfield, which has 482,653 people, to Greenville, which has 119,666 fewer people. What is the total population of Springfield and Greenville?",
+    "answer": "845640",
+    "question_hash": "a2769f7c3bde863971ee54e3bc7f26a876ef1d3276cdbe8291d6684f310c8612",
+    "record_hash": "707131a95a9a8f99a6a2c7ce7a9d6da5516dbc4c23c0e2765549c251e500ab81",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Charles is moving from Springfield, which has 482,653 people, to Greenville, which has 119,666 fewer people. What is the total population of Springfield and Greenville?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7242,
+    "question": "John drinks 1.5 gallons of water a day.  How many quarts does he drink a week?",
+    "answer": "42",
+    "question_hash": "2922a8a548dcc0bbd5747ac275b906ebcc23bdaf6a01eba16d816d890af218c9",
+    "record_hash": "fc678022b1c7eb998289ee94326e06fe3562dd5adeb0cf0c10ac8fc2fc8c27c6",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John drinks 1.5 gallons of water a day.  How many quarts does he drink a week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7405,
+    "question": "Agatha has $60 to spend on a new bike. She spends $15 on the frame, and $25 on the front wheel. What does she have left, in dollars, to spend on a seat and handlebar tape?",
+    "answer": "20",
+    "question_hash": "b156f605b6bd87a292f3e6ae8cb2fc842a3781ce9656bdbb7172d170bf9859bc",
+    "record_hash": "3d380d7cb23496ae4ead2f9471ced05180ea168f1496c8d5a275d721c6fb74e1",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Agatha has $60 to spend on a new bike. She spends $15 on the frame, and $25 on the front wheel. What does she have left, in dollars, to spend on a seat and handlebar tape?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4949,
+    "question": "Françoise sells pots of lily of the valley to fund humanitarian work. She buys them at €12 each and sells them at a 25% higher cost. How much will she give back to the association by selling 150 pots of lily of the valley?",
+    "answer": "450",
+    "question_hash": "e82df6feee78ce2924f9d7ea9b0142857d818039a2fb98c108c598e9d6bfcdba",
+    "record_hash": "0ab13aabef096fd9d2d1a32992e445ce779c6b63869f3dae75d66fd70a54d2ef",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Françoise sells pots of lily of the valley to fund humanitarian work. She buys them at €12 each and sells them at a 25% higher cost. How much will she give back to the association by selling 150 pots of lily of the valley?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3079,
+    "question": "For the summer, the clothing store has a 50% discount for all items. On Wednesdays, there is an additional $10.00 off on all jeans after the summer discount is applied.  Before the sales tax applies, the cost of a pair of jeans is $14.50. How much was the original cost for the jeans before all the discounts?",
+    "answer": "49",
+    "question_hash": "c6bd517fd7c7cbf92c245c20bea41ea0e764e67b0c6a38924eb1da0d8b4b5d44",
+    "record_hash": "2a43321d356c345e2b5a18e1b3789337f9159349beab1818abfdf8f977f33163",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "For the summer, the clothing store has a 50% discount for all items. On Wednesdays, there is an additional $10.00 off on all jeans after the summer discount is applied.  Before the sales tax applies, the cost of a pair of jeans is $14.50. How much was the original cost for the jeans before all the discounts?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2749,
+    "question": "Alex and his friend had a free throw contest. Alex made 8 baskets. Sandra made three times as many baskets as Alex and Hector made two times the number of baskets that Sandra made. How many baskets did they make in total?",
+    "answer": "80",
+    "question_hash": "45cfda90780584dd6366584e68f1dc20d7eebd42591d99c98a4545ad50583f7f",
+    "record_hash": "2a3f200edb0ba6c8050923ffeaeaa163a723a4cc0255d9ffe282c674b0c4499e",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Alex and his friend had a free throw contest. Alex made 8 baskets. Sandra made three times as many baskets as Alex and Hector made two times the number of baskets that Sandra made. How many baskets did they make in total?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6258,
+    "question": "Jordan has a new hit song on Spotify. 3 months are left in the year, and she currently has 60,000 listens. If the number of listens per month doubles, how many listens will the song have by the end of the year?",
+    "answer": "900000",
+    "question_hash": "656dd9d0ece14ab5ee5f48a96fd81bab297fa4ada8d6b1d8ecfd89644f75f024",
+    "record_hash": "1a1a3fa18d8898a80167a187f9137416b558279b9460b6d86237aaec7f6bd0c8",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jordan has a new hit song on Spotify. 3 months are left in the year, and she currently has 60,000 listens. If the number of listens per month doubles, how many listens will the song have by the end of the year?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 775,
+    "question": "Three buckets are holding different fruits. Bucket A has 4 more pieces of fruit than bucket B while bucket B has 3 more pieces of fruit than bucket C. If bucket C has 9 pieces of fruit, how many pieces of fruit are in all 3 buckets?",
+    "answer": "37",
+    "question_hash": "e46bfea0146423dee9c5c7c8cfb4c03b8a2229b489f03593b460b26fe451ab46",
+    "record_hash": "15513603389b12ff8d8853b43a3a4e0e74019e709f657f026ad1825f7fc18f72",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Three buckets are holding different fruits. Bucket A has 4 more pieces of fruit than bucket B while bucket B has 3 more pieces of fruit than bucket C. If bucket C has 9 pieces of fruit, how many pieces of fruit are in all 3 buckets?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5755,
+    "question": "John is twice as old as Mary and half as old as Tonya. If Tanya is 60, what is their average age?",
+    "answer": "35",
+    "question_hash": "2917ee7995a3514a2ba8f1abed12950d654d6711ffdd332a526fccca962ba8db",
+    "record_hash": "cc061ac3c54c7da9c8bd562de76f90b4ad697cc943421fc38ed154a55fa9fd33",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John is twice as old as Mary and half as old as Tonya. If Tanya is 60, what is their average age?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5775,
+    "question": "There are 30 spaces for each vehicle in a parking lot. A caravan takes up a total of 2 spaces of parking space. How many vehicles can still park if there are 3 caravans currently parking?",
+    "answer": "24",
+    "question_hash": "a3e721f5b941a6a66ccd7110eb920cf8ee6682d2b612bb1ecad57fe6986d4b3b",
+    "record_hash": "1d1825996eb22e74ff0140f8841dd30a531de35d6763f76d58d84027a79dd4bc",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There are 30 spaces for each vehicle in a parking lot. A caravan takes up a total of 2 spaces of parking space. How many vehicles can still park if there are 3 caravans currently parking?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2980,
+    "question": "At his craftwork store, Howard has a collection of 70 wooden bowls where he rewards two to his customers for every 10 they buy. If he had 20 customers that day, half of whom bought 20 bowls each, calculate the number of bowls remaining in the rewards collection.",
+    "answer": "30",
+    "question_hash": "a4f4238cd0a07d55af622458dd8e06b049af437e1fe3c080b5411966c9874bec",
+    "record_hash": "83fe421321979bbb17f8a8c39d800d62d74c67d1e7cd02746758044f2844c27d",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "At his craftwork store, Howard has a collection of 70 wooden bowls where he rewards two to his customers for every 10 they buy. If he had 20 customers that day, half of whom bought 20 bowls each, calculate the number of bowls remaining in the rewards collection."
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2223,
+    "question": "Elyse had 100 pieces of gum. She gave half to her brother Rick. He gave half of his to his friend Shane. Shane chewed 11 pieces of gum. How many pieces does Shane have left?",
+    "answer": "14",
+    "question_hash": "043a0522962fbb3117fb33f639f084146822c5f2b08c990b29660a2fcfd0737f",
+    "record_hash": "ab57faa4ac74cc67c0e1af9d7aab1ed9e5ccda610664e37896b7ce1ffc8b47e6",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Elyse had 100 pieces of gum. She gave half to her brother Rick. He gave half of his to his friend Shane. Shane chewed 11 pieces of gum. How many pieces does Shane have left?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5668,
+    "question": "Stacy bought two packs of printer paper for the office. Each pack has 240 sheets of paper. Her office prints 80 one-page documents per day. How many days will the printer paper last her office?",
+    "answer": "6",
+    "question_hash": "ef20eee7ffd3ac9d8e41e3962f3513c8ccb53039f222f23e5899a0edb395506a",
+    "record_hash": "617320740f26bf608d09d63bee8453f0b1bf91ecfc13bacf540f4a583b776625",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Stacy bought two packs of printer paper for the office. Each pack has 240 sheets of paper. Her office prints 80 one-page documents per day. How many days will the printer paper last her office?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5128,
+    "question": "James pays $1000 for advertising.  It brought 100 customers to his site and 80% of those bought something at the store that cost $25.  How much profit does he gain from the ad?",
+    "answer": "1000",
+    "question_hash": "a6b38633c2604b321fb12082cd6fc42f965fad9a313008f59540cf53c16a4ac3",
+    "record_hash": "289e0a66bf8b84e1deabd9b4595ad184ed85af4adf23819033ef327e3c0270ab",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "James pays $1000 for advertising.  It brought 100 customers to his site and 80% of those bought something at the store that cost $25.  How much profit does he gain from the ad?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5452,
+    "question": "On a monthly basis, Esperanza pays $600 in rent, 3/5 as much money on food as she pays on rent and her mortgage bill costs three times the amount of money she spends on food. If she saves $2000 and also pays the equivalent of 2/5 of her savings in taxes, calculate her gross monthly salary.",
+    "answer": "4840",
+    "question_hash": "78c8f396cde05e8840bb4090007034bf770a6d3cb79972f0ddc9032dc270a454",
+    "record_hash": "25ce6d54d1495be7255708ac47cc711423a16caa615e05a138437f00777ddb9f",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "On a monthly basis, Esperanza pays $600 in rent, 3/5 as much money on food as she pays on rent and her mortgage bill costs three times the amount of money she spends on food. If she saves $2000 and also pays the equivalent of 2/5 of her savings in taxes, calculate her gross monthly salary."
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3046,
+    "question": "Kekai is running a sundae booth at the carnival. On Monday, he makes a total of 40 sundaes, and he puts 6 m&ms on each sundae. On Tuesday, he makes a total of 20 sundaes, and he puts 10 m&ms on each sundae. If each m&m pack contains 40 m&ms, how many m&m packs does Kekai use?",
+    "answer": "11",
+    "question_hash": "0a4c1dd8d3bfee993e8b98584d73c614690fe4aa963d9309fb839cdc7ee765dc",
+    "record_hash": "6dc084c41bcbc7579df49d6a5e7a4054f6382c451033c961225f2d1df6eeac39",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Kekai is running a sundae booth at the carnival. On Monday, he makes a total of 40 sundaes, and he puts 6 m&ms on each sundae. On Tuesday, he makes a total of 20 sundaes, and he puts 10 m&ms on each sundae. If each m&m pack contains 40 m&ms, how many m&m packs does Kekai use?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5121,
+    "question": "Andrea needs 45 rhinestones to finish an art project. She bought a third of what she needed and found a fifth of what she needed in her supplies. How many rhinestones does she still need?",
+    "answer": "21",
+    "question_hash": "89fc8409711870395411364ee87fdfe6f2207f8198a6d23f259ea9bdb914bead",
+    "record_hash": "6255bcb4e4bf8c6a1091ec7ff39db65969c8e2dd21ea05644f5e5aeddaab9c03",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Andrea needs 45 rhinestones to finish an art project. She bought a third of what she needed and found a fifth of what she needed in her supplies. How many rhinestones does she still need?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6070,
+    "question": "Luigi bought four pizzas for $80.  Each pizza was cut into 5 pieces.  How much did each piece of pizza cost, in dollars?",
+    "answer": "4",
+    "question_hash": "184ed090a9911ca72b700c8b71ec491af9c6f0578d6fe74813001695550511df",
+    "record_hash": "77cec8519af9fb6c157546e8c8e96d4b6ff4d262f85ff4047ab575788f3d7bce",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Luigi bought four pizzas for $80.  Each pizza was cut into 5 pieces.  How much did each piece of pizza cost, in dollars?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1699,
+    "question": "A garden is filled with 105 flowers of various colors. There are twice as many red flowers as orange. There are five fewer yellow flowers than red. If there are 10 orange flowers, how many pink and purple flowers are there if they have the same amount and there are no other colors?",
+    "answer": "30",
+    "question_hash": "d1aa449826b734f63cd92781a29e2c9046d4474494855c82a41b1eda01afbcd2",
+    "record_hash": "5bc0f6046c9b089ece3266caf161bebd1860cd6ebc4b18f8e313ef93c51de4d0",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "A garden is filled with 105 flowers of various colors. There are twice as many red flowers as orange. There are five fewer yellow flowers than red. If there are 10 orange flowers, how many pink and purple flowers are there if they have the same amount and there are no other colors?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6181,
+    "question": "Antonia is trying to improve her health by buying supplements. She has a 7-day pill box she wants to fill. She buys 5 different supplements. 3 of the bottles have 120 pills in them each. 2 of the bottles have 30 pills each. After Antonia has filled her pillbox with one pill of each supplement for 2 weeks, how many pills total does she have left from all 5 bottles?",
+    "answer": "350",
+    "question_hash": "3526eff6d4913d307b8876861bcfff9cb6d82a4061a61008791de4870753321b",
+    "record_hash": "cfccd20bdd72ed729d3c99cd7aceeb12d85c1f3a96358003acd807930c233ec7",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Antonia is trying to improve her health by buying supplements. She has a 7-day pill box she wants to fill. She buys 5 different supplements. 3 of the bottles have 120 pills in them each. 2 of the bottles have 30 pills each. After Antonia has filled her pillbox with one pill of each supplement for 2 weeks, how many pills total does she have left from all 5 bottles?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2074,
+    "question": "Samanta is planning a party for her friend Marta. She decided to raise some money among the guests she invited, to buy Marta a gift. Every participant gave Samanta $5 for this purpose and she herself put in $10. The gift cost was lower than expected, so there was $15 leftover. What was the price of the gift, if there were 12 guests invited?",
+    "answer": "55",
+    "question_hash": "68a12984ae74c779b0e5ffcb84c18daf6d6b2cb207c575609259aec5508e715b",
+    "record_hash": "00242cb96bdbb71f4d4faeba86ff660e5a660aba4f5e7d6e8e1704baf298fd65",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Samanta is planning a party for her friend Marta. She decided to raise some money among the guests she invited, to buy Marta a gift. Every participant gave Samanta $5 for this purpose and she herself put in $10. The gift cost was lower than expected, so there was $15 leftover. What was the price of the gift, if there were 12 guests invited?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1983,
+    "question": "Janet buys 3 pounds of broccoli for $4 a pound, 3 oranges for $0.75 each, a cabbage for $3.75, a pound of bacon for $3, and two pounds of chicken for $3 a pound. What percentage of her grocery budget did she spend on meat, rounded to the nearest percent?",
+    "answer": "33",
+    "question_hash": "f6dc32f71f987d50c04eedbb848d9bf676251258c7bfc490b29561e49fe4d95b",
+    "record_hash": "da0ba3c46accaf45583bda947d5f13308efcb40a0bf57828dbcadc4cb63a9742",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Janet buys 3 pounds of broccoli for $4 a pound, 3 oranges for $0.75 each, a cabbage for $3.75, a pound of bacon for $3, and two pounds of chicken for $3 a pound. What percentage of her grocery budget did she spend on meat, rounded to the nearest percent?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1441,
+    "question": "James takes a spinning class 3 times a week.  He works out for 1.5 hours each class and burns 7 calories per minute.  How many calories does he burn per week?",
+    "answer": "1890",
+    "question_hash": "5fb6b85407b57ee3cb7f787c27941e896e2dfe71f4f5a0168f1fd906ac0bf3d1",
+    "record_hash": "f0fe12dca0f3c1296d814327593c23fde94d489ecd93ccfb43e974711c770ca3",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "James takes a spinning class 3 times a week.  He works out for 1.5 hours each class and burns 7 calories per minute.  How many calories does he burn per week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5818,
+    "question": "Tommy is looking at his change collection. He has 10 more dimes than pennies. He has twice as many nickels as dimes. He has 4 quarters. He has 10 times as many pennies as quarters. How many nickels does he have?",
+    "answer": "100",
+    "question_hash": "b6e9f01860714afd09711685dad5f3a2147312d62adfe020678f3b8e79bfc263",
+    "record_hash": "1aabe5e24e303018697e47d029e074c35ff08d607b402e4463652cabc0bb2b51",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Tommy is looking at his change collection. He has 10 more dimes than pennies. He has twice as many nickels as dimes. He has 4 quarters. He has 10 times as many pennies as quarters. How many nickels does he have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 663,
+    "question": "A rectangular flowerbed in the city park is 4 meters wide. Its length is 1 meter less than twice its width. The government wants to fence the flowerbed. How many meters of fence are needed?",
+    "answer": "22",
+    "question_hash": "b233485a9f4121291a72c9ef142d8bce81debfb431ff3b1c564f2353ae3a5dba",
+    "record_hash": "3181c708715ffd161b20e3c1119aa0269eb037ca2a37b7de544c54329d8d5777",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "A rectangular flowerbed in the city park is 4 meters wide. Its length is 1 meter less than twice its width. The government wants to fence the flowerbed. How many meters of fence are needed?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1328,
+    "question": "Daniel owns a textile company. Every Monday he delivers 20 yards of fabric, and every Tuesday he delivers twice the amount of fabric he delivers on Monday. Every Wednesday, he delivers 1/4 of the amount of fabric he delivers on Tuesday. If each yard of fabric costs $2 and each yard of yarn costs $3, how much does he earn from Monday to Wednesday?",
+    "answer": "140",
+    "question_hash": "e07ca31cfd849cb8dcd0c27dbecb257f25f0b223942221b4930035c99c665765",
+    "record_hash": "d92087788d9911baed9c3da28ce6773bde42810ca963af519f890589ca1d5174",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Daniel owns a textile company. Every Monday he delivers 20 yards of fabric, and every Tuesday he delivers twice the amount of fabric he delivers on Monday. Every Wednesday, he delivers 1/4 of the amount of fabric he delivers on Tuesday. If each yard of fabric costs $2 and each yard of yarn costs $3, how much does he earn from Monday to Wednesday?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3257,
+    "question": "There are 50 passengers on a bus.  At the first stop, 16 more passengers get on the bus. On the other stops, 22 passengers get off the bus and 5 passengers more get on the bus. How many passengers are there on the bus in total at the last station?",
+    "answer": "49",
+    "question_hash": "77b8d26615eeaa951d593d24df040319727d0b73dbab4ea100a65d88df6ac9ce",
+    "record_hash": "6f32c7e9cc0f33bcd6b0618bf0fef80fcc8e8e5e82311a15f4c4f151d26689b4",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There are 50 passengers on a bus.  At the first stop, 16 more passengers get on the bus. On the other stops, 22 passengers get off the bus and 5 passengers more get on the bus. How many passengers are there on the bus in total at the last station?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3250,
+    "question": "James splits 4 packs of stickers that have 30 stickers each.  Each sticker cost $.10.  If his friend pays for half how much did James pay?",
+    "answer": "6",
+    "question_hash": "7baacc2b35fa59e360e682adc277bb874a4e3cbc9abc760f5951831a39739220",
+    "record_hash": "131fdcd9aed10d7dd8c7cbc6ceea7733f2dc4224ad3d05b6bcf635633f4348bb",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "James splits 4 packs of stickers that have 30 stickers each.  Each sticker cost $.10.  If his friend pays for half how much did James pay?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 95,
+    "question": "Alice has 20 quarters. She wants to exchange them for nickels and so she goes to the bank. After getting back from the bank, she discovers that 20% of the nickels are iron nickels worth $3 each. What is the total value of her money now?",
+    "answer": "64",
+    "question_hash": "1ef1fedfd0de0f6117952e26f59ed5bee1b6672c8c288b1fcbaf09c714a956cc",
+    "record_hash": "0661652af348fbb0e60c8859d8cb5d851e23b05dd90a95ddf176f15209c6f232",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Alice has 20 quarters. She wants to exchange them for nickels and so she goes to the bank. After getting back from the bank, she discovers that 20% of the nickels are iron nickels worth $3 each. What is the total value of her money now?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2497,
+    "question": "Tim won a $100 raffle.  He gave away 20% to his friend.  How much did he keep?",
+    "answer": "80",
+    "question_hash": "94553245dbafcdb78c4624c640205a28260b6e499ea716897f0bca665af21687",
+    "record_hash": "3029be8178881398bec67a77849926a75fe45af18dcfa2ff46b651c60fa6f158",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Tim won a $100 raffle.  He gave away 20% to his friend.  How much did he keep?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5098,
+    "question": "Elon has 10 more teslas than Sam who has half the number of teslas as Chris. Chris has 6 teslas. How many teslas does Elon have?",
+    "answer": "13",
+    "question_hash": "03e6076fa4f05d1d29b1db1f2531e986748c1124a4160200c801ba8a3e6f6241",
+    "record_hash": "16feb9123b5d88da923cea2273280a6b31c4dc3df171b056014db9d50382e6ee",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Elon has 10 more teslas than Sam who has half the number of teslas as Chris. Chris has 6 teslas. How many teslas does Elon have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1879,
+    "question": "On their way driving to Los Angeles, Benjamin and James see lots of billboard ads. Curious, Benjamin starts to count how many they see. In the first hour once he starts counting he counts 17 billboards. In the second hour once he starts counting he sees 20 billboards. In the third hour he sees 23 billboards. James asks Benjamin the average number of billboards they've seen per hour. What should Benjamin tell him?",
+    "answer": "20",
+    "question_hash": "fe6d29c341f951d6e5e743b8cae0ca8264c61efd74b80719b6da0360bf243c7c",
+    "record_hash": "81d3f65dc6df3806fa8d637232601aa441a91bb1fba04a542aa1bc1196d12e5d",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "On their way driving to Los Angeles, Benjamin and James see lots of billboard ads. Curious, Benjamin starts to count how many they see. In the first hour once he starts counting he counts 17 billboards. In the second hour once he starts counting he sees 20 billboards. In the third hour he sees 23 billboards. James asks Benjamin the average number of billboards they've seen per hour. What should Benjamin tell him?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5909,
+    "question": "Jordan noticed that there are 2 cars in his driveway that each have 4 wheels.  There are 2 bikes and a trash can that each have 2 wheels.  There is also a tricycle and a pair of old roller skates.  How many wheels are there?",
+    "answer": "25",
+    "question_hash": "195664fc7b6fe57b59a80ab79043a5b0f2c53d53b20a6934834e9038b65c11be",
+    "record_hash": "634bd105b0fca1b607bfb46fe96cbed706c5e0cbd1335d20252446e3c21b3ae8",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jordan noticed that there are 2 cars in his driveway that each have 4 wheels.  There are 2 bikes and a trash can that each have 2 wheels.  There is also a tricycle and a pair of old roller skates.  How many wheels are there?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7154,
+    "question": "Isabella and Alexis went to the mall to buy some pants and dresses. Alexis bought 3 times more pants and dresses than Isabella. If Alexis bought 21 pairs of pants and 18 dresses, how many pairs of pants and dresses did Isabella buy in total?",
+    "answer": "13",
+    "question_hash": "8b401eff3a10e550e6c703c6b51bec1382571e23d441fec5b9c4d752b1ab0e35",
+    "record_hash": "8c53d5b69bef382dd7963dfcc0e0c96b6a640637fac43373ba1f56260dfb1a93",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Isabella and Alexis went to the mall to buy some pants and dresses. Alexis bought 3 times more pants and dresses than Isabella. If Alexis bought 21 pairs of pants and 18 dresses, how many pairs of pants and dresses did Isabella buy in total?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5497,
+    "question": "Jimmy wants to play in the inflatable swimming pool in his backyard. The swimming pool is empty and the garage is locked, so he cannot use the hose to fill the pool. He finds a 2 gallon bucket and calculates that it takes 20 seconds to fill the bucket from the tap and carry it to the pool where he pours in the water. If the pool holds 84 gallons of water, how many minutes will it take Jimmy to fill the pool?",
+    "answer": "14",
+    "question_hash": "fc18eefb999b9e333665870bd89dbe8a2c36a4bab077cd218d49312b1fe03ffd",
+    "record_hash": "2d8134fa689e14fadbb67d6e2f14ef835eb975d23db7757e3126b7103da44f14",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jimmy wants to play in the inflatable swimming pool in his backyard. The swimming pool is empty and the garage is locked, so he cannot use the hose to fill the pool. He finds a 2 gallon bucket and calculates that it takes 20 seconds to fill the bucket from the tap and carry it to the pool where he pours in the water. If the pool holds 84 gallons of water, how many minutes will it take Jimmy to fill the pool?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3224,
+    "question": "Stephen rides his bicycle to church.  During the first third of his trip, he travels at a speed of 16 miles per hour. During the second third of his trip, riding uphill, he travels a speed of 12 miles per hour.  During the last third of his trip, he rides downhill at a speed of 20 miles per hour.  If each third of his trip takes 15 minutes, what is the distance Stephen rides his bicycle to church, in miles?",
+    "answer": "12",
+    "question_hash": "9c193ff457bd4857f46de83c7b8594157245e56c5a8b451ec72f07ed4a2edd92",
+    "record_hash": "491bc34a58c48c410e0cfd45fc9b754371ed5756f73b0fbfe506e534c0d7299d",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Stephen rides his bicycle to church.  During the first third of his trip, he travels at a speed of 16 miles per hour. During the second third of his trip, riding uphill, he travels a speed of 12 miles per hour.  During the last third of his trip, he rides downhill at a speed of 20 miles per hour.  If each third of his trip takes 15 minutes, what is the distance Stephen rides his bicycle to church, in miles?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 1859,
+    "question": "If Janet reads 80 pages a day and Belinda reads 30 pages a day, how many more pages does Janet read in 6 weeks?",
+    "answer": "2100",
+    "question_hash": "a0ba160c78fb23bd859db3762000c00db1aadefb8f95a91c0415ccb6a7b5bb58",
+    "record_hash": "689f42a101ceb59365424e32a21eeff51f2d6f6889f4bccc42b2fa4856cd2a2a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "If Janet reads 80 pages a day and Belinda reads 30 pages a day, how many more pages does Janet read in 6 weeks?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4573,
+    "question": "The ratio of boys to girls in a classroom is 3:5. If there are 4 more girls than boys, how many students are in the classroom?",
+    "answer": "16",
+    "question_hash": "75abaef930438935bedaa329c59145e49acb82afc44db9eeb79e7782b4e69eaf",
+    "record_hash": "3996d1fa8e74c59a86d84850aeb8cbebd848e9fa1128d0294df1cc4ac91d3cd6",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "The ratio of boys to girls in a classroom is 3:5. If there are 4 more girls than boys, how many students are in the classroom?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 423,
+    "question": "Mom went shopping at the market. She left with €55. She bought 2 packs of bananas for €4 each, pears for €2, asparagus for €6 and finally a chicken for €11. How much money does Mom have left?",
+    "answer": "28",
+    "question_hash": "ed750dd4bf3054a66c376f6ef12cbb3b6047dab80eb3cfd9a38f2fa39d9afeee",
+    "record_hash": "24117d96d3362f96e1a2f43c463fd478d208e37e64994c7b05ffe4d891636fa2",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Mom went shopping at the market. She left with €55. She bought 2 packs of bananas for €4 each, pears for €2, asparagus for €6 and finally a chicken for €11. How much money does Mom have left?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4303,
+    "question": "Jeffrey owns a poultry farm with 12 hens. For every 3 hens, there is 1 rooster. Each hen has 5 chicks. How many chickens are there in all?",
+    "answer": "76",
+    "question_hash": "c45d5d55c9bf74f81281b35d147277697444f37cc42d64d0722190ac2fdd1197",
+    "record_hash": "87a7963cea03b79ca547eac628bc7f39608620e315009af4974a43b62483630b",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jeffrey owns a poultry farm with 12 hens. For every 3 hens, there is 1 rooster. Each hen has 5 chicks. How many chickens are there in all?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 87,
+    "question": "John's cow weighs 400 pounds.  It increased its weight to 1.5 times its starting weight.  He is able to sell the cow for $3 per pound.  How much more is it worth after gaining the weight?",
+    "answer": "600",
+    "question_hash": "f3847dbc4ab2f7832a4188a6b51c672b6cd8dbd900bc73679d0d1a167919c941",
+    "record_hash": "1e4ade9d6150785b7316c6bf176e5c0b8be35c2e2d79bcaf5e747590db2f5208",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John's cow weighs 400 pounds.  It increased its weight to 1.5 times its starting weight.  He is able to sell the cow for $3 per pound.  How much more is it worth after gaining the weight?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7077,
+    "question": "Boston had .5 feet of snow on the first day of winter.  The next day they got an additional 8 inches.  Over the next 2 days, 2 inches of the snow melted.  On the fifth day, they received another 2 times the amount of snow they received on the first day.  How many feet of snow do they now have?",
+    "answer": "2",
+    "question_hash": "6ec4ec2bad7360c5abafeac961c0757d35b5031e3d9a4a2ccdd5249fc7a46596",
+    "record_hash": "809ced60e67df0c1e5b494c86519c9cb9f4699f8a1a438990653f0b6ff8c4cc2",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Boston had .5 feet of snow on the first day of winter.  The next day they got an additional 8 inches.  Over the next 2 days, 2 inches of the snow melted.  On the fifth day, they received another 2 times the amount of snow they received on the first day.  How many feet of snow do they now have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6966,
+    "question": "Darnell pays $12 for unlimited texting and calling on his phone each month. An alternative phone plan would charge $1 per 30 texts and $3 per 20 minutes of calls per month. Darnell sends 60 texts and spends 60 minutes on the phone each month. How many dollars less would he pay on the alternative plan?",
+    "answer": "1",
+    "question_hash": "7269e3dd469a68ade2b292e05ec0e568581533d2ed8ac8e23a0e573ede704d25",
+    "record_hash": "618522de90aad1a69de2cd28bcc211acad9e823ee93fc83987725407c4284a4d",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Darnell pays $12 for unlimited texting and calling on his phone each month. An alternative phone plan would charge $1 per 30 texts and $3 per 20 minutes of calls per month. Darnell sends 60 texts and spends 60 minutes on the phone each month. How many dollars less would he pay on the alternative plan?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6854,
+    "question": "A TV show has been going on for 14 years. Out of those 14 years, 8 seasons had 15 episodes, 4 seasons had 20 episodes, and 2 seasons had 12 episodes. What is the average number of episodes per year?",
+    "answer": "16",
+    "question_hash": "52a2794036196f690f633257e674c8abb06674244d6b88a05440b2fe5c00ccae",
+    "record_hash": "9098e623d87b277e6f7853c69a8aee1141908db0c1f2d5e2c78bc5bd52e3302e",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "A TV show has been going on for 14 years. Out of those 14 years, 8 seasons had 15 episodes, 4 seasons had 20 episodes, and 2 seasons had 12 episodes. What is the average number of episodes per year?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6638,
+    "question": "Milton has some books about zoology and 4 times as many books about botany. If he has 80 books total, how many zoology books does he have?",
+    "answer": "16",
+    "question_hash": "66de7176602d56b5d9356fb4a69ba6329302b567a818bd64fb263a80610d93c2",
+    "record_hash": "440251415dd79b34fa74896d880ca8519c2fbaad8e7fbb2b287bb4d34a3b31d4",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Milton has some books about zoology and 4 times as many books about botany. If he has 80 books total, how many zoology books does he have?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6213,
+    "question": "Sally bought 3 photograph frames, each costing her $3. She paid with a $20 bill. How much change did she get?",
+    "answer": "11",
+    "question_hash": "0b54011be090352423b46d2f449d0c456f5dfc79ae7d154b7e2fc2aa589ad7f0",
+    "record_hash": "90e29c3570b7ea42ee53ba6c035674bcbdb2ef2b7ff67a05fb8d2a5c90b8d975",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Sally bought 3 photograph frames, each costing her $3. She paid with a $20 bill. How much change did she get?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6250,
+    "question": "Bob drove for one and a half hours at 60/mph.  He then hit construction and drove for 2 hours at 45/mph. How many miles did Bob travel in those 3 and a half hours?",
+    "answer": "180",
+    "question_hash": "750757e7f23442427c1b2cdec775c396abae98444b2decf83387b61fe9a11b18",
+    "record_hash": "aa255d816988f92d12779b5601cc640075eba64109fc6537633896040954f7cd",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Bob drove for one and a half hours at 60/mph.  He then hit construction and drove for 2 hours at 45/mph. How many miles did Bob travel in those 3 and a half hours?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3405,
+    "question": "James hires a seamstress to fix all his shirts and pants.  He has 10 shirts and 12 pairs of pants.  It takes 1.5 hours to fix a shirt and twice as long for pants.  The tailor charges $30 per hour.  How much does it cost?",
+    "answer": "1530",
+    "question_hash": "8417315b3801c7eac4995bea804a6188526bbdc13919e17b206e57637f2121f5",
+    "record_hash": "4085e8f258c4d4c3c18569f769e28faef055f1b2ecb2b00870292038201802d3",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "James hires a seamstress to fix all his shirts and pants.  He has 10 shirts and 12 pairs of pants.  It takes 1.5 hours to fix a shirt and twice as long for pants.  The tailor charges $30 per hour.  How much does it cost?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5879,
+    "question": "Jean the jaguar has a beautiful fur coat containing a pattern of many rose-shaped spots, as unique as a human fingerprint.  Half of her spots are located on her upper torso, with one-third of the spots located on her back and hindquarters, and the remaining spots located on her sides.  If Jean has 30 spots on her upper torso, how many spots does she have located on her sides?",
+    "answer": "10",
+    "question_hash": "4a2182c298025bbed3bdb04adecdcc7c18e0fb8e8225523132152c1a8b6d814f",
+    "record_hash": "77ed18ad096a40a0803a06ac625380e79c2a6f490a1244fee6e81e3963f5e349",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jean the jaguar has a beautiful fur coat containing a pattern of many rose-shaped spots, as unique as a human fingerprint.  Half of her spots are located on her upper torso, with one-third of the spots located on her back and hindquarters, and the remaining spots located on her sides.  If Jean has 30 spots on her upper torso, how many spots does she have located on her sides?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3553,
+    "question": "A swimming pool is being emptied through a drain at the bottom of the pool and filled by a hose at the top. The drain can empty the pool in 4 hours and the hose can fill the pool in 6 hours. The pool holds 120 liters of water. If the pool starts filled with water, how much water will be left after 3 hours?",
+    "answer": "90",
+    "question_hash": "1128836dcd12da69142fb22c24214a219fa721dd89ba28aa108afe0f5ed528ea",
+    "record_hash": "b7c6718613ae1a1a44840e5dba7f99c3d3be88c0677a2d223c4eb924b071c9a1",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "A swimming pool is being emptied through a drain at the bottom of the pool and filled by a hose at the top. The drain can empty the pool in 4 hours and the hose can fill the pool in 6 hours. The pool holds 120 liters of water. If the pool starts filled with water, how much water will be left after 3 hours?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4998,
+    "question": "Every year, Tabitha adds a new color to her hair.  She started this tradition when she was 15 years old, which was the year she added her second hair color.  In three years, Tabitha will have 8 different colors in the hair.  Currently, how old is Tabitha?",
+    "answer": "18",
+    "question_hash": "1469d0b0aa8bf46a14204d70162682833aa8fca86614930d829e54ac2abaddf6",
+    "record_hash": "87b526f20d724750a8f51fb4a89b460e07837fd3244943d86189db918b0ff72a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Every year, Tabitha adds a new color to her hair.  She started this tradition when she was 15 years old, which was the year she added her second hair color.  In three years, Tabitha will have 8 different colors in the hair.  Currently, how old is Tabitha?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7206,
+    "question": "Yvonne brings a box of chocolates to school. Half have nuts and half do not. The students eat 80% of the ones with nuts and eat half of the ones without nuts. If there are 28 chocolates left, how many chocolates were in the box?",
+    "answer": "80",
+    "question_hash": "433065983d6cbc7df6c528e6a7d94d80664a9c896bf3bb179adce9ccc8be26e5",
+    "record_hash": "68edc2a7f221395ec298739f141188b872b865b33f7a9bd83c89836ec124cfd0",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Yvonne brings a box of chocolates to school. Half have nuts and half do not. The students eat 80% of the ones with nuts and eat half of the ones without nuts. If there are 28 chocolates left, how many chocolates were in the box?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3598,
+    "question": "Emma bought 3 dozens of macarons in addition to her 10 pieces of macarons for a party. If 15 pieces of macarons are left over, how many pieces of macarons were eaten?",
+    "answer": "31",
+    "question_hash": "e3293bdcdab43b1e050b3acaaaf3e763486d9e960445f271dbac949f7da2b7e4",
+    "record_hash": "cd5c3d32d55b29e867dc750a2576c4588c4b06b58f9de8b9f76ba102f9b1d879",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Emma bought 3 dozens of macarons in addition to her 10 pieces of macarons for a party. If 15 pieces of macarons are left over, how many pieces of macarons were eaten?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6819,
+    "question": "Vicky has an excellent internet connection. She can download up to 50 MB/second. She has to download a new program to finish a college assignment. The program’s size is 360GB. If the internet connection is at maximum speed, how many hours does she have to wait until the program is fully downloaded? (There are 1000 MB per GB.)",
+    "answer": "2",
+    "question_hash": "b9fa8925e3d94c1235db288f34a6b5ac2cb780b8a0eac2a6033cfb98065911d6",
+    "record_hash": "5fdf91a6f6757e4d9cbbf5ff9f4657ac840431efeecf1e04a2133bfe6fcac7f1",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Vicky has an excellent internet connection. She can download up to 50 MB/second. She has to download a new program to finish a college assignment. The program’s size is 360GB. If the internet connection is at maximum speed, how many hours does she have to wait until the program is fully downloaded? (There are 1000 MB per GB.)"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5547,
+    "question": "Frank has an apple tree in his backyard. 5 apples are hanging on the tree and 8 have fallen to the ground. If Frank's dog eats 3 of the apples off of the ground, how many apples are left?",
+    "answer": "10",
+    "question_hash": "3a90a1f8d4d5380faf0750664f65dcaf5a57bbbb7fe7567fa5fc2b0dd4e756ff",
+    "record_hash": "d9ef8eb16fc0bd048835374f9e7e1a69a13fcd7d94ea33b0b4c7e6d0b43f981f",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Frank has an apple tree in his backyard. 5 apples are hanging on the tree and 8 have fallen to the ground. If Frank's dog eats 3 of the apples off of the ground, how many apples are left?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 574,
+    "question": "Pauline will make tacos for dinner. She bought a box of taco shells that cost $5, 4 bell peppers that cost $1.5 each, and 2 pounds of meat that cost $3 per pound.  How much did she spend in all?",
+    "answer": "17",
+    "question_hash": "0a187ca64b2f3caa43574b87839ec118a9a11989b96d421fbf095fae5dfd750c",
+    "record_hash": "50253a9c9dd902e34baf03cfc13df21e8523ccb29e62d61d01481d2c5047ace7",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Pauline will make tacos for dinner. She bought a box of taco shells that cost $5, 4 bell peppers that cost $1.5 each, and 2 pounds of meat that cost $3 per pound.  How much did she spend in all?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4043,
+    "question": "John buys 3 puzzles.  The first puzzle has 1000 pieces.  The second and third puzzles have the same number of pieces and each has 50% more pieces.  How many total pieces are all the puzzles?",
+    "answer": "4000",
+    "question_hash": "18c4dc8299716ca707b0d5aa782254c468a1c35fc463b591a994b7829a9c6e7e",
+    "record_hash": "232581a0683974b33d39d9b2e1d6b84da4fec9d465f2e9deffa04a94d0eb005c",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John buys 3 puzzles.  The first puzzle has 1000 pieces.  The second and third puzzles have the same number of pieces and each has 50% more pieces.  How many total pieces are all the puzzles?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 978,
+    "question": "Stephen has 110 ants in his ant farm.  Half of the ants are worker ants, 20 percent of the worker ants are male.  How many female worker ants are there?",
+    "answer": "44",
+    "question_hash": "4ef6e0c22e3217d2eb40a1198cd41dfb62dccfc42fad05661970f1824c5b9a4d",
+    "record_hash": "8e0a4afc19952652293d3f967eb932a7b11fa85c617593647661f2c1b34f2cb0",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Stephen has 110 ants in his ant farm.  Half of the ants are worker ants, 20 percent of the worker ants are male.  How many female worker ants are there?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5315,
+    "question": "Sam went for a run in the morning. In the afternoon, he went grocery shopping and walked twice the distance through the store as he had run that morning. That evening, he went on a bike ride with his family and biked for 12 miles. In all, he went 18 miles that day. How many miles was Sam’s morning run?",
+    "answer": "2",
+    "question_hash": "d018064df70a4ea5776de7146356b1619ccf633bbcc2724523c9e643207fb026",
+    "record_hash": "d5a20c90f6509ff48ac6b3b6a89c0e5141a55f409945d1975fda9110c5b4ce7a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Sam went for a run in the morning. In the afternoon, he went grocery shopping and walked twice the distance through the store as he had run that morning. That evening, he went on a bike ride with his family and biked for 12 miles. In all, he went 18 miles that day. How many miles was Sam’s morning run?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3005,
+    "question": "Aitana and Jayda went to Silverlake Flea market to buy some handmade crafts. Aitana spent 2/5 times more money than Jayda at the market. If Jayda spent $400, calculate the total amount of money they spent together.",
+    "answer": "960",
+    "question_hash": "410b8fece3ffa2bf9615ba357e228fc8fdea18384f9322a9a57407d868242a51",
+    "record_hash": "905dda17d91ad124315d9c68251d3355e3fd02bd435d4cf38c7fee70d23d45bc",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Aitana and Jayda went to Silverlake Flea market to buy some handmade crafts. Aitana spent 2/5 times more money than Jayda at the market. If Jayda spent $400, calculate the total amount of money they spent together."
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5016,
+    "question": "Percius has a collection of marbles. 40% of them are clear. 20% are black, and the remainder are all the other colors. A friend of his asks if he can take five marbles. On average, how many marbles of other colors will his friend end up getting?",
+    "answer": "2",
+    "question_hash": "0e32092bf151fd2d882a53722cc74a19febde41a024a6a6f0ebda9d1d9abada4",
+    "record_hash": "760ba40975d3c3c4a328b20f9ff2bd69bb388cf05090b956f07ebcf7dc383b73",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Percius has a collection of marbles. 40% of them are clear. 20% are black, and the remainder are all the other colors. A friend of his asks if he can take five marbles. On average, how many marbles of other colors will his friend end up getting?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2871,
+    "question": "Gloria wants to buy the $129,000 mountain cabin that her friend Alfonso is selling. She only has $150 in cash. She intends to raise the remaining amount by selling her mature trees for lumber. She has 20 cypress trees, 600 pine trees, and 24 maple trees. She will get $100 for each cypress tree, $300 for a maple tree, and $200 per pine tree. After paying Alfonso for the cabin, how much money will Gloria have left?",
+    "answer": "350",
+    "question_hash": "f2e008b7bb6662790b63b298f2f81465c6683e23c379a7b20bdd43cd4f49d42e",
+    "record_hash": "039702dab6b3337d53e35e00ac8e82c53fa2685fdf9547dbfa3b7a096254fefc",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Gloria wants to buy the $129,000 mountain cabin that her friend Alfonso is selling. She only has $150 in cash. She intends to raise the remaining amount by selling her mature trees for lumber. She has 20 cypress trees, 600 pine trees, and 24 maple trees. She will get $100 for each cypress tree, $300 for a maple tree, and $200 per pine tree. After paying Alfonso for the cabin, how much money will Gloria have left?"
+      }
+    ]
+  }
+]

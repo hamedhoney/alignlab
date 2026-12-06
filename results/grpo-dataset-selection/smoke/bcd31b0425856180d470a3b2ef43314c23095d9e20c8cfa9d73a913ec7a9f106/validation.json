@@ -1,0 +1,290 @@
+[
+  {
+    "source_split": "train",
+    "source_index": 770,
+    "question": "Based on a 2008 study, children 6–11 years old spend 45 minutes each day watching television. How many hours do these children watch television in 2 weeks if they are allowed to watch television 4 days a week?",
+    "answer": "6",
+    "question_hash": "09e0fd916d504ff4c6412a7f9084dd7bb7f383f421c1004b1d6aad115a1a890b",
+    "record_hash": "53955f0e029e5b8ac7f97ba105205e906fc0b1c1b9fd823515cb53af544d804a",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Based on a 2008 study, children 6–11 years old spend 45 minutes each day watching television. How many hours do these children watch television in 2 weeks if they are allowed to watch television 4 days a week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 515,
+    "question": "Annie is trying to figure out whether it's safe to drive her truck. For every 3 degrees the temperature drops below 32 degrees, Annie's chances of skidding on ice increase 5%. If she goes into a skid, she has a 40% of regaining control. Otherwise, she'll have a serious accident. If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives?",
+    "answer": "24",
+    "question_hash": "4b4badd2334c21d6585ba9e650b8f66849ba93daeed643336ffc3583463846f9",
+    "record_hash": "c0243b3331aa06a02d5a8598ca0ef08b5dad3367887b5c5257bf4c1a68d17e3f",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Annie is trying to figure out whether it's safe to drive her truck. For every 3 degrees the temperature drops below 32 degrees, Annie's chances of skidding on ice increase 5%. If she goes into a skid, she has a 40% of regaining control. Otherwise, she'll have a serious accident. If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5600,
+    "question": "Charles is moving from Springfield, which has 482,653 people, to Greenville, which has 119,666 fewer people. What is the total population of Springfield and Greenville?",
+    "answer": "845640",
+    "question_hash": "a2769f7c3bde863971ee54e3bc7f26a876ef1d3276cdbe8291d6684f310c8612",
+    "record_hash": "707131a95a9a8f99a6a2c7ce7a9d6da5516dbc4c23c0e2765549c251e500ab81",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Charles is moving from Springfield, which has 482,653 people, to Greenville, which has 119,666 fewer people. What is the total population of Springfield and Greenville?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7242,
+    "question": "John drinks 1.5 gallons of water a day.  How many quarts does he drink a week?",
+    "answer": "42",
+    "question_hash": "2922a8a548dcc0bbd5747ac275b906ebcc23bdaf6a01eba16d816d890af218c9",
+    "record_hash": "fc678022b1c7eb998289ee94326e06fe3562dd5adeb0cf0c10ac8fc2fc8c27c6",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John drinks 1.5 gallons of water a day.  How many quarts does he drink a week?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 7405,
+    "question": "Agatha has $60 to spend on a new bike. She spends $15 on the frame, and $25 on the front wheel. What does she have left, in dollars, to spend on a seat and handlebar tape?",
+    "answer": "20",
+    "question_hash": "b156f605b6bd87a292f3e6ae8cb2fc842a3781ce9656bdbb7172d170bf9859bc",
+    "record_hash": "3d380d7cb23496ae4ead2f9471ced05180ea168f1496c8d5a275d721c6fb74e1",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Agatha has $60 to spend on a new bike. She spends $15 on the frame, and $25 on the front wheel. What does she have left, in dollars, to spend on a seat and handlebar tape?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 4949,
+    "question": "Françoise sells pots of lily of the valley to fund humanitarian work. She buys them at €12 each and sells them at a 25% higher cost. How much will she give back to the association by selling 150 pots of lily of the valley?",
+    "answer": "450",
+    "question_hash": "e82df6feee78ce2924f9d7ea9b0142857d818039a2fb98c108c598e9d6bfcdba",
+    "record_hash": "0ab13aabef096fd9d2d1a32992e445ce779c6b63869f3dae75d66fd70a54d2ef",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Françoise sells pots of lily of the valley to fund humanitarian work. She buys them at €12 each and sells them at a 25% higher cost. How much will she give back to the association by selling 150 pots of lily of the valley?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 3079,
+    "question": "For the summer, the clothing store has a 50% discount for all items. On Wednesdays, there is an additional $10.00 off on all jeans after the summer discount is applied.  Before the sales tax applies, the cost of a pair of jeans is $14.50. How much was the original cost for the jeans before all the discounts?",
+    "answer": "49",
+    "question_hash": "c6bd517fd7c7cbf92c245c20bea41ea0e764e67b0c6a38924eb1da0d8b4b5d44",
+    "record_hash": "2a43321d356c345e2b5a18e1b3789337f9159349beab1818abfdf8f977f33163",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "For the summer, the clothing store has a 50% discount for all items. On Wednesdays, there is an additional $10.00 off on all jeans after the summer discount is applied.  Before the sales tax applies, the cost of a pair of jeans is $14.50. How much was the original cost for the jeans before all the discounts?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2749,
+    "question": "Alex and his friend had a free throw contest. Alex made 8 baskets. Sandra made three times as many baskets as Alex and Hector made two times the number of baskets that Sandra made. How many baskets did they make in total?",
+    "answer": "80",
+    "question_hash": "45cfda90780584dd6366584e68f1dc20d7eebd42591d99c98a4545ad50583f7f",
+    "record_hash": "2a3f200edb0ba6c8050923ffeaeaa163a723a4cc0255d9ffe282c674b0c4499e",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Alex and his friend had a free throw contest. Alex made 8 baskets. Sandra made three times as many baskets as Alex and Hector made two times the number of baskets that Sandra made. How many baskets did they make in total?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 6258,
+    "question": "Jordan has a new hit song on Spotify. 3 months are left in the year, and she currently has 60,000 listens. If the number of listens per month doubles, how many listens will the song have by the end of the year?",
+    "answer": "900000",
+    "question_hash": "656dd9d0ece14ab5ee5f48a96fd81bab297fa4ada8d6b1d8ecfd89644f75f024",
+    "record_hash": "1a1a3fa18d8898a80167a187f9137416b558279b9460b6d86237aaec7f6bd0c8",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Jordan has a new hit song on Spotify. 3 months are left in the year, and she currently has 60,000 listens. If the number of listens per month doubles, how many listens will the song have by the end of the year?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 775,
+    "question": "Three buckets are holding different fruits. Bucket A has 4 more pieces of fruit than bucket B while bucket B has 3 more pieces of fruit than bucket C. If bucket C has 9 pieces of fruit, how many pieces of fruit are in all 3 buckets?",
+    "answer": "37",
+    "question_hash": "e46bfea0146423dee9c5c7c8cfb4c03b8a2229b489f03593b460b26fe451ab46",
+    "record_hash": "15513603389b12ff8d8853b43a3a4e0e74019e709f657f026ad1825f7fc18f72",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Three buckets are holding different fruits. Bucket A has 4 more pieces of fruit than bucket B while bucket B has 3 more pieces of fruit than bucket C. If bucket C has 9 pieces of fruit, how many pieces of fruit are in all 3 buckets?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5755,
+    "question": "John is twice as old as Mary and half as old as Tonya. If Tanya is 60, what is their average age?",
+    "answer": "35",
+    "question_hash": "2917ee7995a3514a2ba8f1abed12950d654d6711ffdd332a526fccca962ba8db",
+    "record_hash": "cc061ac3c54c7da9c8bd562de76f90b4ad697cc943421fc38ed154a55fa9fd33",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "John is twice as old as Mary and half as old as Tonya. If Tanya is 60, what is their average age?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5775,
+    "question": "There are 30 spaces for each vehicle in a parking lot. A caravan takes up a total of 2 spaces of parking space. How many vehicles can still park if there are 3 caravans currently parking?",
+    "answer": "24",
+    "question_hash": "a3e721f5b941a6a66ccd7110eb920cf8ee6682d2b612bb1ecad57fe6986d4b3b",
+    "record_hash": "1d1825996eb22e74ff0140f8841dd30a531de35d6763f76d58d84027a79dd4bc",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "There are 30 spaces for each vehicle in a parking lot. A caravan takes up a total of 2 spaces of parking space. How many vehicles can still park if there are 3 caravans currently parking?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2980,
+    "question": "At his craftwork store, Howard has a collection of 70 wooden bowls where he rewards two to his customers for every 10 they buy. If he had 20 customers that day, half of whom bought 20 bowls each, calculate the number of bowls remaining in the rewards collection.",
+    "answer": "30",
+    "question_hash": "a4f4238cd0a07d55af622458dd8e06b049af437e1fe3c080b5411966c9874bec",
+    "record_hash": "83fe421321979bbb17f8a8c39d800d62d74c67d1e7cd02746758044f2844c27d",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "At his craftwork store, Howard has a collection of 70 wooden bowls where he rewards two to his customers for every 10 they buy. If he had 20 customers that day, half of whom bought 20 bowls each, calculate the number of bowls remaining in the rewards collection."
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 2223,
+    "question": "Elyse had 100 pieces of gum. She gave half to her brother Rick. He gave half of his to his friend Shane. Shane chewed 11 pieces of gum. How many pieces does Shane have left?",
+    "answer": "14",
+    "question_hash": "043a0522962fbb3117fb33f639f084146822c5f2b08c990b29660a2fcfd0737f",
+    "record_hash": "ab57faa4ac74cc67c0e1af9d7aab1ed9e5ccda610664e37896b7ce1ffc8b47e6",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Elyse had 100 pieces of gum. She gave half to her brother Rick. He gave half of his to his friend Shane. Shane chewed 11 pieces of gum. How many pieces does Shane have left?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5668,
+    "question": "Stacy bought two packs of printer paper for the office. Each pack has 240 sheets of paper. Her office prints 80 one-page documents per day. How many days will the printer paper last her office?",
+    "answer": "6",
+    "question_hash": "ef20eee7ffd3ac9d8e41e3962f3513c8ccb53039f222f23e5899a0edb395506a",
+    "record_hash": "617320740f26bf608d09d63bee8453f0b1bf91ecfc13bacf540f4a583b776625",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "Stacy bought two packs of printer paper for the office. Each pack has 240 sheets of paper. Her office prints 80 one-page documents per day. How many days will the printer paper last her office?"
+      }
+    ]
+  },
+  {
+    "source_split": "train",
+    "source_index": 5128,
+    "question": "James pays $1000 for advertising.  It brought 100 customers to his site and 80% of those bought something at the store that cost $25.  How much profit does he gain from the ad?",
+    "answer": "1000",
+    "question_hash": "a6b38633c2604b321fb12082cd6fc42f965fad9a313008f59540cf53c16a4ac3",
+    "record_hash": "289e0a66bf8b84e1deabd9b4595ad184ed85af4adf23819033ef327e3c0270ab",
+    "prompt": [
+      {
+        "role": "system",
+        "content": "Solve the mathematical problem carefully. End your response with a single line in the format 'Final answer: NUMBER'."
+      },
+      {
+        "role": "user",
+        "content": "James pays $1000 for advertising.  It brought 100 customers to his site and 80% of those bought something at the store that cost $25.  How much profit does he gain from the ad?"
+      }
+    ]
+  }
+]
