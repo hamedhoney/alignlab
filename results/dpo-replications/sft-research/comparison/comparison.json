@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "experiment_type": "dpo_seed_comparison",
+  "runs": [
+    {
+      "seed": 42,
+      "run_id": "dpo-sft-research-baseline-46800292337-1",
+      "reward_accuracy": 0.7250000238418579,
+      "reward_margin": 0.15707892179489136,
+      "runtime_seconds": 2691.268
+    },
+    {
+      "seed": 123,
+      "run_id": "dpo-sft-research-seed-123-47589214917-1",
+      "reward_accuracy": 0.7200000286102295,
+      "reward_margin": 0.16062957048416138,
+      "runtime_seconds": 2873.3952
+    },
+    {
+      "seed": 456,
+      "run_id": "dpo-sft-research-seed-456-47589214917-1",
+      "reward_accuracy": 0.625,
+      "reward_margin": 0.12806841731071472,
+      "runtime_seconds": 2622.6979
+    }
+  ],
+  "mean_accuracy_percent": 69.00000174840291,
+  "sample_sd_pp": 5.634715336884505,
+  "min_accuracy_percent": 62.5,
+  "max_accuracy_percent": 72.50000238418579,
+  "passed": true
+}

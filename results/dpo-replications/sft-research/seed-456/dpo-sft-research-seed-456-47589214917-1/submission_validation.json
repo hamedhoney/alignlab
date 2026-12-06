@@ -1,0 +1,10 @@
+{
+  "run_id": "dpo-sft-research-seed-456-47589214917-1",
+  "seed": 456,
+  "kernel_id": "hamedhani/alignlab-dpo-sft-research-seed-456",
+  "experiment_fingerprint": "f81ccd872394396740485412a3e69881908315380956be252a7afc472dd65433",
+  "selection_fingerprint": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "notebook_sha256": "cf1e43667859cc5b38f90854742f7c5a6e88b1eb03f30f9ba8bd9bb06bcfd888",
+  "passed": true,
+  "gpu_submitted": false
+}
