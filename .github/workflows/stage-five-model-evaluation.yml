@@ -1,0 +1,40 @@
+name: Stage Five Model Evaluation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run --no-sync python scripts/manage_registry.py validate
+      - name: Stage evaluation
+        run: |
+          uv run --no-sync python scripts/stage_five_model_evaluation.py \
+            --output artifacts/five-model \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Compile staged notebook cells
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('artifacts/five-model')
+          notebook = json.loads((root / 'five_model_evaluation.ipynb').read_text())
+          for index, cell in enumerate(notebook['cells']):
+              code = ''.join(cell['source'])
+              if not code.startswith('%'):
+                  compile(code, f'cell-{index}', 'exec')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: five-model-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/five-model/
+          if-no-files-found: error
+      - run: |
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/five-model/stage_report.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
