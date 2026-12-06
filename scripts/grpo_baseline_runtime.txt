@@ -1,8 +1,26 @@
 from statistics import mean
+import os
+import hashlib
+
+BATCH_SIZE = 4
+PREFLIGHT = globals().get('PREFLIGHT', False)
+if PREFLIGHT:
+    RECORDS = RECORDS[:8]
+
+
+def persist(path, payload):
+    encoded = json.dumps(payload, indent=2, allow_nan=False).encode()
+    temporary = path.with_suffix('.tmp')
+    temporary.write_bytes(encoded)
+    os.replace(temporary, path)
+    path.with_suffix('.sha256').write_text(hashlib.sha256(encoded).hexdigest() + '\n')
+
 
 @torch.inference_mode()
-def evaluate(name):
+def evaluate(name, batch_size):
     rows = []
+    torch.cuda.reset_peak_memory_stats()
+    started = time.monotonic()
     for i, record in enumerate(RECORDS):
         prompt = tokenizer.apply_chat_template(record['prompt'], tokenize=False,
                     add_generation_prompt=True, enable_thinking=False)
@@ -10,40 +28,69 @@ def evaluate(name):
         length = inputs['input_ids'].shape[1]
         if length > 512:
             raise ValueError('Prompt exceeds frozen budget')
+        expected = parse_answer(record['answer'])
+        if not expected.valid:
+            raise ValueError('Invalid ground truth')
         samples = []
-        for j in range(5):
-            torch.manual_seed(42 + i * 5 + j)
-            options = dict(do_sample=j > 0, max_new_tokens=512,
-                           pad_token_id=tokenizer.pad_token_id)
-            if j > 0:
+        for offset, count, sampling in [(0, 1, False)] + [
+            (j, min(batch_size, 5-j), True) for j in range(1, 5, batch_size)
+        ]:
+            torch.manual_seed(42 + i * 5 + offset)
+            options = dict(do_sample=sampling, max_new_tokens=512,
+                           pad_token_id=tokenizer.pad_token_id, num_return_sequences=count)
+            if sampling:
                 options.update(temperature=0.8, top_p=1.0, top_k=0)
+            torch.cuda.synchronize()
             start = time.monotonic()
-            tokens = model.generate(**inputs, **options)[0, length:]
-            text = tokenizer.decode(tokens, skip_special_tokens=True)
-            actual = parse_answer(text)
-            expected = parse_answer(record['answer'])
-            if not expected.valid:
-                raise ValueError('Invalid ground truth')
-            samples.append(dict(text=text, reward=int(actual.valid and actual.value == expected.value),
-                                parseable=actual.valid, tokens=len(tokens),
-                                budget_reached=len(tokens) == 512, seconds=time.monotonic()-start))
+            generated = model.generate(**inputs, **options)[:, length:]
+            torch.cuda.synchronize()
+            elapsed = time.monotonic() - start
+            eos = model.generation_config.eos_token_id
+            eos = set(eos if isinstance(eos, list) else [eos])
+            for sequence in generated:
+                ids = sequence.tolist()
+                for k, token in enumerate(ids):
+                    if token in eos:
+                        ids = ids[:k+1]
+                        break
+                text = tokenizer.decode(ids, skip_special_tokens=True)
+                actual = parse_answer(text)
+                samples.append(dict(text=text, reward=int(actual.valid and actual.value == expected.value),
+                                    parseable=actual.valid, tokens=len(ids),
+                                    budget_reached=len(ids) == 512, seconds=elapsed/count))
         rows.append(dict(record_hash=record['record_hash'], completions=samples))
-        if (i+1) % 10 == 0:
+        if (i+1) % 10 == 0 or i+1 == len(RECORDS):
+            persist(OUTPUT_DIR / f'{name}-batch-{batch_size}.json', dict(
+                run_id=RUN_ID, selection_fingerprint=SELECTION, audit_fingerprint=AUDIT_FINGERPRINT,
+                model=name, batch_size=batch_size, rows=rows, complete=len(rows)==len(RECORDS)))
             print(name, i+1, '/', len(RECORDS), flush=True)
-    return rows
+    elapsed = time.monotonic()-started
+    tokens = sum(c['tokens'] for r in rows for c in r['completions'])
+    return rows, dict(seconds=elapsed, tokens=tokens, tokens_per_second=tokens/elapsed,
+                      peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                      peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+                      estimated_model_seconds=elapsed*200/len(RECORDS))
+
 
 results = {}
-with model.disable_adapter():
-    results['qwen3-base'] = evaluate('qwen3-base')
-for name in paths:
-    model.set_adapter(name)
-    results[name] = evaluate(name)
-    if adapter_tensor_fingerprint(model, name) != adapter_integrity[name]:
-        raise RuntimeError('Adapter changed during inference')
+performance = {}
+for batch in ([1, 2, 4] if PREFLIGHT else [BATCH_SIZE]):
+    with model.disable_adapter():
+        rows, timing = evaluate('qwen3-base', batch)
+    results['qwen3-base'] = rows
+    performance[f'qwen3-base/{batch}'] = timing
+    for name in (['sft-research'] if PREFLIGHT else paths):
+        model.set_adapter(name)
+        results[name], timing = evaluate(name, batch)
+        performance[f'{name}/{batch}'] = timing
+        if adapter_tensor_fingerprint(model, name) != adapter_integrity[name]:
+            raise RuntimeError('Adapter changed during inference')
+    persist(OUTPUT_DIR / 'performance.json', performance)
 report = dict(schema_version=1, run_id=RUN_ID, selection_fingerprint=SELECTION,
-              audit_fingerprint=AUDIT_FINGERPRINT, models=MODELS, base_revision=MODEL_REVISION,
-              adapter_integrity=adapter_integrity, lineage=lineage, results=results, passed=True)
-(OUTPUT_DIR / 'grpo_baseline.json').write_text(json.dumps(report, indent=2, allow_nan=False))
+              audit_fingerprint=AUDIT_FINGERPRINT, models=list(results), base_revision=MODEL_REVISION,
+              adapter_integrity=adapter_integrity, lineage=lineage, results=results,
+              performance=performance, preflight=PREFLIGHT, passed=True)
+persist(OUTPUT_DIR / ('grpo_preflight.json' if PREFLIGHT else 'grpo_baseline.json'), report)
 for name, rows in results.items():
     print(name, 'greedy', mean(r['completions'][0]['reward'] for r in rows),
           'mixed', mean(0 < sum(c['reward'] for c in r['completions'][1:]) < 4 for r in rows))

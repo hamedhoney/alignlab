@@ -1,0 +1,56 @@
+name: Run GRPO Throughput Preflight
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_gpu:
+        description: Authorize isolated GPU preflight
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: alignlab-grpo-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv pip install kaggle six
+      - name: Stage isolated preflight
+        run: |
+          uv run --no-sync python scripts/stage_grpo_preflight.py \
+            --output artifacts/grpo-preflight \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Submit authorized preflight
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$KAGGLE_API_TOKEN"
+          uv run --no-sync kaggle kernels status hamedhani/alignlab-sft-research
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          root = Path('artifacts/grpo-preflight')
+          report = json.loads((root / 'stage_report.json').read_text())
+          for name, key in [('grpo_baseline.ipynb', 'notebook_sha256'),
+                            ('kernel-metadata.json', 'metadata_sha256')]:
+              if hashlib.sha256((root / name).read_bytes()).hexdigest() != report[key]:
+                  raise RuntimeError('Staged artifact changed')
+          PY
+          uv run --no-sync kaggle kernels push -p artifacts/grpo-preflight \
+            --accelerator NvidiaTeslaT4 2>&1 | tee artifacts/grpo-preflight/submission.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grpo-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/grpo-preflight/
+          if-no-files-found: warn
