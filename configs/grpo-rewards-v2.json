@@ -1,0 +1,1 @@
+{"schema_version":1,"reward_id":"math-correctness-v2","implementation":"alignlab.rewards.math_rewards_v2.correctness_reward_v2","percentage_convention":"percentage_points","formatting_reward":0,"correct_reward":1,"incorrect_reward":0}
