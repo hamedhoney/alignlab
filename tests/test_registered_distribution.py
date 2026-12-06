@@ -271,6 +271,7 @@ def test_unverified_model_rejected(registry):
 @pytest.mark.parametrize("seed", [42, 123, 456])
 def test_dpo_distribution(registry, report, seed):
     model_id = f"dpo-research-seed-{seed}"
+    original_payload = deepcopy(registry.payload)
     config = export_adapter_config(registry, model_id)
     verification = {
         key: deepcopy(config[key])
@@ -299,7 +300,7 @@ def test_dpo_distribution(registry, report, seed):
     )
     updated = register_distribution(registry, model_id, report, "results/report.json")
     assert updated.get(model_id)["distribution_verified"] is True
-    assert registry.get(model_id)["distribution_verified"] is False
+    assert registry.payload == original_payload
     report["lineage"]["passed"] = False
     with pytest.raises(ValueError, match="Lineage"):
         validate_distribution(report, config)
