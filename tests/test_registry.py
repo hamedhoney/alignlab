@@ -20,6 +20,19 @@ def pending_registry(registry):
     """Create an isolated registry with an unpublished research model."""
     payload = deepcopy(registry.payload)
 
+    # Remove descendants from this synthetic pre-publication registry only.
+    models = payload["models"]
+    excluded = {"sft-research"}
+    while True:
+        descendants = {
+            model_id for model_id, entry in models.items() if entry.get("parent") in excluded
+        }
+        if descendants <= excluded:
+            break
+        excluded.update(descendants)
+    for model_id in excluded - {"sft-research"}:
+        del models[model_id]
+
     model = payload["models"]["sft-research"]
 
     payload["models"]["sft-research"] = {
