@@ -1,0 +1,436 @@
+name: Train DPO Seed Replication
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Independent training seed
+        required: true
+        default: "123"
+        type: choice
+        options:
+          - "123"
+          - "456"
+
+      staging_run_id:
+        description: Original replication staging run
+        required: true
+        default: "47589214917"
+        type: string
+
+      staging_attempt:
+        description: Original staging attempt
+        required: true
+        default: "1"
+        type: string
+
+      authorize_gpu:
+        description: Authorize Kaggle GPU training
+        required: true
+        default: false
+        type: boolean
+
+      allow_new_kernel:
+        description: Allow first-time notebook creation
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: alignlab-dpo-replication-${{ inputs.seed }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      SEED: ${{ inputs.seed }}
+      STAGING_RUN: ${{ inputs.staging_run_id }}
+      STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+      AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
+      RUN_DIR: artifacts/replication
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          [[ "$SEED" =~ ^(123|456)$ ]]
+          [[ "$STAGING_RUN" =~ ^[0-9]+$ ]]
+          [[ "$STAGING_ATTEMPT" =~ ^[0-9]+$ ]]
+
+      - name: Validate replication code
+        run: |
+          uv run --no-sync ruff check \
+            scripts/stage_dpo_replication.py \
+            tests/test_dpo_replication.py
+
+      - name: Run regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_dpo_replication.py \
+            tests/test_dpo_comparison.py \
+            tests/test_frozen_submission.py \
+            -v
+
+      - name: Verify model registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Verify hyperparameter selection
+        run: |
+          uv run --no-sync python \
+            scripts/compare_dpo_experiments.py \
+            --parent sft-research \
+            --require-complete \
+            --output results/dpo-comparison/sft-research
+
+          git diff --exit-code -- \
+            results/dpo-comparison/sft-research
+
+      - name: Download original staged replication
+        uses: actions/download-artifact@v4
+        with:
+          name: dpo-replication-${{ inputs.seed }}-${{ inputs.staging_run_id }}-${{ inputs.staging_attempt }}
+          run-id: ${{ inputs.staging_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/replication
+
+      - name: Independently validate staged experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+
+          from stage_dpo_replication import validate
+
+          root = Path(os.environ["RUN_DIR"])
+          seed = int(os.environ["SEED"])
+          staging_run = os.environ["STAGING_RUN"]
+          staging_attempt = os.environ["STAGING_ATTEMPT"]
+
+          run_id = (
+              f"dpo-sft-research-seed-{seed}-"
+              f"{staging_run}-{staging_attempt}"
+          )
+
+          original = json.loads(
+              (root / "submission_validation.json").read_text()
+          )
+
+          actual = validate(root, seed, run_id)
+
+          if original != actual:
+              raise RuntimeError(
+                  "Original staging validation mismatch"
+              )
+
+          if actual.get("passed") is not True:
+              raise RuntimeError("Replication validation failed")
+
+          experiment = json.loads(
+              (root / "experiment.json").read_text()
+          )
+
+          metadata = json.loads(
+              (root / "kernel-metadata.json").read_text()
+          )
+
+          config = experiment["configuration"]
+
+          expected = {
+              "seed": seed,
+              "max_steps": 200,
+              "training_examples": 2000,
+              "validation_examples": 200,
+              "learning_rate": 5e-6,
+              "beta": 0.1,
+              "gradient_accumulation_steps": 4,
+          }
+
+          for key, value in expected.items():
+              if config.get(key) != value:
+                  raise RuntimeError(
+                      f"Unexpected configuration: {key}"
+                  )
+
+          kernel = (
+              f"hamedhani/alignlab-dpo-sft-research-seed-{seed}"
+          )
+
+          if actual["kernel_id"] != kernel:
+              raise RuntimeError("Kernel identity mismatch")
+
+          if metadata["id"] != kernel:
+              raise RuntimeError("Metadata identity mismatch")
+
+          if metadata.get("is_private") is not True:
+              raise RuntimeError("Notebook must be private")
+
+          if metadata.get("enable_gpu") is not True:
+              raise RuntimeError("GPU metadata missing")
+
+          authorization = {
+              **actual,
+              "schema_version": 1,
+              "experiment_type": "dpo_replication_authorization",
+              "parent_id": "sft-research",
+              "configuration": config,
+              "staging_run_id": staging_run,
+              "staging_attempt": staging_attempt,
+              "gpu_authorized": (
+                  os.environ["AUTHORIZE_GPU"] == "true"
+              ),
+          }
+
+          (root / "gpu_authorization.json").write_text(
+              json.dumps(authorization, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          with open(os.environ["GITHUB_ENV"], "a") as handle:
+              handle.write(f"KERNEL_ID={kernel}\n")
+
+          print(json.dumps(authorization, indent=2))
+          PY
+
+      - name: Preserve validated experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: replication-validated-${{ inputs.seed }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/replication/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify Kaggle credentials
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$KAGGLE_API_TOKEN"
+
+          uv run --no-sync kaggle kernels status \
+            hamedhani/alignlab-sft-research
+
+      - name: Check existing replication notebook
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          set +e
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL_ID" 2>&1)
+          CODE=$?
+          set -e
+
+          printf '%s\n' "$STATUS"
+
+          if [ "$CODE" -ne 0 ]; then
+            if printf '%s' "$STATUS" | \
+              grep -Eiq '404|not found|kernels\.get.*denied'; then
+
+              if [ "$ALLOW_NEW_KERNEL" != "true" ]; then
+                echo "::error::First-time creation not authorized."
+                exit 1
+              fi
+
+              echo "::warning::Notebook missing or inaccessible."
+              echo "Initial creation explicitly authorized."
+
+            else
+              echo "::error::Unable to verify notebook status."
+              exit 1
+            fi
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'running|queued|pending|initializing'; then
+
+            echo "::error::Notebook already running."
+            exit 1
+
+          elif printf '%s' "$STATUS" | \
+            grep -Eiq 'complete|error|cancel'; then
+
+            echo "::error::Notebook already exists."
+            echo "Preserve existing replication outputs."
+            exit 1
+
+          else
+            echo "::error::Unrecognized notebook status."
+            exit 1
+          fi
+
+      - name: Final notebook integrity verification
+        if: inputs.authorize_gpu
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+
+          from stage_dpo_replication import validate
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          if authorization.get("gpu_authorized") is not True:
+              raise RuntimeError("GPU submission not authorized")
+
+          actual = validate(
+              root,
+              int(os.environ["SEED"]),
+              authorization["run_id"],
+          )
+
+          for key, value in actual.items():
+              if authorization.get(key) != value:
+                  raise RuntimeError(
+                      f"Authorization mismatch: {key}"
+                  )
+
+          print("Final replication integrity checks passed.")
+          PY
+
+      - name: Submit replication to Kaggle
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync kaggle kernels push \
+            -p "$RUN_DIR" \
+            --accelerator NvidiaTeslaT4 \
+            2>&1 | tee "$RUN_DIR/kaggle_submission.log"
+
+      - name: Record submission receipt
+        if: success() && inputs.authorize_gpu
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          receipt = {
+              **authorization,
+              "experiment_type": "dpo_replication_submission",
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
+              "accelerator": "NvidiaTeslaT4",
+              "submitted_at": datetime.now(UTC).isoformat(),
+              "gpu_submitted": True,
+              "training_completed": False,
+              "runtime_verified": False,
+              "kernel_url": (
+                  "https://www.kaggle.com/code/"
+                  + authorization["kernel_id"]
+              ),
+          }
+
+          (root / "submission_receipt.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(receipt, indent=2))
+          PY
+
+      - name: Upload replication artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replication-submission-${{ inputs.seed }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/replication/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# AlignLab DPO Seed Replication"
+            echo ""
+            echo "- Training seed: $SEED"
+            echo "- Dataset selection seed: 42"
+            echo "- Optimizer steps: 200"
+            echo "- GPU authorized: $AUTHORIZE_GPU"
+            echo ""
+
+            for FILE in \
+              submission_validation.json \
+              gpu_authorization.json \
+              submission_receipt.json; do
+
+              if [ -f "$RUN_DIR/$FILE" ]; then
+                echo "## $FILE"
+                echo '```json'
+                cat "$RUN_DIR/$FILE"
+                echo '```'
+              fi
+            done
+
+            if [ -f "$RUN_DIR/submission_receipt.json" ]; then
+              echo ""
+              echo "GPU replication submitted."
+              echo "Training completion remains pending."
+              echo "[Monitor Kaggle](https://www.kaggle.com/code/$KERNEL_ID)"
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
