@@ -1,0 +1,389 @@
+name: Publish Research DPO Seed Adapters
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: DPO training seed to publish
+        required: true
+        default: "42"
+        type: choice
+        options:
+          - "42"
+          - "123"
+          - "456"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignlab-publish-dpo-seed-${{ inputs.seed }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      SEED: ${{ inputs.seed }}
+      PARENT_REPO: hamedready/alignlab-qwen3-1.7b-sft-research
+      PARENT_REVISION: 7ab2a5223a6cb1c6a8d95a35be7d23c34d7904ac
+      SELECTION_FINGERPRINT: 929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six "huggingface_hub>=0.30,<1"
+
+      - name: Verify credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$KAGGLE_API_TOKEN"
+          test -n "$HF_TOKEN"
+
+      - name: Resolve experiment identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "$SEED" in
+            42)
+              KERNEL="hamedhani/alignlab-dpo-sft-research-baseline"
+              RUN_ID="dpo-sft-research-baseline-46800292337-1"
+              SOURCE="results/dpo-experiments/sft-research/baseline"
+              ;;
+            123)
+              KERNEL="hamedhani/alignlab-dpo-sft-research-seed-123"
+              RUN_ID="dpo-sft-research-seed-123-47589214917-1"
+              SOURCE="results/dpo-replications/sft-research/seed-123"
+              ;;
+            456)
+              KERNEL="hamedhani/alignlab-dpo-sft-research-seed-456"
+              RUN_ID="dpo-sft-research-seed-456-47589214917-1"
+              SOURCE="results/dpo-replications/sft-research/seed-456"
+              ;;
+            *)
+              echo "::error::Unsupported seed"
+              exit 1
+              ;;
+          esac
+
+          HF_REPO="hamedready/alignlab-qwen3-1.7b-dpo-research-seed-${SEED}"
+
+          {
+            echo "KERNEL_ID=$KERNEL"
+            echo "EXPERIMENT_RUN_ID=$RUN_ID"
+            echo "RESULT_DIR=$SOURCE/$RUN_ID"
+            echo "HF_REPO_ID=$HF_REPO"
+          } >> "$GITHUB_ENV"
+
+      - name: Verify collected experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_DIR"])
+
+          def load(name):
+              return json.loads(
+                  (root / name).read_text(encoding="utf-8")
+              )
+
+          inventory = load("artifact_inventory.json")
+
+          for name, expected in inventory.items():
+              if Path(name).name != name:
+                  raise RuntimeError("Unsafe inventory path")
+
+              path = root / name
+
+              if not path.is_file() or path.is_symlink():
+                  raise RuntimeError(f"Missing artifact: {name}")
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              if actual != expected:
+                  raise RuntimeError(f"Artifact mismatch: {name}")
+
+          for name in (
+              "experiment.json",
+              "collection_report.json",
+              "dpo_experiment_report.json",
+          ):
+              if name not in inventory:
+                  raise RuntimeError(f"Unauthenticated artifact: {name}")
+
+          experiment = load("experiment.json")
+          collection = load("collection_report.json")
+
+          for key in (
+              "passed",
+              "training_completed",
+              "runtime_verified",
+              "gpu_submitted",
+          ):
+              if collection.get(key) is not True:
+                  raise RuntimeError(f"Collection failed: {key}")
+
+          expected_run = os.environ["EXPERIMENT_RUN_ID"]
+
+          if collection["run_id"] != expected_run:
+              raise RuntimeError("Collection run mismatch")
+
+          if experiment["run_id"] != expected_run:
+              raise RuntimeError("Experiment run mismatch")
+
+          if collection["kernel_id"] != os.environ["KERNEL_ID"]:
+              raise RuntimeError("Kernel identity mismatch")
+
+          if collection["optimizer_steps"] != 200:
+              raise RuntimeError("Unexpected optimizer steps")
+
+          if collection["selection_fingerprint"] != (
+              os.environ["SELECTION_FINGERPRINT"]
+          ):
+              raise RuntimeError("Frozen dataset mismatch")
+
+          config = experiment["configuration"]
+
+          expected = {
+              "seed": int(os.environ["SEED"]),
+              "max_steps": 200,
+              "learning_rate": 5e-6,
+              "beta": 0.1,
+              "training_examples": 2000,
+              "validation_examples": 200,
+          }
+
+          for key, value in expected.items():
+              if config.get(key) != value:
+                  raise RuntimeError(f"Configuration mismatch: {key}")
+
+          parent = experiment["parent"]
+
+          if parent["repository"] != os.environ["PARENT_REPO"]:
+              raise RuntimeError("Parent repository mismatch")
+
+          if parent["revision"] != os.environ["PARENT_REVISION"]:
+              raise RuntimeError("Parent revision mismatch")
+
+          print("Collected experiment verification passed.")
+          print("Seed:", config["seed"])
+          print("Run:", expected_run)
+          print("Reward accuracy:", collection["reward_accuracy"])
+          PY
+
+      - name: Verify Kaggle training completed
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          STATUS="$(uv run --no-sync kaggle kernels status "$KERNEL_ID")"
+
+          printf '%s\n' "$STATUS"
+
+          printf '%s\n' "$STATUS" \
+            | grep -Fq 'KernelWorkerStatus.COMPLETE'
+
+      - name: Download DPO outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p artifacts/dpo
+
+          uv run --no-sync kaggle kernels output \
+            "$KERNEL_ID" \
+            -p artifacts/dpo
+
+      - name: Verify downloaded runtime identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+
+          from collect_frozen_dpo_results import find_unique
+          from publish_verified_adapter import (
+              find_adapter,
+              validate_adapter,
+          )
+          from alignlab.provenance import load_experiment_manifest
+
+          root = Path("artifacts/dpo")
+          recorded = Path(os.environ["RESULT_DIR"])
+
+          runtime = find_unique(
+              root,
+              "dpo_experiment_report.json",
+              os.environ["EXPERIMENT_RUN_ID"],
+          )
+
+          actual = json.loads(
+              runtime.read_text(encoding="utf-8")
+          )
+
+          expected = json.loads(
+              (recorded / "dpo_experiment_report.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          if actual != expected:
+              raise RuntimeError("Downloaded runtime report mismatch")
+
+          adapter = find_adapter(root)
+          verification = validate_adapter(adapter, "dpo")
+
+          if verification.get("passed") is not True:
+              raise RuntimeError("Adapter verification failed")
+
+          manifest = load_experiment_manifest(adapter)
+          config = manifest["training_config"]
+
+          if config.get("seed") != int(os.environ["SEED"]):
+              raise RuntimeError("Adapter training seed mismatch")
+
+          if config.get("max_steps") != 200:
+              raise RuntimeError("Adapter training budget mismatch")
+
+          if config.get("learning_rate") != 5e-6:
+              raise RuntimeError("Adapter learning rate mismatch")
+
+          if config.get("beta") != 0.1:
+              raise RuntimeError("Adapter beta mismatch")
+
+          print("Runtime report identity verified.")
+          print("Adapter integrity verified.")
+          print("Adapter training configuration verified.")
+          print(json.dumps(verification, indent=2))
+          PY
+
+      - name: Publish verified DPO adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python \
+            scripts/publish_verified_adapter.py \
+            --source artifacts/dpo \
+            --repo "$HF_REPO_ID" \
+            --method dpo \
+            --parent-repo "$PARENT_REPO" \
+            --parent-revision "$PARENT_REVISION" \
+            --output artifacts/dpo_publication.json
+
+      - name: Verify publication report
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path("artifacts/dpo_publication.json")
+
+          report = json.loads(
+              path.read_text(encoding="utf-8")
+          )
+
+          if report.get("passed") is not True:
+              raise RuntimeError("Publication failed")
+
+          if report["repository"] != os.environ["HF_REPO_ID"]:
+              raise RuntimeError("Destination repository mismatch")
+
+          if report["method"] != "dpo":
+              raise RuntimeError("Publication method mismatch")
+
+          if report["local_verification"] != report["remote_verification"]:
+              raise RuntimeError("Remote adapter mismatch")
+
+          if report["lineage"]["passed"] is not True:
+              raise RuntimeError("Lineage verification failed")
+
+          if len(report["revision"]) != 40:
+              raise RuntimeError("Invalid immutable revision")
+
+          collection = json.loads(
+              (
+                  Path(os.environ["RESULT_DIR"])
+                  / "collection_report.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          report["seed"] = int(os.environ["SEED"])
+          report["training_run_id"] = os.environ["EXPERIMENT_RUN_ID"]
+          report["kernel_id"] = os.environ["KERNEL_ID"]
+          report["selection_fingerprint"] = os.environ[
+              "SELECTION_FINGERPRINT"
+          ]
+          report["reward_accuracy"] = collection["reward_accuracy"]
+          report["parent_repository"] = os.environ["PARENT_REPO"]
+          report["parent_revision"] = os.environ["PARENT_REVISION"]
+
+          path.write_text(
+              json.dumps(report, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload publication report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpo-seed-${{ inputs.seed }}-publication-${{ github.run_id }}
+          path: artifacts/dpo_publication.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "# Verified Research DPO Adapter"
+            echo ""
+            echo "- Training seed: $SEED"
+            echo "- Experiment: $EXPERIMENT_RUN_ID"
+            echo "- Parent: $PARENT_REPO"
+            echo "- Destination: $HF_REPO_ID"
+            echo "- No additional GPU training performed."
+            echo ""
+            echo '```json'
+            cat artifacts/dpo_publication.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
