@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "experiment_type": "grpo_cross_dataset_audit",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dpo_selection": "929eae28d38cc070f9ce48e04377915624c6241e8e4bb75473ca303b957d69e6",
+  "profiles": {
+    "smoke": "bcd31b0425856180d470a3b2ef43314c23095d9e20c8cfa9d73a913ec7a9f106",
+    "pilot": "9d8f582fc0ba689ead5cd4c9096353d84e7ec11af679af897ab9b1b5f4d71af1",
+    "research": "eb3d90816a758f8f59ef19903b3506391e1cc41447438a7c6e213774b9ee8250"
+  },
+  "historical_counts": {
+    "parent_training": 10000,
+    "parent_validation": 500,
+    "training": 2000,
+    "validation": 200,
+    "benchmark": 500
+  },
+  "comparisons": {
+    "smoke/training/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/training/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/training/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/training/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/training/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/validation/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/validation/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/validation/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/validation/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/validation/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/test/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/test/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/test/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/test/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "smoke/test/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/training/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/training/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/training/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/training/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/training/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/validation/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/validation/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/validation/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/validation/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/validation/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/test/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/test/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/test/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/test/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "pilot/test/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/training/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/training/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/training/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/training/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/training/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/validation/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/validation/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/validation/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/validation/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/validation/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/test/parent_training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/test/parent_validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/test/training": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/test/validation": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    },
+    "research/test/benchmark": {
+      "exact_indices": [],
+      "normalized_indices": [],
+      "overlap_count": 0
+    }
+  },
+  "blockers": [],
+  "gpu_submitted": false,
+  "scope": "Exact and normalized whole user messages and joined user messages",
+  "passed": true,
+  "audit_fingerprint": "b4d34e877b5fbd5e6d7050f449900a54afcaa669a5cc7a61725fde846ebb0680"
+}
