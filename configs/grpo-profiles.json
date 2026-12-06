@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "id": "openai/gsm8k",
+    "configuration": "main",
+    "training_split": "train",
+    "test_split": "test",
+    "selection_seed": 42,
+    "training_pool_size": 2000,
+    "validation_pool_size": 200,
+    "expected_test_examples": 1319
+  },
+  "parent_id": "sft-research",
+  "reward_id": "math-correctness-v1",
+  "profiles": {
+    "smoke": {
+      "training_examples": 32,
+      "validation_examples": 16,
+      "max_steps": 5,
+      "num_generations": 4,
+      "max_prompt_length": 512,
+      "max_completion_length": 256,
+      "learning_rate": 0.000005,
+      "beta": 0.04,
+      "temperature": 0.8,
+      "seed": 42
+    },
+    "pilot": {
+      "training_examples": 256,
+      "validation_examples": 64,
+      "max_steps": 50,
+      "num_generations": 4,
+      "max_prompt_length": 512,
+      "max_completion_length": 512,
+      "learning_rate": 0.000005,
+      "beta": 0.04,
+      "temperature": 0.8,
+      "seed": 42
+    },
+    "research": {
+      "training_examples": 2000,
+      "validation_examples": 200,
+      "max_steps": 200,
+      "num_generations": 4,
+      "max_prompt_length": 512,
+      "max_completion_length": 512,
+      "learning_rate": 0.000005,
+      "beta": 0.04,
+      "temperature": 0.8,
+      "seed": 42
+    }
+  }
+}

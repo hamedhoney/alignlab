@@ -1,0 +1,155 @@
+name: Prepare Frozen GRPO Dataset
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Immutable dataset revision (blank for initial preparation)
+        required: false
+        type: string
+
+      publish_results:
+        description: Commit verified dataset selections
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alignlab-grpo-dataset-preparation
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DATASET_REVISION: ${{ inputs.revision }}
+      OUTPUT_DIR: results/grpo-dataset-selection
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install datasets "huggingface_hub>=0.30,<1"
+
+      - name: Validate configuration
+        run: |
+          uv run --no-sync python -m json.tool \
+            configs/grpo-profiles.json
+
+      - name: Validate implementation
+        run: |
+          uv run --no-sync ruff check \
+            src/alignlab/rewards \
+            scripts/prepare_grpo_dataset.py \
+            tests/test_grpo_dataset.py
+
+      - name: Run regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_answer_parser.py \
+            tests/test_math_rewards.py \
+            tests/test_grpo_dataset.py \
+            -v
+
+      - name: Resolve existing dataset revision
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          LOCK="$OUTPUT_DIR/dataset_revision.json"
+
+          if [ -f "$LOCK" ]; then
+            PINNED=$(uv run --no-sync python -c \
+              'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' \
+              "$LOCK")
+
+            if [ -n "$DATASET_REVISION" ] && \
+              [ "$DATASET_REVISION" != "$PINNED" ]; then
+              echo "::error::Existing dataset revision cannot be replaced."
+              exit 1
+            fi
+
+            echo "DATASET_REVISION=$PINNED" >> "$GITHUB_ENV"
+          fi
+
+      - name: Prepare frozen reasoning datasets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ARGS=(
+            --config configs/grpo-profiles.json
+            --output "$OUTPUT_DIR"
+          )
+
+          if [ -n "$DATASET_REVISION" ]; then
+            ARGS+=(--revision "$DATASET_REVISION")
+          fi
+
+          uv run --no-sync python \
+            scripts/prepare_grpo_dataset.py \
+            "${ARGS[@]}"
+
+      - name: Upload frozen selections
+        uses: actions/upload-artifact@v4
+        with:
+          name: grpo-dataset-selection-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/grpo-dataset-selection/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit frozen dataset selections
+        if: inputs.publish_results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "$OUTPUT_DIR"
+
+          if git diff --cached --quiet; then
+            echo "Dataset selections already published."
+            exit 0
+          fi
+
+          git commit -m \
+            "results: publish frozen GRPO reasoning datasets"
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "# Frozen GRPO Dataset Preparation"
+            echo ""
+            echo '```json'
+            cat "$OUTPUT_DIR/summary.json"
+            echo '```'
+            echo ""
+            echo "- No GPU resources consumed."
+            echo "- Internal contamination audit completed."
+            echo "- Cross-dataset contamination audit remains pending."
+          } >> "$GITHUB_STEP_SUMMARY"
