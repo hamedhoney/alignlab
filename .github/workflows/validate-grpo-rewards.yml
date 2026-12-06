@@ -1,0 +1,84 @@
+name: Validate GRPO Rewards
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/alignlab/rewards/**"
+      - "tests/test_answer_parser.py"
+      - "tests/test_math_rewards.py"
+      - "configs/grpo-rewards.json"
+      - ".github/workflows/validate-grpo-rewards.yml"
+  pull_request:
+    paths:
+      - "src/alignlab/rewards/**"
+      - "tests/test_answer_parser.py"
+      - "tests/test_math_rewards.py"
+      - "configs/grpo-rewards.json"
+      - ".github/workflows/validate-grpo-rewards.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Validate reward configuration
+        run: |
+          uv run --no-sync python -m json.tool \
+            configs/grpo-rewards.json
+
+      - name: Lint reward engine
+        run: |
+          uv run --no-sync ruff check \
+            src/alignlab/rewards \
+            tests/test_answer_parser.py \
+            tests/test_math_rewards.py
+
+      - name: Run reward regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_answer_parser.py \
+            tests/test_math_rewards.py \
+            -v \
+            --junitxml=artifacts/grpo-reward-tests.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grpo-reward-tests-${{ github.run_id }}
+          path: artifacts/grpo-reward-tests.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: success()
+        run: |
+          {
+            echo "# AlignLab GRPO Reward Validation"
+            echo ""
+            echo "- Numerical answer normalization passed."
+            echo "- Exact rational comparison passed."
+            echo "- Boxed answer extraction passed."
+            echo "- Conflicting answer rejection passed."
+            echo "- Mathematical correctness rewards passed."
+            echo "- TRL completion format tests passed."
+            echo "- Zero-variance group diagnostics passed."
+            echo "- No GPU resources consumed."
+          } >> "$GITHUB_STEP_SUMMARY"

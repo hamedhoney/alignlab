@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "reward_id": "math-correctness-v1",
+  "description": "Deterministic exact numerical correctness reward",
+  "reward_components": {
+    "correctness": {
+      "enabled": true,
+      "weight": 1.0,
+      "correct_reward": 1.0,
+      "incorrect_reward": 0.0
+    },
+    "formatting": {
+      "enabled": false,
+      "weight": 0.0,
+      "diagnostic_only": true
+    }
+  },
+  "answer_parser": {
+    "exact_rational_comparison": true,
+    "allow_decimal_equivalence": true,
+    "allow_fraction_equivalence": true,
+    "allow_boxed_answers": true,
+    "allow_standalone_answers": true,
+    "reject_conflicting_answers": true,
+    "allow_arbitrary_code_execution": false,
+    "max_response_length": 32768,
+    "max_number_length": 128
+  },
+  "group_diagnostics": {
+    "track_zero_variance": true,
+    "track_all_correct": true,
+    "track_all_incorrect": true,
+    "diagnostic_epsilon": 1e-8
+  }
+}
