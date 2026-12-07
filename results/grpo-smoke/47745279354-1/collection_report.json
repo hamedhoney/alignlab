@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "experiment_type": "grpo_smoke_collection",
+  "submission_run_id": "47745279354",
+  "submission_attempt": "1",
+  "run_id": "47744832643-1",
+  "mean_reward": 0.3,
+  "completions": 20,
+  "informative_groups": 3,
+  "optimizer_steps": 5,
+  "runtime_verified": true,
+  "runtime_seconds": 52.37700458500001,
+  "peak_memory": 4970250240,
+  "adapter_inventory": {
+    "adapter_config.json": "a26f7e868bf42415eeb251d93e802a390ecd0af44f57662f508f36852e4a1db5",
+    "adapter_model.safetensors": "6732d5bed6ab067333e3242deaa995be922c3567b4df80781186cc37218d9383"
+  },
+  "passed": true
+}

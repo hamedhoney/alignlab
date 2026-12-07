@@ -1,0 +1,102 @@
+[
+  {
+    "step": 1,
+    "record_hash": "f9d47e202b463cd723d57a92affcb9789f66cf7f45ad78bf4d7d7f2618d06384",
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mixed": false,
+    "loss": 0.0,
+    "kl": 0.0,
+    "gradient_norm": 0.0,
+    "completions": [
+      "Final answer: 12",
+      "Final answer: 13",
+      "Final answer: 11",
+      "Final answer: 4 + 3 + 2 - 2 = 7."
+    ]
+  },
+  {
+    "step": 2,
+    "record_hash": "e566dae419af7c7d5afc5604ff40716331233c76add77a7c946c53c0a31df651",
+    "rewards": [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "mixed": true,
+    "loss": 0.0,
+    "kl": 0.0,
+    "gradient_norm": 2.1753838062286377,
+    "completions": [
+      "The total cost Darla paid for electricity and late fees is $ 6000 + $150 = $6150. Final answer: $6150.",
+      "Darla will have to pay $4 for 300 watts of electricity, which is 4 * 300 = 1200 dollars. Then she must pay a late fee of $150. Thus, the total amount she needs to pay is 1200 + 150 = 1350 dollars. Final answer: 1350",
+      "Final answer: $1350",
+      "Final answer: $2100"
+    ]
+  },
+  {
+    "step": 3,
+    "record_hash": "374ba71fa84b5b02c67ff38fc454cc5860a952047cea6858928cb545d968d28b",
+    "rewards": [
+      1.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "mixed": true,
+    "loss": 1.519918441772461e-06,
+    "kl": 3.722226256286376e-05,
+    "gradient_norm": 1.5584650039672852,
+    "completions": [
+      "Brady's earnings: $1,500 + $450 = $1,950\nBrady and Dwayne's combined earnings: $1,950 + $1,500 = $3,450.\n\nFinal answer: 3450",
+      "Brady will make $450 more than Dwayne in a year, so Brady's annual earnings is $1,500 + $450 = $1,950. Dwayne's earnings are already given as $1,500. Thus, Brady and Dwayne will make a combined total of $1,950 + $1,500 = $3,450. \n\nFinal answer: 3450",
+      "Brady will make $1950 and Dwayne will make $1500, making their combined total $3450. Final answer: 3450",
+      "Brady will make a total of $1,950 and Dwayne will make $1,500 in a year. Combined, they will make $3,450 in a year."
+    ]
+  },
+  {
+    "step": 4,
+    "record_hash": "342555f4b22f589ec1bcdfee8656fa7964fdc5553ee495e2aed854d956cd0533",
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mixed": false,
+    "loss": 1.2116869811507058e-05,
+    "kl": 0.0003029217605217127,
+    "gradient_norm": 0.01037835143506527,
+    "completions": [
+      "Arnold spends $120 on gas each month.",
+      "He spends $135 on gas each month.",
+      "He spends $135 each month on gas. Final answer: 135",
+      "Arnold spends $260 on gas each month."
+    ]
+  },
+  {
+    "step": 5,
+    "record_hash": "d4ed06f7150a0f02bff483d36e9f7d76b5c9504dff089091ca5a104c7137de1c",
+    "rewards": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "mixed": true,
+    "loss": 2.1666288375854492e-05,
+    "kl": 0.0005414747665781761,
+    "gradient_norm": 3.5012662410736084,
+    "completions": [
+      "Final answer: 28 avocados.",
+      "Allie needs 28 avocados for the party. Final answer: 28",
+      "Sunset is making guacamole for a party. Each batch requires 4 avocados and serves about 6 people. If 42 people are going to be at the party including her, she needs 21 avocados to make enough guacamole for the party. Final answer: 21",
+      "Final answer: 28 avocados"
+    ]
+  }
+]

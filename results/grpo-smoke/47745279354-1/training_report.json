@@ -1,0 +1,46 @@
+{
+  "run_id": "47744832643-1",
+  "selection_fingerprint": "bcd31b0425856180d470a3b2ef43314c23095d9e20c8cfa9d73a913ec7a9f106",
+  "audit_fingerprint": "b4d34e877b5fbd5e6d7050f449900a54afcaa669a5cc7a61725fde846ebb0680",
+  "reward_inventory": {
+    "src/alignlab/rewards/answer_parser.py": "374c449fd536d7a87b6b02316679b5a845eba7618bc2cd1d98da3dd2abdde303",
+    "src/alignlab/rewards/math_rewards.py": "829ae36b657a1a2fde1f4cd7bb2011a3e9bbc5226977c6c2eec9d732d4ec3d75",
+    "src/alignlab/rewards/math_rewards_v2.py": "4cf87146270140d38b51666ace1c5c56e42f7c9f72f89792a8806f31e35d0693",
+    "configs/grpo-rewards-v2.json": "efe8afecfa83ecde428ff559063dbc09f75b82bab94d398163d64a2ff894cbd1"
+  },
+  "reward_id": "math-correctness-v2",
+  "configuration": {
+    "training_examples": 32,
+    "validation_examples": 16,
+    "max_steps": 5,
+    "num_generations": 4,
+    "max_prompt_length": 512,
+    "max_completion_length": 256,
+    "learning_rate": 5e-06,
+    "beta": 0.04,
+    "temperature": 0.8,
+    "seed": 42
+  },
+  "checks": {
+    "policy_updated": true,
+    "reference_unchanged": true,
+    "frozen_parameters_unchanged": true,
+    "informative_groups": 3,
+    "optimizer_steps": 5
+  },
+  "initial": {
+    "sha256": "0b84b59d3a5218c4902e897eebf987168d2de2c070c71ed701c2bdfc17a34c80",
+    "parameter_count": 17432576
+  },
+  "final": {
+    "sha256": "6416ff9c17b2ecbd52169d2e4d9d40f59fb284100eaffe79ac62c9be90e752ce",
+    "parameter_count": 17432576
+  },
+  "runtime_seconds": 52.37700458500001,
+  "peak_memory": 4970250240,
+  "adapter_inventory": {
+    "adapter_config.json": "a26f7e868bf42415eeb251d93e802a390ecd0af44f57662f508f36852e4a1db5",
+    "adapter_model.safetensors": "6732d5bed6ab067333e3242deaa995be922c3567b4df80781186cc37218d9383"
+  },
+  "passed": true
+}
