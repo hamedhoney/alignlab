@@ -1,0 +1,33 @@
+name: Stage GRPO Smoke Training
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run --no-sync python scripts/manage_registry.py validate
+      - run: uv run --no-sync ruff check scripts/stage_grpo_training.py
+      - run: |
+          uv run --no-sync pytest tests/test_answer_parser.py \
+            tests/test_math_rewards.py tests/test_math_rewards_v2.py \
+            tests/test_grpo_dataset.py tests/test_grpo_provenance.py -v
+      - run: |
+          uv run --no-sync python scripts/stage_grpo_training.py \
+            --output artifacts/grpo-smoke \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grpo-smoke-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/grpo-smoke/
+          if-no-files-found: error
+      - run: |
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/grpo-smoke/stage_report.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
