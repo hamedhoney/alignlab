@@ -1,0 +1,572 @@
+{
+  "models": {
+    "qwen3-base": {
+      "greedy": {
+        "value": 0.48,
+        "ci95": [
+          0.41,
+          0.55
+        ]
+      },
+      "sampled_pass1": {
+        "value": 0.515,
+        "ci95": [
+          0.4625,
+          0.5687812499999996
+        ]
+      },
+      "pass4": {
+        "value": 0.765,
+        "ci95": [
+          0.705,
+          0.825
+        ]
+      },
+      "mixed": {
+        "value": 0.485,
+        "ci95": [
+          0.415,
+          0.5501249999999982
+        ]
+      },
+      "extraction": {
+        "value": 0.623,
+        "ci95": [
+          0.5720000000000001,
+          0.675
+        ]
+      },
+      "budget_reached": {
+        "value": 0.008,
+        "ci95": [
+          0.002,
+          0.015000000000000003
+        ]
+      }
+    },
+    "sft-research": {
+      "greedy": {
+        "value": 0.22,
+        "ci95": [
+          0.165,
+          0.28
+        ]
+      },
+      "sampled_pass1": {
+        "value": 0.22125,
+        "ci95": [
+          0.18875,
+          0.255
+        ]
+      },
+      "pass4": {
+        "value": 0.56,
+        "ci95": [
+          0.49,
+          0.625
+        ]
+      },
+      "mixed": {
+        "value": 0.555,
+        "ci95": [
+          0.485,
+          0.625
+        ]
+      },
+      "extraction": {
+        "value": 0.762,
+        "ci95": [
+          0.732,
+          0.7909999999999999
+        ]
+      },
+      "budget_reached": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "dpo-research-seed-42": {
+      "greedy": {
+        "value": 0.24,
+        "ci95": [
+          0.185,
+          0.3
+        ]
+      },
+      "sampled_pass1": {
+        "value": 0.26625,
+        "ci95": [
+          0.23,
+          0.3025
+        ]
+      },
+      "pass4": {
+        "value": 0.63,
+        "ci95": [
+          0.565,
+          0.695
+        ]
+      },
+      "mixed": {
+        "value": 0.61,
+        "ci95": [
+          0.54,
+          0.675
+        ]
+      },
+      "extraction": {
+        "value": 0.794,
+        "ci95": [
+          0.7639999999999999,
+          0.8240000000000001
+        ]
+      },
+      "budget_reached": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "dpo-research-seed-123": {
+      "greedy": {
+        "value": 0.26,
+        "ci95": [
+          0.2,
+          0.325
+        ]
+      },
+      "sampled_pass1": {
+        "value": 0.2825,
+        "ci95": [
+          0.245,
+          0.32
+        ]
+      },
+      "pass4": {
+        "value": 0.63,
+        "ci95": [
+          0.565,
+          0.695
+        ]
+      },
+      "mixed": {
+        "value": 0.62,
+        "ci95": [
+          0.555,
+          0.685
+        ]
+      },
+      "extraction": {
+        "value": 0.799,
+        "ci95": [
+          0.77,
+          0.8280000000000001
+        ]
+      },
+      "budget_reached": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "dpo-research-seed-456": {
+      "greedy": {
+        "value": 0.225,
+        "ci95": [
+          0.17,
+          0.285
+        ]
+      },
+      "sampled_pass1": {
+        "value": 0.24625,
+        "ci95": [
+          0.2125,
+          0.28125
+        ]
+      },
+      "pass4": {
+        "value": 0.605,
+        "ci95": [
+          0.535,
+          0.67
+        ]
+      },
+      "mixed": {
+        "value": 0.59,
+        "ci95": [
+          0.52,
+          0.655
+        ]
+      },
+      "extraction": {
+        "value": 0.762,
+        "ci95": [
+          0.7319999999999999,
+          0.791
+        ]
+      },
+      "budget_reached": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": "qwen3-base",
+      "b": "sft-research",
+      "differences": {
+        "greedy": {
+          "value": -0.26,
+          "ci95": [
+            -0.34,
+            -0.18
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.29375,
+          "ci95": [
+            -0.34875,
+            -0.23996875000000045
+          ]
+        },
+        "pass4": {
+          "value": -0.205,
+          "ci95": [
+            -0.285,
+            -0.125
+          ]
+        }
+      },
+      "greedy_p": 3.1365426901467503e-09,
+      "greedy_holm_p": 3.1365426901467506e-08
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-42",
+      "differences": {
+        "greedy": {
+          "value": -0.24,
+          "ci95": [
+            -0.32,
+            -0.16
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.24875,
+          "ci95": [
+            -0.30625,
+            -0.1925
+          ]
+        },
+        "pass4": {
+          "value": -0.135,
+          "ci95": [
+            -0.215,
+            -0.055
+          ]
+        }
+      },
+      "greedy_p": 3.748661169432698e-08,
+      "greedy_holm_p": 2.998928935546158e-07
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-123",
+      "differences": {
+        "greedy": {
+          "value": -0.22,
+          "ci95": [
+            -0.3,
+            -0.14
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.2325,
+          "ci95": [
+            -0.29,
+            -0.17625
+          ]
+        },
+        "pass4": {
+          "value": -0.135,
+          "ci95": [
+            -0.215,
+            -0.055
+          ]
+        }
+      },
+      "greedy_p": 8.142666624995286e-07,
+      "greedy_holm_p": 5.6998666374967e-06
+    },
+    {
+      "a": "qwen3-base",
+      "b": "dpo-research-seed-456",
+      "differences": {
+        "greedy": {
+          "value": -0.255,
+          "ci95": [
+            -0.335,
+            -0.175
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.26875,
+          "ci95": [
+            -0.32875,
+            -0.2125
+          ]
+        },
+        "pass4": {
+          "value": -0.16,
+          "ci95": [
+            -0.245,
+            -0.075
+          ]
+        }
+      },
+      "greedy_p": 5.194941262584352e-09,
+      "greedy_holm_p": 4.675447136325917e-08
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-42",
+      "differences": {
+        "greedy": {
+          "value": 0.02,
+          "ci95": [
+            -0.015,
+            0.055
+          ]
+        },
+        "sampled_pass1": {
+          "value": 0.045,
+          "ci95": [
+            0.02375,
+            0.06625
+          ]
+        },
+        "pass4": {
+          "value": 0.07,
+          "ci95": [
+            0.015,
+            0.125
+          ]
+        }
+      },
+      "greedy_p": 0.3876953125,
+      "greedy_holm_p": 1.0
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-123",
+      "differences": {
+        "greedy": {
+          "value": 0.04,
+          "ci95": [
+            0.0,
+            0.08
+          ]
+        },
+        "sampled_pass1": {
+          "value": 0.06125,
+          "ci95": [
+            0.03875,
+            0.08375
+          ]
+        },
+        "pass4": {
+          "value": 0.07,
+          "ci95": [
+            0.02,
+            0.12
+          ]
+        }
+      },
+      "greedy_p": 0.09625244140625,
+      "greedy_holm_p": 0.5775146484375
+    },
+    {
+      "a": "sft-research",
+      "b": "dpo-research-seed-456",
+      "differences": {
+        "greedy": {
+          "value": 0.005,
+          "ci95": [
+            -0.03,
+            0.04
+          ]
+        },
+        "sampled_pass1": {
+          "value": 0.025,
+          "ci95": [
+            0.00375,
+            0.04625
+          ]
+        },
+        "pass4": {
+          "value": 0.045,
+          "ci95": [
+            -0.01,
+            0.1
+          ]
+        }
+      },
+      "greedy_p": 1.0,
+      "greedy_holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-42",
+      "b": "dpo-research-seed-123",
+      "differences": {
+        "greedy": {
+          "value": 0.02,
+          "ci95": [
+            -0.015,
+            0.055
+          ]
+        },
+        "sampled_pass1": {
+          "value": 0.01625,
+          "ci95": [
+            -0.0025,
+            0.035
+          ]
+        },
+        "pass4": {
+          "value": 0.0,
+          "ci95": [
+            -0.04,
+            0.04
+          ]
+        }
+      },
+      "greedy_p": 0.3876953125,
+      "greedy_holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-42",
+      "b": "dpo-research-seed-456",
+      "differences": {
+        "greedy": {
+          "value": -0.015,
+          "ci95": [
+            -0.04,
+            0.005
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.02,
+          "ci95": [
+            -0.0375,
+            -0.0025
+          ]
+        },
+        "pass4": {
+          "value": -0.025,
+          "ci95": [
+            -0.07,
+            0.015
+          ]
+        }
+      },
+      "greedy_p": 0.375,
+      "greedy_holm_p": 1.0
+    },
+    {
+      "a": "dpo-research-seed-123",
+      "b": "dpo-research-seed-456",
+      "differences": {
+        "greedy": {
+          "value": -0.035,
+          "ci95": [
+            -0.075,
+            0.0
+          ]
+        },
+        "sampled_pass1": {
+          "value": -0.03625,
+          "ci95": [
+            -0.0575,
+            -0.015
+          ]
+        },
+        "pass4": {
+          "value": -0.025,
+          "ci95": [
+            -0.075,
+            0.02
+          ]
+        }
+      },
+      "greedy_p": 0.11846923828125,
+      "greedy_holm_p": 0.59234619140625
+    }
+  ],
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 42,
+  "bootstrap_unit": "problem",
+  "passed": true,
+  "run_id": "47698692160-1",
+  "submission_run_id": "47700711021",
+  "submission_attempt": "1",
+  "reward_id": "math-correctness-v2",
+  "selection_fingerprint": "eb3d90816a758f8f59ef19903b3506391e1cc41447438a7c6e213774b9ee8250",
+  "audit_fingerprint": "b4d34e877b5fbd5e6d7050f449900a54afcaa669a5cc7a61725fde846ebb0680",
+  "completions": 5000,
+  "runtime_verified": true,
+  "official_test_used": false,
+  "runtime_sha256": "96ba76279f0148de86779c690a16914f9c3d2d8f64dff56a1929411c665a59c7",
+  "performance": {
+    "qwen3-base/4": {
+      "seconds": 4491.747771416,
+      "tokens": 173038,
+      "tokens_per_second": 38.52353444713808,
+      "peak_allocated_bytes": 2038786560,
+      "peak_reserved_bytes": 3405774848,
+      "estimated_model_seconds": 4491.747771416
+    },
+    "sft-research/4": {
+      "seconds": 3048.9293809600003,
+      "tokens": 55919,
+      "tokens_per_second": 18.34053630405604,
+      "peak_allocated_bytes": 2010833408,
+      "peak_reserved_bytes": 3405774848,
+      "estimated_model_seconds": 3048.9293809600003
+    },
+    "dpo-research-seed-42/4": {
+      "seconds": 3137.446867692999,
+      "tokens": 56744,
+      "tokens_per_second": 18.086043331699358,
+      "peak_allocated_bytes": 1937318400,
+      "peak_reserved_bytes": 3405774848,
+      "estimated_model_seconds": 3137.446867692999
+    },
+    "dpo-research-seed-123/4": {
+      "seconds": 3350.34853689,
+      "tokens": 60495,
+      "tokens_per_second": 18.056330359036373,
+      "peak_allocated_bytes": 1945487360,
+      "peak_reserved_bytes": 3405774848,
+      "estimated_model_seconds": 3350.34853689
+    },
+    "dpo-research-seed-456/4": {
+      "seconds": 3042.6946076279983,
+      "tokens": 55300,
+      "tokens_per_second": 18.17467972676705,
+      "peak_allocated_bytes": 1937318400,
+      "peak_reserved_bytes": 3405774848,
+      "estimated_model_seconds": 3042.6946076279983
+    }
+  }
+}

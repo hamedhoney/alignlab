@@ -1,0 +1,42 @@
+{
+  "qwen3-base/4": {
+    "seconds": 4491.747771416,
+    "tokens": 173038,
+    "tokens_per_second": 38.52353444713808,
+    "peak_allocated_bytes": 2038786560,
+    "peak_reserved_bytes": 3405774848,
+    "estimated_model_seconds": 4491.747771416
+  },
+  "sft-research/4": {
+    "seconds": 3048.9293809600003,
+    "tokens": 55919,
+    "tokens_per_second": 18.34053630405604,
+    "peak_allocated_bytes": 2010833408,
+    "peak_reserved_bytes": 3405774848,
+    "estimated_model_seconds": 3048.9293809600003
+  },
+  "dpo-research-seed-42/4": {
+    "seconds": 3137.446867692999,
+    "tokens": 56744,
+    "tokens_per_second": 18.086043331699358,
+    "peak_allocated_bytes": 1937318400,
+    "peak_reserved_bytes": 3405774848,
+    "estimated_model_seconds": 3137.446867692999
+  },
+  "dpo-research-seed-123/4": {
+    "seconds": 3350.34853689,
+    "tokens": 60495,
+    "tokens_per_second": 18.056330359036373,
+    "peak_allocated_bytes": 1945487360,
+    "peak_reserved_bytes": 3405774848,
+    "estimated_model_seconds": 3350.34853689
+  },
+  "dpo-research-seed-456/4": {
+    "seconds": 3042.6946076279983,
+    "tokens": 55300,
+    "tokens_per_second": 18.17467972676705,
+    "peak_allocated_bytes": 1937318400,
+    "peak_reserved_bytes": 3405774848,
+    "estimated_model_seconds": 3042.6946076279983
+  }
+}
