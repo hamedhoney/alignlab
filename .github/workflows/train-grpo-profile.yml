@@ -1,0 +1,658 @@
+name: Train GRPO Smoke Profile
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging_run_id:
+        description: GRPO smoke staging run
+        required: true
+        default: "47744832643"
+        type: string
+
+      staging_attempt:
+        description: Original staging attempt
+        required: true
+        default: "1"
+        type: string
+
+      authorize_gpu:
+        description: Authorize GPU training
+        required: true
+        default: false
+        type: boolean
+
+      allow_new_kernel:
+        description: Authorize first-time notebook creation
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: alignlab-grpo-smoke
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      STAGING_RUN: ${{ inputs.staging_run_id }}
+      STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+      AUTHORIZE_GPU: ${{ inputs.authorize_gpu }}
+      ALLOW_NEW_KERNEL: ${{ inputs.allow_new_kernel }}
+      KERNEL_ID: hamedhani/alignlab-grpo-smoke
+      RUN_DIR: artifacts/grpo-smoke
+      SELECTION: bcd31b0425856180d470a3b2ef43314c23095d9e20c8cfa9d73a913ec7a9f106
+      AUDIT: b4d34e877b5fbd5e6d7050f449900a54afcaa669a5cc7a61725fde846ebb0680
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-groups
+          uv pip install kaggle six
+
+      - name: Validate workflow inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          [[ "$STAGING_RUN" =~ ^[0-9]+$ ]]
+          [[ "$STAGING_ATTEMPT" =~ ^[0-9]+$ ]]
+
+      - name: Validate model registry
+        run: |
+          uv run --no-sync python \
+            scripts/manage_registry.py validate
+
+      - name: Run GRPO regression tests
+        run: |
+          uv run --no-sync pytest \
+            tests/test_answer_parser.py \
+            tests/test_math_rewards.py \
+            tests/test_math_rewards_v2.py \
+            tests/test_grpo_dataset.py \
+            tests/test_grpo_provenance.py \
+            -v
+
+      - name: Download staged GRPO smoke experiment
+        uses: actions/download-artifact@v4
+        with:
+          name: grpo-smoke-stage-${{ inputs.staging_run_id }}-${{ inputs.staging_attempt }}
+          run-id: ${{ inputs.staging_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/grpo-smoke
+
+      - name: Authenticate staged experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          def load(path):
+              return json.loads(path.read_text(encoding="utf-8"))
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def sha256(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          def digest(payload):
+              encoded = json.dumps(
+                  payload,
+                  sort_keys=True,
+                  separators=(",", ":"),
+                  ensure_ascii=False,
+                  allow_nan=False,
+              ).encode("utf-8")
+              return hashlib.sha256(encoded).hexdigest()
+
+          report = load(root / "stage_report.json")
+          metadata = load(root / "kernel-metadata.json")
+
+          expected_run = (
+              os.environ["STAGING_RUN"]
+              + "-"
+              + os.environ["STAGING_ATTEMPT"]
+          )
+
+          require(
+              report.get("passed") is True,
+              "Staging verification failed",
+          )
+
+          require(
+              report.get("gpu_submitted") is False,
+              "Unexpected staging submission status",
+          )
+
+          require(
+              report["run_id"] == expected_run,
+              "Staging run mismatch",
+          )
+
+          require(
+              report["kernel_id"]
+              == metadata["id"]
+              == os.environ["KERNEL_ID"],
+              "Kernel identity mismatch",
+          )
+
+          require(
+              report["selection_fingerprint"]
+              == os.environ["SELECTION"],
+              "Dataset selection mismatch",
+          )
+
+          require(
+              report["audit_fingerprint"]
+              == os.environ["AUDIT"],
+              "Provenance audit mismatch",
+          )
+
+          audit = load(
+              Path("results/grpo-provenance/audit.json")
+          )
+
+          audit_fingerprint = audit.pop("audit_fingerprint")
+
+          require(
+              audit_fingerprint
+              == digest(audit)
+              == os.environ["AUDIT"],
+              "Committed provenance audit mismatch",
+          )
+
+          require(
+              audit["passed"] is True and not audit["blockers"],
+              "Provenance audit failed",
+          )
+
+          require(
+              audit["profiles"]["smoke"]
+              == os.environ["SELECTION"],
+              "Smoke selection not authenticated",
+          )
+
+          selection_dir = (
+              Path("results/grpo-dataset-selection/smoke")
+              / os.environ["SELECTION"]
+          )
+
+          selection = load(
+              selection_dir / "selection.json"
+          )
+
+          selection_fingerprint = selection.pop(
+              "selection_fingerprint"
+          )
+
+          require(
+              selection_fingerprint
+              == digest(selection)
+              == os.environ["SELECTION"],
+              "Committed selection mismatch",
+          )
+
+          require(
+              selection["passed"] is True,
+              "Dataset selection failed",
+          )
+
+          inventory = load(
+              selection_dir / "artifact_inventory.json"
+          )
+
+          for filename, expected in inventory.items():
+              relative = Path(filename)
+
+              require(
+                  not relative.is_absolute()
+                  and ".." not in relative.parts,
+                  "Unsafe dataset inventory path",
+              )
+
+              path = selection_dir / relative
+
+              require(
+                  path.is_file() and not path.is_symlink(),
+                  f"Missing dataset artifact: {filename}",
+              )
+
+              require(
+                  sha256(path) == expected,
+                  f"Dataset fingerprint mismatch: {filename}",
+              )
+
+          training = load(
+              selection_dir / "training.json"
+          )
+
+          manifest = load(
+              selection_dir / "manifests/training.json"
+          )
+
+          manifest_fingerprint = manifest.pop(
+              "manifest_fingerprint"
+          )
+
+          require(
+              manifest_fingerprint
+              == digest(manifest)
+              == selection["manifests"]["training"],
+              "Training manifest mismatch",
+          )
+
+          require(
+              digest(training) == manifest["content_fingerprint"],
+              "Training content mismatch",
+          )
+
+          require(
+              len(training) == 32,
+              "Unexpected training dataset size",
+          )
+
+          expected_configuration = {
+              "training_examples": 32,
+              "validation_examples": 16,
+              "max_steps": 5,
+              "num_generations": 4,
+              "max_prompt_length": 512,
+              "max_completion_length": 256,
+              "learning_rate": 5e-6,
+              "beta": 0.04,
+              "temperature": 0.8,
+              "seed": 42,
+          }
+
+          profiles = load(
+              Path("configs/grpo-profiles.json")
+          )
+
+          require(
+              report["configuration"]
+              == profiles["profiles"]["smoke"]
+              == expected_configuration,
+              "Smoke configuration mismatch",
+          )
+
+          require(
+              profiles["parent_id"] == "sft-research",
+              "Unexpected parent model",
+          )
+
+          require(
+              report["reward_id"] == "math-correctness-v2",
+              "Reward V2 required",
+          )
+
+          expected_reward_files = {
+              "src/alignlab/rewards/answer_parser.py",
+              "src/alignlab/rewards/math_rewards.py",
+              "src/alignlab/rewards/math_rewards_v2.py",
+              "configs/grpo-rewards-v2.json",
+          }
+
+          reward_inventory = report["reward_inventory"]
+
+          require(
+              set(reward_inventory) == expected_reward_files,
+              "Reward inventory mismatch",
+          )
+
+          for filename, expected in reward_inventory.items():
+              path = Path(filename)
+
+              require(
+                  path.is_file() and not path.is_symlink(),
+                  f"Missing reward source: {filename}",
+              )
+
+              require(
+                  sha256(path) == expected,
+                  f"Reward fingerprint mismatch: {filename}",
+              )
+
+          require(
+              metadata["title"] == "AlignLab GRPO Smoke",
+              "Notebook title mismatch",
+          )
+
+          require(
+              metadata["code_file"] == "grpo_smoke.ipynb",
+              "Unexpected notebook filename",
+          )
+
+          require(
+              metadata.get("is_private") is True,
+              "Training notebook must be private",
+          )
+
+          require(
+              metadata.get("enable_gpu") is True,
+              "GPU metadata missing",
+          )
+
+          require(
+              metadata.get("enable_internet") is True,
+              "Internet access required",
+          )
+
+          require(
+              metadata["dataset_sources"] == [
+                  "hamedhani/alignlab-sft-research-adapter"
+              ],
+              "Unexpected mounted adapter inventory",
+          )
+
+          notebook = root / "grpo_smoke.ipynb"
+
+          require(
+              sha256(notebook) == report["notebook_sha256"],
+              "Notebook fingerprint mismatch",
+          )
+
+          require(
+              sha256(root / "kernel-metadata.json")
+              == report["metadata_sha256"],
+              "Metadata fingerprint mismatch",
+          )
+
+          data = load(notebook)
+
+          for index, cell in enumerate(data["cells"]):
+              if cell["cell_type"] != "code":
+                  continue
+
+              code = "".join(cell["source"])
+
+              if not code.lstrip().startswith(("%", "!")):
+                  compile(code, f"cell-{index}", "exec")
+
+          authorization = {
+              **report,
+              "schema_version": 1,
+              "experiment_type": "grpo_smoke_gpu_authorization",
+              "profile": "smoke",
+              "parent_id": "sft-research",
+              "reward_inventory_verified": True,
+              "dataset_verified": True,
+              "provenance_verified": True,
+              "notebook_verified": True,
+              "metadata_verified": True,
+              "planned_training_completions": 20,
+              "official_test_used": False,
+              "gpu_authorized": (
+                  os.environ["AUTHORIZE_GPU"] == "true"
+              ),
+          }
+
+          (root / "gpu_authorization.json").write_text(
+              json.dumps(authorization, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(authorization, indent=2))
+          PY
+
+      - name: Preserve validated experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: grpo-smoke-validated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/grpo-smoke/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify Kaggle credentials
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$KAGGLE_API_TOKEN"
+
+          uv run --no-sync kaggle kernels status \
+            hamedhani/alignlab-grpo-baseline
+
+      - name: Check existing smoke notebook
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          set +e
+          STATUS=$(uv run --no-sync kaggle kernels status \
+            "$KERNEL_ID" 2>&1)
+          CODE=$?
+          set -e
+
+          printf '%s\n' "$STATUS"
+
+          if [ "$CODE" -eq 0 ]; then
+            echo "::error::GRPO smoke notebook already exists."
+            echo "Preserve existing training results."
+            exit 1
+          fi
+
+          if printf '%s' "$STATUS" | \
+            grep -Eiq '404|not found|kernels\.get.*denied'; then
+
+            if [ "$ALLOW_NEW_KERNEL" != "true" ]; then
+              echo "::error::First-time creation not authorized."
+              exit 1
+            fi
+
+            echo "First-time notebook creation authorized."
+
+          else
+            echo "::error::Unable to verify notebook status."
+            exit 1
+          fi
+
+      - name: Final submission integrity verification
+        if: inputs.authorize_gpu
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          for key in (
+              "passed",
+              "gpu_authorized",
+              "reward_inventory_verified",
+              "dataset_verified",
+              "provenance_verified",
+              "notebook_verified",
+              "metadata_verified",
+          ):
+              if authorization.get(key) is not True:
+                  raise RuntimeError(
+                      f"Required authorization failed: {key}"
+                  )
+
+          if authorization["profile"] != "smoke":
+              raise RuntimeError("Only smoke training is authorized")
+
+          if authorization["configuration"]["max_steps"] != 5:
+              raise RuntimeError("Unexpected optimization budget")
+
+          if authorization["reward_id"] != "math-correctness-v2":
+              raise RuntimeError("Reward V2 required")
+
+          if authorization["official_test_used"] is not False:
+              raise RuntimeError("Official test set must remain reserved")
+
+          expected = {
+              root / "grpo_smoke.ipynb": authorization[
+                  "notebook_sha256"
+              ],
+              root / "kernel-metadata.json": authorization[
+                  "metadata_sha256"
+              ],
+          }
+
+          expected.update({
+              Path(name): fingerprint
+              for name, fingerprint in authorization[
+                  "reward_inventory"
+              ].items()
+          })
+
+          for path, fingerprint in expected.items():
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              if actual != fingerprint:
+                  raise RuntimeError(
+                      f"Artifact changed after authorization: {path}"
+                  )
+
+          print("Final submission integrity verified.")
+          PY
+
+      - name: Submit GRPO smoke training
+        if: inputs.authorize_gpu
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uv run --no-sync kaggle kernels push \
+            -p "$RUN_DIR" \
+            --accelerator NvidiaTeslaT4 \
+            2>&1 | tee "$RUN_DIR/kaggle_submission.log"
+
+      - name: Record submission receipt
+        if: success() && inputs.authorize_gpu
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import os
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path(os.environ["RUN_DIR"])
+
+          authorization = json.loads(
+              (root / "gpu_authorization.json").read_text()
+          )
+
+          receipt = {
+              **authorization,
+              "experiment_type": "grpo_smoke_submission",
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
+              "staging_run_id": os.environ["STAGING_RUN"],
+              "staging_attempt": os.environ["STAGING_ATTEMPT"],
+              "accelerator": "NvidiaTeslaT4",
+              "submitted_at": datetime.now(UTC).isoformat(),
+              "allow_new_kernel": (
+                  os.environ["ALLOW_NEW_KERNEL"] == "true"
+              ),
+              "gpu_submitted": True,
+              "training_completed": False,
+              "runtime_verified": False,
+              "kernel_url": (
+                  "https://www.kaggle.com/code/"
+                  + authorization["kernel_id"]
+              ),
+          }
+
+          (root / "submission_receipt.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(receipt, indent=2))
+          PY
+
+      - name: Upload submission artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grpo-smoke-submission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/grpo-smoke/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# AlignLab GRPO Smoke Training"
+            echo ""
+            echo "- Parent: sft-research"
+            echo "- Reward: math-correctness-v2"
+            echo "- Training pool: 32 problems"
+            echo "- Optimizer steps: 5"
+            echo "- Generations per group: 4"
+            echo "- Planned training completions: 20"
+            echo "- Official test set: Reserved"
+            echo "- GPU authorized: $AUTHORIZE_GPU"
+            echo ""
+
+            for FILE in \
+              stage_report.json \
+              gpu_authorization.json \
+              submission_receipt.json; do
+
+              if [ -f "$RUN_DIR/$FILE" ]; then
+                echo "## $FILE"
+                echo '```json'
+                cat "$RUN_DIR/$FILE"
+                echo '```'
+                echo ""
+              fi
+            done
+
+            if [ -f "$RUN_DIR/submission_receipt.json" ]; then
+              echo "- GPU training submitted."
+              echo "- Runtime verification remains pending."
+              echo "- [Monitor Kaggle](https://www.kaggle.com/code/$KERNEL_ID)"
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
