@@ -1,0 +1,168 @@
+import random
+
+from peft import prepare_model_for_kbit_training
+
+# Reuse the authenticated parent mount, but load only one quantized base.
+model = prepare_model_for_kbit_training(base, use_gradient_checkpointing=False)
+model = PeftModel.from_pretrained(model, str(paths['sft-research']),
+                                  adapter_name='policy', is_trainable=True)
+model.load_adapter(str(paths['sft-research']), adapter_name='reference', is_trainable=False)
+model.eval()  # Disable dropout consistently during rollout and scoring.
+
+def activate(name):
+    model.set_adapter(name)
+    for key, parameter in model.named_parameters():
+        parameter.requires_grad_(name == 'policy' and '.policy.' in key)
+
+
+def frozen_hash():
+    digest = hashlib.sha256()
+    for key, parameter in model.named_parameters():
+        if '.policy.' not in key:
+            digest.update(key.encode())
+            digest.update(parameter.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+    return digest.hexdigest()
+
+
+activate('policy')
+initial = adapter_tensor_fingerprint(model, 'policy')
+reference = adapter_tensor_fingerprint(model, 'reference')
+if initial != reference:
+    raise RuntimeError('Policy and SFT reference must start identically')
+frozen = frozen_hash()
+params = [p for p in model.parameters() if p.requires_grad]
+if not params or any(p.dtype != torch.float32 for p in params):
+    raise RuntimeError('Expected FP32 trainable adapter parameters')
+optimizer = torch.optim.AdamW(params, lr=CFG['learning_rate'], weight_decay=0)
+torch.manual_seed(CFG['seed'])
+order = list(range(len(TRAIN)))
+random.Random(CFG['seed']).shuffle(order)
+
+
+def logprobs(sequence, length):
+    logits = model(input_ids=sequence, use_cache=False).logits[:, length-1:-1].float()
+    targets = sequence[:, length:]
+    return (logits / CFG["temperature"]).log_softmax(-1).gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+
+
+def rollout(record):
+    prompt = tokenizer.apply_chat_template(record['prompt'], tokenize=False,
+                    add_generation_prompt=True, enable_thinking=False)
+    inputs = tokenizer(prompt, return_tensors='pt', add_special_tokens=False).to('cuda:0')
+    length = inputs['input_ids'].shape[1]
+    if length > CFG['max_prompt_length']:
+        raise RuntimeError('Prompt exceeds budget')
+    with torch.no_grad():
+        sequences = model.generate(**inputs, do_sample=True, temperature=CFG['temperature'],
+            top_p=1.0, top_k=0, num_return_sequences=CFG['num_generations'],
+            max_new_tokens=CFG['max_completion_length'], pad_token_id=tokenizer.pad_token_id)
+    eos = model.generation_config.eos_token_id
+    eos = set(eos if isinstance(eos, list) else [eos])
+    samples = []
+    for sequence in sequences:
+        ids = sequence[length:].tolist()
+        for index, token in enumerate(ids):
+            if token in eos:
+                ids = ids[:index+1]
+                break
+        if not ids:
+            raise RuntimeError('Empty rollout')
+        text = tokenizer.decode(ids, skip_special_tokens=True)
+        reward = score_completion_v2(text, record['answer'])
+        samples.append((sequence[:length+len(ids)].unsqueeze(0), text, reward))
+    return length, samples
+
+
+def evaluate():
+    activate('policy')
+    results = []
+    for record in VALIDATION:
+        prompt = tokenizer.apply_chat_template(record['prompt'], tokenize=False,
+                    add_generation_prompt=True, enable_thinking=False)
+        inputs = tokenizer(prompt, return_tensors='pt', add_special_tokens=False).to('cuda:0')
+        if inputs['input_ids'].shape[1] > CFG['max_prompt_length']:
+            raise RuntimeError('Validation prompt exceeds budget')
+        with torch.no_grad():
+            seq = model.generate(**inputs, do_sample=False,
+                max_new_tokens=CFG['max_completion_length'], pad_token_id=tokenizer.pad_token_id)
+        text = tokenizer.decode(seq[0, inputs['input_ids'].shape[1]:], skip_special_tokens=True)
+        results.append(dict(record_hash=record['record_hash'], completion=text,
+                            reward=score_completion_v2(text, record['answer']).reward))
+    return results
+
+
+def persist(name, payload):
+    path = OUTPUT_DIR / name
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(payload, indent=2, allow_nan=False))
+    temporary.replace(path)
+
+
+before = evaluate()
+persist('validation_before.json', before)
+scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer,
+    lambda i: min((i+1)/5, max(0, (50-i)/45)))
+rows = []
+started = time.monotonic()
+torch.cuda.reset_peak_memory_stats()
+for step, index in enumerate(order[:CFG['max_steps']], 1):
+    activate('policy')
+    record = TRAIN[index]
+    length, samples = rollout(record)
+    rewards = torch.tensor([s[2].reward for s in samples], device='cuda:0')
+    advantages = (rewards - rewards.mean()) / (rewards.std(unbiased=False) + 1e-8)
+    optimizer.zero_grad(set_to_none=True)
+    losses, kls = [], []
+    for (sequence, text, reward), advantage in zip(samples, advantages, strict=True):
+        activate('reference')
+        with torch.no_grad():
+            ref = logprobs(sequence, length)
+        activate('policy')
+        current = logprobs(sequence, length)
+        delta = ref - current
+        kl = delta.exp() - delta - 1
+        # One on-policy update: ratio has value 1 and policy gradient is retained.
+        ratio = (current - current.detach()).exp()
+        loss = (-ratio * advantage + CFG['beta'] * kl).mean() / len(samples)
+        if not torch.isfinite(loss):
+            raise RuntimeError('Nonfinite objective')
+        loss.backward()
+        losses.append(float(loss.detach()))
+        kls.append(float(kl.detach().mean()))
+    norm = torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
+    lr = optimizer.param_groups[0]["lr"]
+    optimizer.step()
+    scheduler.step()
+    rows.append(dict(step=step, record_hash=record['record_hash'], rewards=rewards.tolist(),
+                     learning_rate=lr, mixed=bool(rewards.std(unbiased=False).item()), loss=sum(losses),
+                     kl=sum(kls)/len(kls), gradient_norm=float(norm),
+                     completions=[s[1] for s in samples]))
+    print('GRPO step', step, rows[-1]['rewards'], 'gradient', float(norm), flush=True)
+    persist('steps.json', rows)
+    if step % 10 == 0:
+        model.save_pretrained(OUTPUT_DIR / 'checkpoints' / str(step),
+                              selected_adapters=['policy'], safe_serialization=True)
+        persist(f'checkpoint-{step}.json', adapter_inventory(
+            OUTPUT_DIR / 'checkpoints' / str(step) / 'policy'))
+after = evaluate()
+persist('validation_after.json', after)
+final = adapter_tensor_fingerprint(model, 'policy')
+checks = dict(policy_updated=final != initial,
+              reference_unchanged=adapter_tensor_fingerprint(model, 'reference') == reference,
+              frozen_parameters_unchanged=frozen_hash() == frozen,
+              informative_groups=sum(r['mixed'] for r in rows),
+              optimizer_steps=len(rows))
+if not (checks['policy_updated'] and checks['reference_unchanged'] and
+        checks['frozen_parameters_unchanged'] and checks['informative_groups'] and
+        len(rows) == CFG['max_steps']):
+    raise RuntimeError(f'Pilot audit failed: {checks}')
+activate('policy')
+model.save_pretrained(OUTPUT_DIR / 'adapter', selected_adapters=['policy'], safe_serialization=True)
+report = dict(run_id=RUN_ID, selection_fingerprint=SELECTION, audit_fingerprint=AUDIT_FINGERPRINT,
+              reward_inventory=REWARD_INVENTORY, reward_id='math-correctness-v2',
+              configuration=CFG, validation_before=sum(r["reward"] for r in before)/len(before),
+              validation_after=sum(r["reward"] for r in after)/len(after), checks=checks, initial=initial, final=final,
+              runtime_seconds=time.monotonic()-started, peak_memory=torch.cuda.max_memory_reserved(),
+              adapter_inventory=adapter_inventory(OUTPUT_DIR / 'adapter' / 'policy'), passed=True)
+(OUTPUT_DIR / 'training_report.json').write_text(json.dumps(report, indent=2, allow_nan=False))
+print(json.dumps(report, indent=2))
